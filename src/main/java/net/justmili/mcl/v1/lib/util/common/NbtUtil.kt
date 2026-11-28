@@ -1,107 +1,131 @@
-package net.justmili.mcl.v1.lib.util.common;
+package net.justmili.mcl.v1.lib.util.common
 
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.nbt.CompoundTag
+import net.minecraft.world.item.ItemStack
 
-// TODO: Use stonecutter to have NbtUtil updated for 1.20.5+
-public final class NbtUtil {
+//? if >= 1.20.5 {
+/*import net.minecraft.core.component.DataComponentType
+import net.minecraft.core.component.DataComponents
+import net.minecraft.world.item.component.CustomData
+*/ //?} else {
+import net.minecraft.nbt.Tag
+//?}
 
-    public static CustomDataBuilder custom() {
-        return new CustomDataBuilder();
+/**
+ * Helper for adding, removing, getting and setting NBT data for items.
+ */
+object NbtUtil {
+
+    @JvmStatic
+    fun custom(): CustomDataBuilder = CustomDataBuilder()
+
+    @JvmStatic
+    fun getBool(stack: ItemStack, key: String, orElse: Boolean): Boolean = tagOf(stack).boolOr(key, orElse)
+
+    @JvmStatic
+    fun getInt(stack: ItemStack, key: String, orElse: Int): Int = tagOf(stack).intOr(key, orElse)
+
+    @JvmStatic
+    fun getLong(stack: ItemStack, key: String, orElse: Long): Long = tagOf(stack).longOr(key, orElse)
+
+    @JvmStatic
+    fun getDouble(stack: ItemStack, key: String, orElse: Double): Double = tagOf(stack).doubleOr(key, orElse)
+
+    @JvmStatic
+    fun getFloat(stack: ItemStack, key: String, orElse: Float): Float = tagOf(stack).floatOr(key, orElse)
+
+    @JvmStatic
+    fun getString(stack: ItemStack, key: String, orElse: String): String = tagOf(stack).stringOr(key, orElse)
+
+    @JvmStatic
+    fun has(stack: ItemStack, key: String): Boolean = tagOf(stack).contains(key)
+
+    @JvmStatic
+    fun remove(stack: ItemStack, key: String) {
+        //? if >= 1.20.5 {
+        /*CustomData.update(DataComponents.CUSTOM_DATA, stack) { it.remove(key) }
+        */ //?} else {
+        stack.tag?.remove(key)
+        //?}
     }
 
-    public static boolean getBool(ItemStack stack, String key, boolean orElse) {
-        var tag = tagOf(stack);
-        return tag.contains(key, Tag.TAG_ANY_NUMERIC)? tag.getBoolean(key) : orElse;
+    //? if >= 1.20.5 {
+    /*@JvmStatic
+    fun <T : Any> set(stack: ItemStack, type: DataComponentType<T>, value: T): ItemStack {
+        stack.set(type, value)
+        return stack
     }
 
-    public static int getInt(ItemStack stack, String key, int orElse) {
-        var tag = tagOf(stack);
-        return tag.contains(key, Tag.TAG_ANY_NUMERIC)? tag.getInt(key) : orElse;
+    @JvmStatic
+    fun <T : Any> get(stack: ItemStack, type: DataComponentType<T>, orElse: T): T = stack.getOrDefault(type, orElse)
+
+    @JvmStatic
+    fun <T : Any> get(stack: ItemStack, type: DataComponentType<T>): T? = stack.get(type)
+
+    @JvmStatic
+    fun <T : Any> has(stack: ItemStack, type: DataComponentType<T>): Boolean = stack.has(type)
+
+    @JvmStatic
+    fun <T : Any> remove(stack: ItemStack, type: DataComponentType<T>) {
+        stack.remove(type)
+    }
+    */ //?}
+
+    private fun tagOf(stack: ItemStack): CompoundTag {
+        //? if >= 1.20.5 {
+        /*return stack.get(DataComponents.CUSTOM_DATA)?.copyTag() ?: CompoundTag()
+        */ //?} else {
+        return stack.tag ?: CompoundTag()
+        //?}
     }
 
-    public static long getLong(ItemStack stack, String key, long orElse) {
-        var tag = tagOf(stack);
-        return tag.contains(key, Tag.TAG_ANY_NUMERIC)? tag.getLong(key) : orElse;
-    }
+    //? if >= 1.21.5 {
+    /*private fun CompoundTag.boolOr(key: String, orElse: Boolean) = getBooleanOr(key, orElse)
+    private fun CompoundTag.intOr(key: String, orElse: Int) = getIntOr(key, orElse)
+    private fun CompoundTag.longOr(key: String, orElse: Long) = getLongOr(key, orElse)
+    private fun CompoundTag.doubleOr(key: String, orElse: Double) = getDoubleOr(key, orElse)
+    private fun CompoundTag.floatOr(key: String, orElse: Float) = getFloatOr(key, orElse)
+    private fun CompoundTag.stringOr(key: String, orElse: String) = getStringOr(key, orElse)
+    */ //?} else {
+    private fun CompoundTag.boolOr(key: String, orElse: Boolean) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getBoolean(key) else orElse
+    private fun CompoundTag.intOr(key: String, orElse: Int) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getInt(key) else orElse
+    private fun CompoundTag.longOr(key: String, orElse: Long) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getLong(key) else orElse
+    private fun CompoundTag.doubleOr(key: String, orElse: Double) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getDouble(key) else orElse
+    private fun CompoundTag.floatOr(key: String, orElse: Float) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getFloat(key) else orElse
+    private fun CompoundTag.stringOr(key: String, orElse: String) = if (contains(key, Tag.TAG_STRING.toInt())) getString(key) else orElse
+    //?}
 
-    public static double getDouble(ItemStack stack, String key, double orElse) {
-        var tag = tagOf(stack);
-        return tag.contains(key, Tag.TAG_ANY_NUMERIC)? tag.getDouble(key) : orElse;
-    }
+    class CustomDataBuilder internal constructor() {
+        private val tag = CompoundTag()
 
-    public static float getFloat(ItemStack stack, String key, float orElse) {
-        var tag = tagOf(stack);
-        return tag.contains(key, Tag.TAG_ANY_NUMERIC)? tag.getFloat(key) : orElse;
-    }
+        fun addBool(key: String, value: Boolean) = apply { tag.putBoolean(key, value) }
 
-    public static String getString(ItemStack stack, String key, String orElse) {
-        var tag = tagOf(stack);
-        return tag.contains(key, Tag.TAG_STRING)? tag.getString(key) : orElse;
-    }
+        fun addInt(key: String, value: Int) = apply { tag.putInt(key, value) }
 
-    public static boolean has(ItemStack stack, String key) {
-        var tag = stack.getTag();
-        if (tag == null) return false;
-        return stack.hasTag() && tag.contains(key);
-    }
+        fun addLong(key: String, value: Long) = apply { tag.putLong(key, value) }
 
-    public static void remove(ItemStack stack, String key) {
-        var tag = stack.getTag();
-        if (tag == null) return;
-        if (stack.hasTag()) tag.remove(key);
-    }
+        fun addDouble(key: String, value: Double) = apply { tag.putDouble(key, value) }
 
-    private static CompoundTag tagOf(ItemStack stack) {
-        var tag = stack.getTag();
-        return tag == null? new CompoundTag() : tag;
-    }
+        fun addFloat(key: String, value: Float) = apply { tag.putFloat(key, value) }
 
-    public static final class CustomDataBuilder {
-        private final CompoundTag tag = new CompoundTag();
+        fun addString(key: String, value: String) = apply { tag.putString(key, value) }
 
-        private CustomDataBuilder() {
+        fun applyToStack(stack: ItemStack): ItemStack {
+            //? if >= 1.20.5 {
+            /*CustomData.update(DataComponents.CUSTOM_DATA, stack) { it.merge(tag) }
+            */ //?} else {
+            stack.orCreateTag.merge(tag)
+            //?}
+            return stack
         }
 
-        public CustomDataBuilder addBool(String key, boolean value) {
-            tag.putBoolean(key, value);
-            return this;
-        }
-
-        public CustomDataBuilder addInt(String key, int value) {
-            tag.putInt(key, value);
-            return this;
-        }
-
-        public CustomDataBuilder addLong(String key, long value) {
-            tag.putLong(key, value);
-            return this;
-        }
-
-        public CustomDataBuilder addDouble(String key, double value) {
-            tag.putDouble(key, value);
-            return this;
-        }
-
-        public CustomDataBuilder addFloat(String key, float value) {
-            tag.putFloat(key, value);
-            return this;
-        }
-
-        public CustomDataBuilder addString(String key, String value) {
-            tag.putString(key, value);
-            return this;
-        }
-
-        public ItemStack applyToStack(ItemStack stack) {
-            stack.getOrCreateTag().merge(tag);
-            return stack;
-        }
-
-        public ItemStack overwriteStack(ItemStack stack) {
-            stack.setTag(tag.copy());
-            return stack;
+        fun overwriteStack(stack: ItemStack): ItemStack {
+            //? if >= 1.20.5 {
+            /*CustomData.set(DataComponents.CUSTOM_DATA, stack, tag.copy())
+            */ //?} else {
+            stack.tag = tag.copy()
+            //?}
+            return stack
         }
     }
 }

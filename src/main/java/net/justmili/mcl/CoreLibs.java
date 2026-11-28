@@ -16,19 +16,17 @@ public class CoreLibs implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(CoreLibs.class);
     public static final String ID = "corelibs";
     public static final String NAME = "Millie's Core Libraries";
-    public static final String BUILD = "0.3.26b";
+    public static final String BUILD = "0.3.27b";
 
     @Override
     public void onInitialize() {
         ModUtil.specialInitMessage(LOGGER, NAME, ID, BUILD, ModUtil.VersionType.EARLY_DEV_BETA);
+        ServerEventsBridge.init();
+        TickUtil.INSTANCE.initServerQueue$Core_Libraries_CoreLibs();
+        MConfigSync.initClientbound();
 
         Config.initCommon();
         ExampleConfig.initCommon();
-
-        ServerEventsBridge.init();
-        MConfigSync.initClientbound();
-
-        TickUtil.initProcessQueue();
     }
 
     public static ResourceLocation asId(String path) {

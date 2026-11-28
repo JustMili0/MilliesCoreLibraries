@@ -150,7 +150,7 @@ tasks {
     }
 }
 
-// Try excluding files from jars that don't need them
+// Try excluding files from jars that don't need them (TODO: doesn't work, fix)
 sourceSets.main {
     if (stonecutter.eval(stonecutter.current.version, ">=1.20.5")) {
         java.exclude("**/CompoundTags.java")

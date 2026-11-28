@@ -3,20 +3,20 @@ mod.id = "corelibs"
 mod.name = "Millie's Core Libraries"
 mod.archives_base_name = "CoreLibs"
 mod.group = "net.justmili.corelibs"
-mod.version = "0.3.26b"
+mod.version = "0.3.27b"
 mod.description = "Core elements of JustMili's and Lumynity Stuios' mods"
 mod.license = "MIT"
 mod.authors = "JustMili"
 
-deps.fabric_loader = "0.20.1"
 loomx.loom_version = "1.18-SNAPSHOT"
+deps.fabric_loader = "0.20.1"
+deps.kotlin = "1.14.2+kotlin.2.4.21"
 
 ["1.20.1"]
 mod.mc_compat = "1.20.1"
 mod.mc_releases = ["1.20.1"]
 
 deps.fabric_api = "0.92.12+1.20.1"
-deps.kotlin = "1.14.2+kotlin.2.4.21"
 deps.mod_menu = "7.2.2"
 
 ["1.21.1"]
@@ -24,7 +24,6 @@ mod.mc_compat = "1.21.1"
 mod.mc_releases = ["1.21.1"]
 
 deps.fabric_api = "0.116.17+1.21.1"
-deps.kotlin = "1.14.2+kotlin.2.4.21"
 deps.mod_menu = "11.0.5"
 
 ["1.21.11"]
@@ -32,7 +31,6 @@ mod.mc_compat = "1.21.11"
 mod.mc_releases = ["1.21.11"]
 
 deps.fabric_api = "0.141.6+1.21.11"
-deps.kotlin = "1.14.2+kotlin.2.4.21"
 deps.mod_menu = "17.0.1"
 
 ["26.1.2"]
@@ -40,7 +38,6 @@ mod.mc_compat = "26.1.2"
 mod.mc_releases = ["26.1.2"]
 
 deps.fabric_api = "0.155.3+26.1.2"
-deps.kotlin = "1.14.2+kotlin.2.4.21"
 deps.mod_menu = "18.0.2"
 
 ["26.2"]
@@ -48,7 +45,6 @@ mod.mc_compat = "26.2"
 mod.mc_releases = ["26.2"]
 
 deps.fabric_api = "0.161.0+26.2"
-deps.kotlin = "1.14.2+kotlin.2.4.21"
 deps.mod_menu = "20.0.1"
 
 ["26.3"]
@@ -56,5 +52,4 @@ mod.mc_compat = "26.3"
 mod.mc_releases = ["26.3"]
 
 deps.fabric_api = "0.161.0+26.3"
-deps.kotlin = "1.14.2+kotlin.2.4.21"
 deps.mod_menu = "21.0.0"

@@ -1,77 +1,137 @@
-package net.justmili.mcl.v1.lib.util.common;
+package net.justmili.mcl.v1.lib.util.common
 
-import com.mojang.serialization.Codec;
-import net.fabricmc.fabric.api.attachment.v1.*;
-import net.minecraft.resources.ResourceLocation;
+import com.mojang.serialization.Codec
+import net.fabricmc.fabric.api.attachment.v1.*
+import net.minecraft.resources.ResourceLocation
+import java.util.function.UnaryOperator
 
-import java.util.function.UnaryOperator;
+//? if >= 1.21.4 {
+/*import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.codec.StreamCodec
+  */ //?}
 
-@SuppressWarnings({ "UnstableApiUsage" })
-public class FdaUtil {
-    public static boolean getBool(AttachmentTarget target, AttachmentType<Boolean> variable) {
-        return get(target, variable, false);
+/**
+ * Shorthand helpers for use of Fabric Data Attachments API.
+ */
+@Suppress("UnstableApiUsage")
+object FdaUtil {
+
+    /**
+     * Creates and registers an attachment that is kept on death.
+     *
+     * Without a provided [codec] the value is cleared on game restart.
+     * With a [codec] it is saved in the target's data and persists between restarts.
+     *
+     * @param id           the id of the attachment
+     * @param defaultValue the default value of the attachment
+     * @param codec        optional codec for restart persistence
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun <A : Any> create(id: ResourceLocation, defaultValue: A, codec: Codec<A>? = null): AttachmentType<A> {
+        return register(id) { builder ->
+            val base = builder.initializer { defaultValue }.copyOnDeath()
+            if (codec != null) base.persistent(codec)
+        }
     }
 
-    public static String getString(AttachmentTarget target, AttachmentType<String> variable) {
-        return get(target, variable, "ValueReturnedNull");
+    //? if >= 1.21.4 {
+    /*/**
+     * Creates and registers an attachment that is kept on death and synced to its target (the player it is attached to).
+     *
+     * The value is cleared on game restart.
+     *
+     * @param id           the id of the attachment
+     * @param defaultValue the default value of the attachment
+     * @param streamCodec  the codec used for value synchronization between client and server
+     */
+    @JvmStatic
+    fun <A : Any> create(id: ResourceLocation, defaultValue: A, streamCodec: StreamCodec<in RegistryFriendlyByteBuf, A>): AttachmentType<A> {
+        return register(id) { it.initializer { defaultValue }.copyOnDeath().syncWith(streamCodec, AttachmentSyncPredicate.targetOnly()) }
+    }
+     */ //?}
+
+    /**
+     * Checks if a target has a value for an attachment.
+     *
+     * Prefer `target.hasAttached(variable)` directly. Added only for consistency with [set] and [get].
+     */
+    @JvmStatic
+    fun <A : Any> has(target: AttachmentTarget, variable: AttachmentType<A>): Boolean = target.hasAttached(variable)
+
+    /**
+     * Sets the value of an attachment on a target.
+     *
+     * Prefer `target.setAttached(variable, value)` directly. Added only for consistency with [has] and [get].
+     */
+    @JvmStatic
+    fun <A : Any> set(target: AttachmentTarget, variable: AttachmentType<A>, value: A) {
+        target.setAttached(variable, value)
     }
 
-    public static int getInt(AttachmentTarget target, AttachmentType<Integer> variable) {
-        return get(target, variable, -1);
+    /**
+     * Gets the value of an attachment on a target.
+     *
+     * With a [defaultValue], returns it if the target has no value. Without one, throws if the target has no value.
+     * The default is only returned, not set on the target.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun <A : Any> get(target: AttachmentTarget, variable: AttachmentType<A>, defaultValue: A? = null): A {
+        return defaultValue?.let { target.getAttachedOrElse(variable, it) } ?: target.getAttachedOrThrow(variable)
     }
 
-    public static double getDouble(AttachmentTarget target, AttachmentType<Double> variable) {
-        return get(target, variable, -1.0);
+    /** Gets value of provided [Boolean] attachment. Falls back to `false` if the target has no value. */
+    @JvmStatic
+    fun getBool(target: AttachmentTarget, variable: AttachmentType<Boolean>): Boolean = get(target, variable, false)
+
+    /** Gets value of provided [String] attachment. Falls back to `null` if the target has no value. */
+    @JvmStatic
+    fun getString(target: AttachmentTarget, variable: AttachmentType<String>): String? = target.getAttached(variable)
+
+    /** Gets value of provided [Integer] attachment. Falls back to `-1` if the target has no value. */
+    @JvmStatic
+    fun getInt(target: AttachmentTarget, variable: AttachmentType<Int>): Int = get(target, variable, -1)
+
+    /** Gets value of provided [Long] attachment. Falls back to `-1L` if the target has no value. */
+    @JvmStatic
+    fun getLong(target: AttachmentTarget, variable: AttachmentType<Long>): Long = get(target, variable, -1L)
+
+    /** Gets value of provided [Float] attachment. Falls back to `-1f` if the target has no value. */
+    @JvmStatic
+    fun getFloat(target: AttachmentTarget, variable: AttachmentType<Float>): Float = get(target, variable, -1f)
+
+    /** Gets value of provided [Double] attachment. Falls back to `-1.0` if the target has no value. */
+    @JvmStatic
+    fun getDouble(target: AttachmentTarget, variable: AttachmentType<Double>): Double = get(target, variable, -1.0)
+
+    /**
+     * Removes the value of an attachment from a target.
+     *
+     * Added only for consistency. Prefer `target.removeAttached(variable)` directly.
+     */
+    @JvmStatic
+    fun <A : Any> remove(target: AttachmentTarget, variable: AttachmentType<A>) {
+        target.removeAttached(variable)
     }
 
-    public static float getFloat(AttachmentTarget target, AttachmentType<Float> variable) {
-        return get(target, variable, -1f);
+    /**
+     * Replaces the value of an attachment on a target with the result of [operator].
+     *
+     * Added only for consistency. Prefer `target.modifyAttached(variable, operator)` directly.
+     */
+    @JvmStatic
+    fun <A : Any> modify(target: AttachmentTarget, variable: AttachmentType<A>, operator: UnaryOperator<A>) {
+        target.modifyAttached(variable, operator)
     }
 
-    public static long getLong(AttachmentTarget target, AttachmentType<Long> variable) {
-        return get(target, variable, -1L);
+    private fun <A : Any> register(id: ResourceLocation, configure: (AttachmentRegistry.Builder<A>) -> Unit): AttachmentType<A> {
+        //? if >= 1.21.1 {
+        /*return AttachmentRegistry.create(id) { configure(it) }
+          */ //?} else {
+        val builder = AttachmentRegistry.builder<A>()
+        configure(builder)
+        return builder.buildAndRegister(id)
+        //?}
     }
-
-    // Generic value getter and setters
-    public static <A> void set(AttachmentTarget target, AttachmentType<A> variable, A value) {
-        target.setAttached(variable, value);
-    }
-
-    public static <A> A get(AttachmentTarget target, AttachmentType<A> variable, A defaultValue) {
-        return target.getAttachedOrElse(variable, defaultValue);
-    }
-
-    /// Will silently throw and return nothing if target does not have the variable It is preferred to use get(target, variable, defaultValue)
-    public static <A> A get(AttachmentTarget target, AttachmentType<A> variable) {
-        return target.getAttachedOrThrow(variable);
-    }
-
-    public static <A> void remove(AttachmentTarget target, AttachmentType<A> variable) {
-        target.removeAttached(variable);
-    }
-
-    public static <A> void modify(AttachmentTarget target, AttachmentType<A> variable, UnaryOperator<A> operator) {
-        target.modifyAttached(variable, operator);
-    }
-
-    public static <A> boolean has(AttachmentTarget target, AttachmentType<A> variable) {
-        return target.hasAttached(variable);
-    }
-
-    // Creates values that will clear after a restart
-    public static <A> AttachmentType<A> createTransient(ResourceLocation id, A defaultValue) {
-        return AttachmentRegistry.<A>builder().initializer(() -> defaultValue).copyOnDeath().buildAndRegister(id);
-    }
-
-    // Creates values that will not clear after a restart
-    public static <A> AttachmentType<A> createPersistent(ResourceLocation id, A defaultValue, Codec<A> codec) {
-        return AttachmentRegistry.<A>builder().initializer(() -> defaultValue).copyOnDeath().persistent(codec).buildAndRegister(id);
-    }
-
-    // Creates values synced to the player and clear after restart
-    // CORELIBS: synced added in 1.21.4, unavailable in 1.20.1
-    //    public static <A> AttachmentType<A> createSynced(ResourceLocation id, A defaultValue, StreamCodec<? super RegistryFriendlyByteBuf, A> streamCodec) {
-    //        return AttachmentRegistry.<A>builder().initializer(() -> defaultValue).copyOnDeath(); // ???
-    //        //return AttachmentRegistry.create(id, builder -> builder.initializer(() -> defaultValue).copyOnDeath().syncWith(streamCodec, AttachmentSyncPredicate.targetOnly()));
-    //    }
 }

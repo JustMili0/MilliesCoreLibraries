@@ -65,12 +65,12 @@ public class Assets {
         return ModelLocationUtils.getModelLocation(item, suffix);
     }
 
-    public static ResourceLocation getBlockPath(String modId, String path) {
-        return IdUtil.parse(modId, "block/" + path);
+    public static ResourceLocation getBlockPath(String namespace, String path) {
+        return IdUtil.parse(namespace, "block/" + path);
     }
 
-    public static ResourceLocation getItemPath(String modId, String path) {
-        return IdUtil.parse(modId, "item/" + path);
+    public static ResourceLocation getItemPath(String namespace, String path) {
+        return IdUtil.parse(namespace, "item/" + path);
     }
 
     // Blocks

@@ -1,1033 +1,606 @@
-package net.justmili.mcl.v1.lib.util.common;
-
-import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
-
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import java.util.Arrays;
-import java.util.List;
-import java.util.function.IntPredicate;
-
-public class Maths {
-    public static final int MAX_INT = Integer.MAX_VALUE;
-    public static final int MIN_INT = Integer.MIN_VALUE;
-    public static final long MAX_LONG = Long.MAX_VALUE;
-    public static final long MIN_LONG = Long.MIN_VALUE;
-    public static final float MAX_FLOAT = Float.MAX_VALUE;
-    public static final float MIN_FLOAT = -Float.MAX_VALUE;
-    public static final float FNaN = Float.NaN;
-    public static final double MAX_DOUBLE = Double.MAX_VALUE;
-    public static final double MIN_DOUBLE = -Double.MAX_VALUE;
-    public static final double DNaN = Double.NaN;
-    public static final double POS_INFINITY = Double.POSITIVE_INFINITY;
-    public static final double NEG_INFINITY = Double.NEGATIVE_INFINITY;
-    public static final double PI = Math.PI;
-    public static final double TWO_PI = Mth.TWO_PI;
-    public static final double HALF_PI = Mth.HALF_PI;
-    public static final double QUARTER_PI = Math.PI / 4.0;
-    public static final double E = Math.E;
-    public static final double SQRT_2 = Mth.SQRT_OF_TWO;
-    public static final double SQRT_3 = sqrt(3);
-    public static final double GOLDEN_RATIO = 1.618033988749895;
-    public static final double DEG_TO_RAD = Mth.DEG_TO_RAD;
-    public static final double RAD_TO_DEG = Mth.RAD_TO_DEG;
-    public static final double EPSILON = Mth.EPSILON;
-    public static final double MICROS_PER_NANO = 1.0E-3;
-    public static final double MILLIS_PER_NANO = 1.0E-6;
-    public static final double SECONDS_PER_NANO = 1.0E-9;
-    public static final double MILLIS_PER_MICRO = 1.0E-3;
-    public static final double SECONDS_PER_MICRO = 1.0E-6;
-    public static final double SECONDS_PER_MILLI = 1.0E-3;
-    public static final int TICKS_PER_SECOND = 20;
-    public static final int TICKS_PER_MINUTE = TICKS_PER_SECOND * 60;
-    public static final int TICKS_PER_HOUR = TICKS_PER_MINUTE * 60;
-    public static final int TICKS_PER_DAY = TICKS_PER_HOUR * 24;
-    private static final int FLOAT_STEPS = 1 << 24;
-    public static RandomSource random = RandomSource.create();
-
-    public static void setSeed(long seed) {
-        random.setSeed(seed);
-    }
-
-    public static int randomInt() {
-        return random.nextInt();
-    }
-
-    public static int randomInt(int min, int max) {
-        return random.nextInt(max - min + 1) + min;
-    }
-
-    public static long randomLong() {
-        return random.nextLong();
-    }
-
-    public static float randomFloat() {
-        return randomFloat(0f, 1f);
-    }
-
-    public static float randomFloat(float min, float max) {
-        int step = random.nextInt(FLOAT_STEPS + 1);
-        if (step == FLOAT_STEPS) return max;
-        return min + (max - min) * ((float) step / FLOAT_STEPS);
-    }
-
-    public static double randomDouble(double min, double max) {
-        return min >= max? min : random.nextDouble() * (max - min) + min;
-    }
-
-    public static boolean randomBoolean() {
-        return random.nextBoolean();
-    }
-
-    public static int randomSign() {
-        return random.nextBoolean()? 1 : -1;
-    }
-
-    public static double randomGaussian(double mean, double standardDeviation) {
-        return mean + random.nextGaussian() * standardDeviation;
-    }
-
-    public static boolean equal(float x, float y) {
-        return Math.abs(y - x) < 1.0E-5F;
-    }
-
-    public static boolean equal(double x, double y) {
-        return Math.abs(y - x) < (double) 1.0E-5F;
-    }
-
-    public static boolean chance(float chance) {
-        return random.nextFloat() < Math.min(chance, 1f);
-    }
-
-    public static <T> T randomElement(List<T> list) {
-        return list.get(random.nextInt(list.size()));
-    }
-
-    @SafeVarargs
-    public static <T> T randomElement(T... array) {
-        return array[random.nextInt(array.length)];
-    }
-
-    public static boolean isInView(ServerPlayer player, Entity target, int fov) {
-        var toTarget = target.getBoundingBox().getCenter().subtract(player.getEyePosition()).normalize();
-        double dot = clamp(toTarget.dot(player.getLookAngle().normalize()), -1.0, 1.0);
-        return Math.toDegrees(Math.acos(dot)) < (fov / 2.0);
-    }
-
-    public static boolean isInView(ServerPlayer player, BlockPos target, int fov) {
-        var toTarget = target.getCenter().subtract(player.getEyePosition()).normalize();
-        double dot = clamp(toTarget.dot(player.getLookAngle().normalize()), -1.0, 1.0);
-        return Math.toDegrees(Math.acos(dot)) < (fov / 2.0);
-    }
-
-    public static String ticksToTime(long ticks) {
-        long totalSecs = ticks / TICKS_PER_SECOND;
-        long secs = totalSecs % 60;
-        long mins = (totalSecs / 60) % 60;
-        long hours = (totalSecs / 3600) % 24;
-        long days = totalSecs / 86400;
-
-        if (days > 0) return String.format("%sd %sh %smin %ss", days, hours, mins, secs);
-        if (hours > 0) return String.format("%sh %smin %ss", hours, mins, secs);
-        if (mins > 0) return String.format("%smin %ss", mins, secs);
-        return String.format("%ss", secs);
-    }
-
-    public static int ticksToSeconds(long ticks) {
-        return (int) (ticks / TICKS_PER_SECOND);
-    }
-
-    public static double ticksToMinutes(long ticks) {
-        return roundHalfUp(ticks / (double) TICKS_PER_MINUTE, 2);
-    }
-
-    public static double ticksToHours(long ticks) {
-        return roundHalfUp(ticks / (double) TICKS_PER_HOUR, 2);
-    }
-
-    public static double ticksToDays(long ticks) {
-        return roundHalfUp(ticks / (double) TICKS_PER_DAY, 2);
-    }
-
-    public static long ticksToMillis(long ticks) {
-        return ticks * 50L;
-    }
-
-    public static int secondsToTicks(double seconds) {
-        return round(seconds * TICKS_PER_SECOND);
-    }
-
-    public static int minutesToTicks(double minutes) {
-        return round(minutes * TICKS_PER_MINUTE);
-    }
-
-    public static int hoursToTicks(double hours) {
-        return round(hours * TICKS_PER_HOUR);
-    }
-
-    public static int millisToTicks(long millis) {
-        return toIntExact(millis / 50);
-    }
-
-    public static int toSecondsInTicks(double value) {
-        return (int) (value * TICKS_PER_SECOND);
-    }
-
-    public static int toMinutesInTicks(double value) {
-        return (int) (value * TICKS_PER_MINUTE);
-    }
-
-    public static int toHoursInTicks(double value) {
-        return (int) (value * TICKS_PER_HOUR);
-    }
-
-    public static int toDaysInTicks(double value) {
-        return (int) (value * TICKS_PER_DAY);
-    }
-
-    public static int abs(int value) {
-        return Mth.abs(value);
-    }
-
-    public static long abs(long value) {
-        return Math.abs(value);
-    }
-
-    public static float abs(float value) {
-        return Mth.abs(value);
-    }
-
-    public static double abs(double value) {
-        return Math.abs(value);
-    }
-
-    public static double absMax(double x, double y) {
-        return Mth.absMax(x, y);
-    }
-
-    public static int min(int x, int y) {
-        return Math.min(x, y);
-    }
-
-    public static long min(long x, long y) {
-        return Math.min(x, y);
-    }
-
-    public static float min(float x, float y) {
-        return Math.min(x, y);
-    }
-
-    public static double min(double x, double y) {
-        return Math.min(x, y);
-    }
-
-    public static int min(int x, int y, int z) {
-        return Math.min(x, Math.min(y, z));
-    }
-
-    public static double min(double x, double y, double z) {
-        return Math.min(x, Math.min(y, z));
-    }
-
-    public static int max(int x, int y) {
-        return Math.max(x, y);
-    }
-
-    public static long max(long x, long y) {
-        return Math.max(x, y);
-    }
-
-    public static float max(float x, float y) {
-        return Math.max(x, y);
-    }
-
-    public static double max(double x, double y) {
-        return Math.max(x, y);
-    }
-
-    public static int max(int x, int y, int z) {
-        return Math.max(x, Math.max(y, z));
-    }
-
-    public static double max(double x, double y, double z) {
-        return Math.max(x, Math.max(y, z));
-    }
-
-    public static int clamp(int value, int min, int max) {
-        return Math.min(Math.max(value, min), max);
-    }
-
-    public static long clamp(long value, long min, long max) {
-        return Math.min(Math.max(value, min), max);
-    }
-
-    public static float clamp(float value, float min, float max) {
-        return value < min? min : Math.min(value, max);
-    }
-
-    public static double clamp(double value, double min, double max) {
-        return value < min? min : Math.min(value, max);
-    }
-
-    public static float clamp(float value) {
-        return clamp(value, 0f, 1f);
-    }
-
-    public static double clamp(double value) {
-        return clamp(value, 0.0, 1.0);
-    }
-
-    public static int clampToInt(long value, int min, int max) {
-        return (int) Math.min(max, Math.max(value, min));
-    }
-
-    public static int floor(double value) {
-        return Mth.floor(value);
-    }
-
-    public static int floor(float value) {
-        return Mth.floor(value);
-    }
-
-    public static long floorLong(double value) {
-        return Mth.lfloor(value);
-    }
-
-    public static int ceil(double value) {
-        return Mth.ceil(value);
-    }
-
-    public static int ceil(float value) {
-        return Mth.ceil(value);
-    }
-
-    public static int round(double value) {
-        return (int) Math.round(value);
-    }
-
-    public static double rint(double value) {
-        return Math.rint(value);
-    }
-
-    public static double frac(double value) {
-        return Mth.frac(value);
-    }
-
-    public static float frac(float value) {
-        return Mth.frac(value);
-    }
-
-    public static double snap(double value, double step) {
-        return Math.round(value / step) * step;
-    }
-
-    public static int quantize(double value, int factor) {
-        return Mth.quantize(value, factor);
-    }
-
-    public static int roundToward(int value, int factor) {
-        return Mth.roundToward(value, factor);
-    }
-
-    public static float roundHalfUp(double value, int pastDecimal) {
-        return BigDecimal.valueOf(value).setScale(pastDecimal, RoundingMode.HALF_UP).floatValue();
-    }
-
-    public static float roundHalfDown(double value, int pastDecimal) {
-        return BigDecimal.valueOf(value).setScale(pastDecimal, RoundingMode.HALF_DOWN).floatValue();
-    }
-
-    public static float roundHalfEven(double value, int pastDecimal) {
-        return BigDecimal.valueOf(value).setScale(pastDecimal, RoundingMode.HALF_EVEN).floatValue();
-    }
-
-    public static float roundAwayFromZero(double value, int pastDecimal) {
-        return BigDecimal.valueOf(value).setScale(pastDecimal, RoundingMode.UP).floatValue();
-    }
-
-    public static float roundTowardZero(double value, int pastDecimal) {
-        return BigDecimal.valueOf(value).setScale(pastDecimal, RoundingMode.DOWN).floatValue();
-    }
-
-    public static int floorDiv(int dividend, int divisor) {
-        return Mth.floorDiv(dividend, divisor);
-    }
-
-    public static long floorDiv(long dividend, long divisor) {
-        return Math.floorDiv(dividend, divisor);
-    }
-
-    public static int ceilDiv(int dividend, int divisor) {
-        int quotient = dividend / divisor;
-        if ((dividend ^ divisor) >= 0 && quotient * divisor != dividend) return quotient + 1;
-        return quotient;
-    }
-
-    public static long ceilDiv(long dividend, long divisor) {
-        long quotient = dividend / divisor;
-        if ((dividend ^ divisor) >= 0 && quotient * divisor != dividend) return quotient + 1;
-        return quotient;
-    }
-
-    public static int ceilMod(int dividend, int divisor) {
-        int remainder = dividend % divisor;
-        if ((dividend ^ divisor) >= 0 && remainder != 0) return remainder - divisor;
-        return remainder;
-    }
-
-    public static long ceilMod(long dividend, long divisor) {
-        long remainder = dividend % divisor;
-        if ((dividend ^ divisor) >= 0 && remainder != 0) return remainder - divisor;
-        return remainder;
-    }
-
-    public static int mod(int dividend, int divisor) {
-        return Mth.positiveModulo(dividend, divisor);
-    }
-
-    public static long mod(long dividend, long divisor) {
-        return Math.floorMod(dividend, divisor);
-    }
-
-    public static float mod(float dividend, float divisor) {
-        return Mth.positiveModulo(dividend, divisor);
-    }
-
-    public static double mod(double dividend, double divisor) {
-        return Mth.positiveModulo(dividend, divisor);
-    }
-
-    public static boolean isEven(int value) {
-        return (value & 1) == 0;
-    }
-
-    public static boolean isOdd(int value) {
-        return !isEven(value);
-    }
-
-    public static boolean isEven(long value) {
-        return (value & 1L) == 0;
-    }
-
-    public static boolean isOdd(long value) {
-        return !isEven(value);
-    }
-
-    public static boolean isDivisibleBy(int value, int divisor) {
-        return Mth.isMultipleOf(value, divisor);
-    }
-
-    public static float sign(float value) {
-        return value < 0? -1f : 1f;
-    }
-
-    public static double sign(double value) {
-        return value < 0? -1.0 : 1.0;
-    }
-
-    public static int addExact(int x, int y) {
-        return Math.addExact(x, y);
-    }
-
-    public static long addExact(long x, long y) {
-        return Math.addExact(x, y);
-    }
-
-    public static int subtractExact(int x, int y) {
-        return Math.subtractExact(x, y);
-    }
-
-    public static long subtractExact(long x, long y) {
-        return Math.subtractExact(x, y);
-    }
-
-    public static int multiplyExact(int x, int y) {
-        return Math.multiplyExact(x, y);
-    }
-
-    public static long multiplyExact(long x, long y) {
-        return Math.multiplyExact(x, y);
-    }
-
-    public static int absExact(int value) {
-        return Math.absExact(value);
-    }
-
-    public static long absExact(long value) {
-        return Math.absExact(value);
-    }
-
-    public static int toIntExact(long value) {
-        return Math.toIntExact(value);
-    }
-
-    public static double pow(double value, double powerOf) {
-        return Math.pow(value, powerOf);
-    }
-
-    public static float sqr(float value) {
-        return Mth.square(value);
-    }
-
-    public static double sqr(double value) {
-        return Mth.square(value);
-    }
-
-    public static int sqr(int value) {
-        return Mth.square(value);
-    }
-
-    public static long sqr(long value) {
-        return Mth.square(value);
-    }
-
-    public static double cube(double value) {
-        return value * value * value;
-    }
-
-    public static double sqrt(double value) { // Square root
-        return Math.sqrt(value);
-    }
-
-    public static double cbrt(double value) { // Cube root
-        return Math.cbrt(value);
-    }
-
-    public static double nrt(double value, int degree) {
-        if (degree == 0) throw new IllegalArgumentException("degree must not be 0");
-        if (value < 0 && degree % 2 == 0) return Double.NaN;
-        return Math.copySign(Math.pow(Math.abs(value), 1.0 / degree), value);
-    }
-
-    public static float invSqrt(float value) {
-        return Mth.invSqrt(value);
-    }
-
-    public static double invSqrt(double value) {
-        return Mth.invSqrt(value);
-    }
-
-    public static float fastInvCubeRoot(float value) {
-        return Mth.fastInvCubeRoot(value);
-    }
-
-    public static double exp(double value) {
-        return Math.exp(value);
-    }
-
-    public static double expm1(double value) {
-        return Math.expm1(value);
-    }
-
-    public static double log(double value) {
-        return Math.log(value);
-    }
-
-    public static double log1p(double value) {
-        return Math.log1p(value);
-    }
-
-    public static double log10(double value) {
-        return Math.log10(value);
-    }
-
-    public static double log2(double value) {
-        return Math.log(value) / Math.log(2.0);
-    }
-
-    public static int floorLog2(int value) {
-        return Mth.log2(value);
-    }
-
-    public static int ceilLog2(int value) {
-        return Mth.ceillog2(value);
-    }
-
-    public static double logBase(double value, double base) {
-        return Math.log(value) / Math.log(base);
-    }
-
-    public static double hypot(double x, double y) {
-        return Math.hypot(x, y);
-    }
-
-    public static double fma(double factor, double multiplier, double addend) {
-        return Math.fma(factor, multiplier, addend);
-    }
-
-    public static double copySign(double magnitude, double sign) {
-        return Math.copySign(magnitude, sign);
-    }
-
-    public static double ulp(double value) {
-        return Math.ulp(value);
-    }
-
-    public static double nextUp(double value) {
-        return Math.nextUp(value);
-    }
-
-    public static double nextDown(double value) {
-        return Math.nextDown(value);
-    }
-
-    public static double sin(double radians) {
-        return Mth.sin((float) radians);
-    }
-
-    public static double cos(double radians) {
-        return Mth.cos((float) radians);
-    }
-
-    public static double tan(double radians) {
-        return Math.tan(radians);
-    }
-
-    public static double asin(double value) {
-        return Math.asin(clamp(value, -1.0, 1.0));
-    }
-
-    public static double acos(double value) {
-        return Math.acos(clamp(value, -1.0, 1.0));
-    }
-
-    public static double atan(double value) {
-        return Math.atan(value);
-    }
-
-    public static double atan2(double y, double x) {
-        return Math.atan2(y, x);
-    }
-
-    public static double sinh(double value) {
-        return Math.sinh(value);
-    }
-
-    public static double cosh(double value) {
-        return Math.cosh(value);
-    }
-
-    public static double tanh(double value) {
-        return Math.tanh(value);
-    }
-
-    public static double sinDeg(double degrees) {
-        return Mth.sin((float) Math.toRadians(degrees));
-    }
-
-    public static double cosDeg(double degrees) {
-        return Mth.cos((float) Math.toRadians(degrees));
-    }
-
-    public static double tanDeg(double degrees) {
-        return Math.tan(Math.toRadians(degrees));
-    }
-
-    public static double toRadians(double degrees) {
-        return Math.toRadians(degrees);
-    }
-
-    public static double toDegrees(double radians) {
-        return Math.toDegrees(radians);
-    }
-
-    public static int wrapDegrees(int degrees) {
-        return Mth.wrapDegrees(degrees);
-    }
-
-    public static float wrapDegrees(float degrees) {
-        return Mth.wrapDegrees(degrees);
-    }
-
-    public static double wrapDegrees(double degrees) {
-        return Mth.wrapDegrees(degrees);
-    }
-
-    public static double wrapRadians(double radians) {
-        return wrap(radians, -PI, PI);
-    }
-
-    public static double wrapDegreeDifference(double start, double end) {
-        return Mth.wrapDegrees(end - start);
-    }
-
-    public static double lerpDegreeAngle(double start, double end, double delta) {
-        return start + Mth.wrapDegrees(end - start) * delta;
-    }
-
-    public static float approachDegrees(float angle, float limit, float stepSize) {
-        return Mth.approachDegrees(angle, limit, stepSize);
-    }
-
-    public static float triangleWave(float input, float period) {
-        return Mth.triangleWave(input, period);
-    }
-
-    public static float lerp(float start, float end, float delta) {
-        return Mth.lerp(delta, start, end);
-    }
-
-    public static double lerp(double start, double end, double delta) {
-        return Mth.lerp(delta, start, end);
-    }
-
-    public static int lerpInt(int start, int end, float delta) {
-        return Mth.lerpInt(delta, start, end);
-    }
-
-    public static float clampedLerp(float start, float end, float delta) {
-        return Mth.clampedLerp(start, end, delta);
-    }
-
-    public static double clampedLerp(double start, double end, double delta) {
-        return Mth.clampedLerp(start, end, delta);
-    }
-
-    public static double bilerp(double firstDelta, double secondDelta, double firstStart, double firstEnd, double secondStart, double secondEnd) {
-        return Mth.lerp2(firstDelta, secondDelta, firstStart, firstEnd, secondStart, secondEnd);
-    }
-
-    public static double trilerp(double firstDelta, double secondDelta, double thirdDelta,
-                                 double firstStart, double firstEnd, double secondStart, double secondEnd,
-                                 double thirdStart, double thirdEnd, double fourthStart, double fourthEnd) {
-        return Mth.lerp3(firstDelta, secondDelta, thirdDelta, firstStart, firstEnd, secondStart, secondEnd, thirdStart, thirdEnd, fourthStart, fourthEnd);
-    }
-
-    public static float catmullRom(float delta, float firstPoint, float secondPoint, float thirdPoint, float fourthPoint) {
-        return Mth.catmullrom(delta, firstPoint, secondPoint, thirdPoint, fourthPoint);
-    }
-
-    public static double inverseLerp(double start, double end, double value) {
-        return start == end? 0.0 : Mth.inverseLerp(value, start, end);
-    }
-
-    public static double remap(double value, double inputMin, double inputMax, double outputMin, double outputMax) {
-        return Mth.map(value, inputMin, inputMax, outputMin, outputMax);
-    }
-
-    public static double clampedRemap(double value, double inputMin, double inputMax, double outputMin, double outputMax) {
-        return Mth.clampedMap(value, inputMin, inputMax, outputMin, outputMax);
-    }
-
-    public static double percent(double value, double total) {
-        return total == 0? 0 : (value / total) * 100.0;
-    }
-
-    public static double smoothStep(double lowerEdge, double upperEdge, double value) {
-        double progress = clamp(inverseLerp(lowerEdge, upperEdge, value));
-        return progress * progress * (3.0 - 2.0 * progress);
-    }
-
-    public static double smootherStep(double lowerEdge, double upperEdge, double value) {
-        return Mth.smoothstep(clamp(inverseLerp(lowerEdge, upperEdge, value)));
-    }
-
-    public static double easeInQuad(double progress) {
-        return progress * progress;
-    }
-
-    public static double easeOutQuad(double progress) {
-        return 1.0 - sqr(1.0 - progress);
-    }
-
-    public static double easeInOutQuad(double progress) {
-        return progress < 0.5? 2.0 * progress * progress : 1.0 - sqr(-2.0 * progress + 2.0) / 2.0;
-    }
-
-    public static double easeInCubic(double progress) {
-        return cube(progress);
-    }
-
-    public static double easeOutCubic(double progress) {
-        return 1.0 - cube(1.0 - progress);
-    }
-
-    public static double easeInOutCubic(double progress) {
-        return progress < 0.5? 4.0 * cube(progress) : 1.0 - cube(-2.0 * progress + 2.0) / 2.0;
-    }
-
-    public static float moveTowards(float current, float target, float delta) {
-        return Mth.approach(current, target, delta);
-    }
-
-    public static double moveTowards(double current, double target, double delta) {
-        if (Math.abs(target - current) <= delta) return target;
-        return current + sign(target - current) * delta;
-    }
-
-    public static float moveClampTowards(float current, float target, float delta, float min, float max) {
-        return clamp(moveTowards(current, target, delta), min, max);
-    }
-
-    public static double moveClampTowards(double current, double target, double delta, double min, double max) {
-        return clamp(moveTowards(current, target, delta), min, max);
-    }
-
-    public static int wrap(int value, int start, int end) {
-        return Math.floorMod(value - start, end - start) + start;
-    }
-
-    public static long wrap(long value, long start, long end) {
-        return Math.floorMod(value - start, end - start) + start;
-    }
-
-    public static double wrap(double value, double start, double end) {
-        double range = end - start;
-        double offset = value - start;
-        return offset - Math.floor(offset / range) * range + start;
-    }
-
-    public static boolean isInRange(double value, double start, double end) {
-        return value >= start && value <= end;
-    }
-
-    public static boolean isWithinLine(double point, double start, double size) {
-        return point >= start && point < start + size;
-    }
-
-    public static boolean isWithinBox(double pointX, double pointY, double startX, double startY, double width, double height) {
-        return isWithinLine(pointX, startX, width) && isWithinLine(pointY, startY, height);
-    }
-
-    public static boolean tolerance(double x, double y, double tolerance) {
-        return Math.abs(x - y) < tolerance;
-    }
-
-    public static boolean tolerance(double x, double y, double z, double tolerance) {
-        return max(x, y, z) - min(x, y, z) < tolerance;
-    }
-
-    public static boolean approx(double x, double y) {
-        return equal(x, y);
-    }
-
-    public static boolean isFinite(double value) {
-        return Double.isFinite(value);
-    }
-
-    public static double lengthSqrd(double xDistance, double yDistance) {
-        return xDistance * xDistance + yDistance * yDistance;
-    }
-
-    public static double lengthSqrd(double xDistance, double yDistance, double zDistance) {
-        return xDistance * xDistance + yDistance * yDistance + zDistance * zDistance;
-    }
-
-    public static double length(double xDistance, double yDistance) {
-        return Math.sqrt(lengthSqrd(xDistance, yDistance));
-    }
-
-    public static double length(double xDistance, double yDistance, double zDistance) {
-        return Math.sqrt(lengthSqrd(xDistance, yDistance, zDistance));
-    }
-
-    public static double distanceSqrd(double startX, double startY, double endX, double endY) {
-        return Mth.lengthSquared(endX - startX, endY - startY);
-    }
-
-    public static double distance(double startX, double startY, double endX, double endY) {
-        return Mth.length(endX - startX, endY - startY);
-    }
-
-    public static double distanceSqrd(double startX, double startY, double startZ, double endX, double endY, double endZ) {
-        return Mth.lengthSquared(endX - startX, endY - startY, endZ - startZ);
-    }
-
-    public static double distance(double startX, double startY, double startZ, double endX, double endY, double endZ) {
-        return Mth.length(endX - startX, endY - startY, endZ - startZ);
-    }
-
-    public static double manhattan(double startX, double startY, double endX, double endY) {
-        return Math.abs(endX - startX) + Math.abs(endY - startY);
-    }
-
-    public static double manhattan(double startX, double startY, double startZ, double endX, double endY, double endZ) {
-        return Math.abs(endX - startX) + Math.abs(endY - startY) + Math.abs(endZ - startZ);
-    }
-
-    public static double dot(double firstX, double firstY, double secondX, double secondY) {
-        return firstX * secondX + firstY * secondY;
-    }
-
-    public static double dot(double firstX, double firstY, double firstZ, double secondX, double secondY, double secondZ) {
-        return firstX * secondX + firstY * secondY + firstZ * secondZ;
-    }
-
-    public static double circleArea(double radius) {
-        return PI * sqr(radius);
-    }
-
-    public static double circleCircumference(double radius) {
-        return TWO_PI * radius;
-    }
-
-    public static double sphereVolume(double radius) {
-        return (4.0 / 3.0) * PI * cube(radius);
-    }
-
-    public static float center(int startPos, int size, int maxSize) {
-        return startPos + Math.abs((size / 2f) - (maxSize / 2f));
-    }
-
-    public static float center(int size, int maxSize) {
-        return center(0, size, maxSize);
-    }
-
-    public static long gcd(long x, long y) {
-        x = Math.abs(x);
-        y = Math.abs(y);
-        while (y != 0) {
-            long remainder = y;
-            y = x % y;
-            x = remainder;
+package net.justmili.mcl.v1.lib.util.common
+
+import net.minecraft.core.BlockPos
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.util.Mth
+import net.minecraft.util.RandomSource
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.phys.Vec3
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.util.function.IntPredicate
+import kotlin.math.*
+
+@Suppress("UNUSED")
+object Maths {
+    const val MAX_INT: Int = Int.MAX_VALUE
+    const val MIN_INT: Int = Int.MIN_VALUE
+    const val MAX_LONG: Long = Long.MAX_VALUE
+    const val MIN_LONG: Long = Long.MIN_VALUE
+    const val MAX_FLOAT: Float = Float.MAX_VALUE
+    const val MIN_FLOAT: Float = -Float.MAX_VALUE
+    const val FNaN: Float = Float.NaN
+    const val MAX_DOUBLE: Double = Double.MAX_VALUE
+    const val MIN_DOUBLE: Double = -Double.MAX_VALUE
+    const val DNaN: Double = Double.NaN
+    const val POS_INFINITY: Double = Double.POSITIVE_INFINITY
+    const val NEG_INFINITY: Double = Double.NEGATIVE_INFINITY
+    const val PI: Double = Math.PI
+    const val TWO_PI: Double = PI * 2.0
+    const val HALF_PI: Double = PI / 2.0
+    const val QUARTER_PI: Double = PI / 4.0
+    const val E: Double = Math.E
+    const val SQRT_2: Double = 1.4142135623730951
+    const val SQRT_3: Double = 1.7320508075688772
+    const val GOLDEN_RATIO: Double = 1.618033988749895
+    const val DEG_TO_RAD: Double = PI / 180.0
+    const val RAD_TO_DEG: Double = 180.0 / PI
+    const val EPSILON: Double = 1.0E-5
+    const val MICROS_PER_NANO: Double = 1.0E-3
+    const val MILLIS_PER_NANO: Double = 1.0E-6
+    const val SECONDS_PER_NANO: Double = 1.0E-9
+    const val MILLIS_PER_MICRO: Double = 1.0E-3
+    const val SECONDS_PER_MICRO: Double = 1.0E-6
+    const val SECONDS_PER_MILLI: Double = 1.0E-3
+    const val TICKS_PER_SECOND: Int = 20
+    const val TICKS_PER_MINUTE: Int = TICKS_PER_SECOND * 60
+    const val TICKS_PER_HOUR: Int = TICKS_PER_MINUTE * 60
+    const val TICKS_PER_DAY: Int = TICKS_PER_HOUR * 24
+    private const val FLOAT_STEPS = 1 shl 24
+
+    @JvmField
+    var RANDOM: RandomSource = RandomSource.create()
+
+    @JvmStatic fun setSeed(seed: Long) = RANDOM.setSeed(seed)
+
+    @JvmStatic fun randomInt(): Int = RANDOM.nextInt()
+
+    @JvmStatic fun randomInt(min: Int, max: Int): Int = RANDOM.nextInt(max - min + 1) + min
+
+    @JvmStatic fun randomLong(): Long = RANDOM.nextLong()
+
+    @JvmStatic
+    @JvmOverloads
+    fun randomFloat(min: Float = 0f, max: Float = 1f): Float {
+        val step = RANDOM.nextInt(FLOAT_STEPS + 1)
+        if (step == FLOAT_STEPS) return max
+        return min + (max - min) * (step.toFloat() / FLOAT_STEPS)
+    }
+
+    @JvmStatic fun randomDouble(min: Double, max: Double): Double = if (min >= max) min else RANDOM.nextDouble() * (max - min) + min
+
+    @JvmStatic fun randomBoolean(): Boolean = RANDOM.nextBoolean()
+
+    @JvmStatic fun randomSign(): Int = if (RANDOM.nextBoolean()) 1 else -1
+
+    @JvmStatic fun randomGaussian(mean: Double, standardDeviation: Double): Double = mean + RANDOM.nextGaussian() * standardDeviation
+
+    @JvmStatic fun chance(chance: Float): Boolean = RANDOM.nextFloat() < minOf(chance, 1f)
+
+    @JvmStatic fun <T> randomElement(list: List<T>): T = list[RANDOM.nextInt(list.size)]
+
+    @JvmStatic fun <T> randomElement(vararg array: T): T = array[RANDOM.nextInt(array.size)]
+
+    @JvmStatic fun equal(x: Float, y: Float): Boolean = (y - x).absoluteValue < 1.0E-5f
+
+    @JvmStatic fun equal(x: Double, y: Double): Boolean = (y - x).absoluteValue < EPSILON
+
+    @JvmStatic fun isInView(player: ServerPlayer, target: Entity, fov: Int): Boolean = isInView(player, target.boundingBox.center, fov)
+
+    @JvmStatic fun isInView(player: ServerPlayer, target: BlockPos, fov: Int): Boolean = isInView(player, target.center, fov)
+
+    private fun isInView(player: ServerPlayer, target: Vec3, fov: Int): Boolean {
+        val toTarget = target.subtract(player.eyePosition).normalize()
+        return toDegrees(acos(toTarget.dot(player.lookAngle.normalize()))) < fov / 2.0
+    }
+
+    @JvmStatic fun ticksToTime(ticks: Long): String {
+        val totalSecs = ticks / TICKS_PER_SECOND
+        val secs = totalSecs % 60
+        val mins = (totalSecs / 60) % 60
+        val hours = (totalSecs / 3600) % 24
+        val days = totalSecs / 86400
+        val months = totalSecs
+
+        return when {
+            days > 0 -> "${days}d ${hours}h ${mins}min ${secs}s"
+            hours > 0 -> "${hours}h ${mins}min ${secs}s"
+            mins > 0 -> "${mins}min ${secs}s"
+            else -> "${secs}s"
         }
-        return x;
     }
 
-    public static long lcm(long x, long y) {
-        if (x == 0 || y == 0) return 0;
-        return Math.abs(x / gcd(x, y) * y);
+    @JvmStatic fun ticksToSeconds(ticks: Long): Int = (ticks / TICKS_PER_SECOND).toInt()
+
+    @JvmStatic fun ticksToMinutes(ticks: Long): Double = roundHalfUp(ticks / TICKS_PER_MINUTE.toDouble(), 2)
+
+    @JvmStatic fun ticksToHours(ticks: Long): Double = roundHalfUp(ticks / TICKS_PER_HOUR.toDouble(), 2)
+
+    @JvmStatic fun ticksToDays(ticks: Long): Double = roundHalfUp(ticks / TICKS_PER_DAY.toDouble(), 2)
+
+    @JvmStatic fun ticksToMillis(ticks: Long): Long = ticks * 50L
+
+    @JvmStatic fun secondsToTicks(seconds: Double): Int = round(seconds * TICKS_PER_SECOND)
+
+    @JvmStatic fun minutesToTicks(minutes: Double): Int = round(minutes * TICKS_PER_MINUTE)
+
+    @JvmStatic fun hoursToTicks(hours: Double): Int = round(hours * TICKS_PER_HOUR)
+
+    @JvmStatic fun millisToTicks(millis: Long): Int = toIntExact(millis / 50)
+
+    @JvmStatic fun toSecondsInTicks(value: Double): Int = (value * TICKS_PER_SECOND).toInt()
+
+    @JvmStatic fun toMinutesInTicks(value: Double): Int = (value * TICKS_PER_MINUTE).toInt()
+
+    @JvmStatic fun toHoursInTicks(value: Double): Int = (value * TICKS_PER_HOUR).toInt()
+
+    @JvmStatic fun toDaysInTicks(value: Double): Int = (value * TICKS_PER_DAY).toInt()
+
+    @JvmStatic fun abs(value: Int): Int = Mth.abs(value)
+
+    @JvmStatic fun abs(value: Long): Long = value.absoluteValue
+
+    @JvmStatic fun abs(value: Float): Float = Mth.abs(value)
+
+    @JvmStatic fun abs(value: Double): Double = value.absoluteValue
+
+    @JvmStatic fun absMax(x: Double, y: Double): Double = Mth.absMax(x, y)
+
+    @JvmStatic fun min(x: Int, y: Int): Int = minOf(x, y)
+
+    @JvmStatic fun min(x: Long, y: Long): Long = minOf(x, y)
+
+    @JvmStatic fun min(x: Float, y: Float): Float = minOf(x, y)
+
+    @JvmStatic fun min(x: Double, y: Double): Double = minOf(x, y)
+
+    @JvmStatic fun min(x: Int, y: Int, z: Int): Int = minOf(x, y, z)
+
+    @JvmStatic fun min(x: Double, y: Double, z: Double): Double = minOf(x, y, z)
+
+    @JvmStatic fun max(x: Int, y: Int): Int = maxOf(x, y)
+
+    @JvmStatic fun max(x: Long, y: Long): Long = maxOf(x, y)
+
+    @JvmStatic fun max(x: Float, y: Float): Float = maxOf(x, y)
+
+    @JvmStatic fun max(x: Double, y: Double): Double = maxOf(x, y)
+
+    @JvmStatic fun max(x: Int, y: Int, z: Int): Int = maxOf(x, y, z)
+
+    @JvmStatic fun max(x: Double, y: Double, z: Double): Double = maxOf(x, y, z)
+
+    @JvmStatic fun clamp(value: Int, min: Int, max: Int): Int = minOf(maxOf(value, min), max)
+
+    @JvmStatic fun clamp(value: Long, min: Long, max: Long): Long = minOf(maxOf(value, min), max)
+
+    @JvmStatic
+    @JvmOverloads
+    fun clamp(value: Float, min: Float = 0f, max: Float = 1f): Float = if (value < min) min else minOf(value, max)
+
+    @JvmStatic
+    @JvmOverloads
+    fun clamp(value: Double, min: Double = 0.0, max: Double = 1.0): Double = if (value < min) min else minOf(value, max)
+
+    @JvmStatic fun clampToInt(value: Long, min: Int, max: Int): Int = minOf(max.toLong(), maxOf(value, min.toLong())).toInt()
+
+    @JvmStatic fun floor(value: Double): Int = Mth.floor(value)
+
+    @JvmStatic fun floor(value: Float): Int = Mth.floor(value)
+
+    @JvmStatic fun floorLong(value: Double): Long = Mth.lfloor(value)
+
+    @JvmStatic fun ceil(value: Double): Int = Mth.ceil(value)
+
+    @JvmStatic fun ceil(value: Float): Int = Mth.ceil(value)
+
+    @JvmStatic fun round(value: Double): Int = value.roundToInt()
+
+    @JvmStatic fun rint(value: Double): Double = kotlin.math.round(value)
+
+    @JvmStatic fun frac(value: Double): Double = Mth.frac(value)
+
+    @JvmStatic fun frac(value: Float): Float = Mth.frac(value)
+
+    @JvmStatic fun snap(value: Double, step: Double): Double = (value / step).roundToInt() * step
+
+    @JvmStatic fun quantize(value: Double, factor: Int): Int = Mth.quantize(value, factor)
+
+    @JvmStatic fun roundToward(value: Int, factor: Int): Int = Mth.roundToward(value, factor)
+
+    @JvmStatic fun roundHalfUp(value: Double, pastDecimal: Int): Double = scaled(value, pastDecimal, RoundingMode.HALF_UP)
+
+    @JvmStatic fun roundHalfDown(value: Double, pastDecimal: Int): Double = scaled(value, pastDecimal, RoundingMode.HALF_DOWN)
+
+    @JvmStatic fun roundHalfEven(value: Double, pastDecimal: Int): Double = scaled(value, pastDecimal, RoundingMode.HALF_EVEN)
+
+    @JvmStatic fun roundAwayFromZero(value: Double, pastDecimal: Int): Double = scaled(value, pastDecimal, RoundingMode.UP)
+
+    @JvmStatic fun roundTowardZero(value: Double, pastDecimal: Int): Double = scaled(value, pastDecimal, RoundingMode.DOWN)
+
+    private fun scaled(value: Double, pastDecimal: Int, mode: RoundingMode): Double = BigDecimal.valueOf(value).setScale(pastDecimal, mode).toDouble()
+
+    @JvmStatic fun floorDiv(dividend: Int, divisor: Int): Int = Mth.floorDiv(dividend, divisor)
+
+    @JvmStatic fun floorDiv(dividend: Long, divisor: Long): Long = Math.floorDiv(dividend, divisor)
+
+    @JvmStatic fun ceilDiv(dividend: Int, divisor: Int): Int {
+        val quotient = dividend / divisor
+        if ((dividend xor divisor) >= 0 && quotient * divisor != dividend) return quotient + 1
+        return quotient
     }
 
-    public static boolean isPrime(long value) {
-        if (value < 2) return false;
-        if (value < 4) return true;
-        if (value % 2 == 0 || value % 3 == 0) return false;
-        for (long divisor = 5; divisor * divisor <= value; divisor += 6) {
-            if (value % divisor == 0 || value % (divisor + 2) == 0) return false;
+    @JvmStatic fun ceilDiv(dividend: Long, divisor: Long): Long {
+        val quotient = dividend / divisor
+        if ((dividend xor divisor) >= 0 && quotient * divisor != dividend) return quotient + 1
+        return quotient
+    }
+
+    @JvmStatic fun ceilMod(dividend: Int, divisor: Int): Int {
+        val remainder = dividend % divisor
+        if ((dividend xor divisor) >= 0 && remainder != 0) return remainder - divisor
+        return remainder
+    }
+
+    @JvmStatic fun ceilMod(dividend: Long, divisor: Long): Long {
+        val remainder = dividend % divisor
+        if ((dividend xor divisor) >= 0 && remainder != 0L) return remainder - divisor
+        return remainder
+    }
+
+    @JvmStatic fun mod(dividend: Int, divisor: Int): Int = Mth.positiveModulo(dividend, divisor)
+
+    @JvmStatic fun mod(dividend: Long, divisor: Long): Long = Math.floorMod(dividend, divisor)
+
+    @JvmStatic fun mod(dividend: Float, divisor: Float): Float = Mth.positiveModulo(dividend, divisor)
+
+    @JvmStatic fun mod(dividend: Double, divisor: Double): Double = Mth.positiveModulo(dividend, divisor)
+
+    @JvmStatic fun isEven(value: Int): Boolean = (value and 1) == 0
+
+    @JvmStatic fun isOdd(value: Int): Boolean = !isEven(value)
+
+    @JvmStatic fun isEven(value: Long): Boolean = (value and 1L) == 0L
+
+    @JvmStatic fun isOdd(value: Long): Boolean = !isEven(value)
+
+    @JvmStatic fun isDivisibleBy(value: Int, divisor: Int): Boolean = Mth.isMultipleOf(value, divisor)
+
+    @JvmStatic fun sign(value: Float): Float = if (value < 0) -1f else 1f
+
+    @JvmStatic fun sign(value: Double): Double = if (value < 0) -1.0 else 1.0
+
+    @JvmStatic fun addExact(x: Int, y: Int): Int = Math.addExact(x, y)
+
+    @JvmStatic fun addExact(x: Long, y: Long): Long = Math.addExact(x, y)
+
+    @JvmStatic fun subtractExact(x: Int, y: Int): Int = Math.subtractExact(x, y)
+
+    @JvmStatic fun subtractExact(x: Long, y: Long): Long = Math.subtractExact(x, y)
+
+    @JvmStatic fun multiplyExact(x: Int, y: Int): Int = Math.multiplyExact(x, y)
+
+    @JvmStatic fun multiplyExact(x: Long, y: Long): Long = Math.multiplyExact(x, y)
+
+    @JvmStatic fun absExact(value: Int): Int = Math.absExact(value)
+
+    @JvmStatic fun absExact(value: Long): Long = Math.absExact(value)
+
+    @JvmStatic fun toIntExact(value: Long): Int = Math.toIntExact(value)
+
+    @JvmStatic fun pow(value: Double, powerOf: Double): Double = value.pow(powerOf)
+
+    @JvmStatic fun sqr(value: Float): Float = Mth.square(value)
+
+    @JvmStatic fun sqr(value: Double): Double = Mth.square(value)
+
+    @JvmStatic fun sqr(value: Int): Int = Mth.square(value)
+
+    @JvmStatic fun sqr(value: Long): Long = Mth.square(value)
+
+    @JvmStatic fun cube(value: Double): Double = value * value * value
+
+    @JvmStatic fun sqrt(value: Double): Double = kotlin.math.sqrt(value) // Square root
+
+    @JvmStatic fun cbrt(value: Double): Double = Math.cbrt(value) // Cube root
+
+    @JvmStatic fun nrt(value: Double, degree: Int): Double {
+        require(degree != 0) { "degree must not be 0" }
+        if (value < 0 && degree % 2 == 0) return Double.NaN
+        return value.absoluteValue.pow(1.0 / degree).withSign(value)
+    }
+
+    @JvmStatic fun invSqrt(value: Float): Float = Mth.invSqrt(value)
+
+    @JvmStatic fun invSqrt(value: Double): Double = Mth.invSqrt(value)
+
+    @JvmStatic fun fastInvCubeRoot(value: Float): Float = Mth.fastInvCubeRoot(value)
+
+    @JvmStatic fun exp(value: Double): Double = kotlin.math.exp(value)
+
+    @JvmStatic fun expm1(value: Double): Double = kotlin.math.expm1(value)
+
+    @JvmStatic fun log(value: Double): Double = ln(value)
+
+    @JvmStatic fun log1p(value: Double): Double = ln1p(value)
+
+    @JvmStatic fun log10(value: Double): Double = kotlin.math.log10(value)
+
+    @JvmStatic fun log2(value: Double): Double = kotlin.math.log2(value)
+
+    @JvmStatic fun floorLog2(value: Int): Int = Mth.log2(value)
+
+    @JvmStatic fun ceilLog2(value: Int): Int = Mth.ceillog2(value)
+
+    @JvmStatic fun logBase(value: Double, base: Double): Double = ln(value) / ln(base)
+
+    @JvmStatic fun hypot(x: Double, y: Double): Double = kotlin.math.hypot(x, y)
+
+    @JvmStatic fun fma(factor: Double, multiplier: Double, addend: Double): Double = Math.fma(factor, multiplier, addend)
+
+    @JvmStatic fun copySign(magnitude: Double, sign: Double): Double = magnitude.withSign(sign)
+
+    @JvmStatic fun ulp(value: Double): Double = value.ulp
+
+    @JvmStatic fun nextUp(value: Double): Double = value.nextUp()
+
+    @JvmStatic fun nextDown(value: Double): Double = value.nextDown()
+
+    @JvmStatic fun sin(radians: Double): Double = Mth.sin(radians.toFloat()).toDouble()
+
+    @JvmStatic fun cos(radians: Double): Double = Mth.cos(radians.toFloat()).toDouble()
+
+    @JvmStatic fun tan(radians: Double): Double = kotlin.math.tan(radians)
+
+    @JvmStatic fun asin(value: Double): Double = kotlin.math.asin(clamp(value, -1.0, 1.0))
+
+    @JvmStatic fun acos(value: Double): Double = kotlin.math.acos(clamp(value, -1.0, 1.0))
+
+    @JvmStatic fun atan(value: Double): Double = kotlin.math.atan(value)
+
+    @JvmStatic fun atan2(y: Double, x: Double): Double = kotlin.math.atan2(y, x)
+
+    @JvmStatic fun sinh(value: Double): Double = kotlin.math.sinh(value)
+
+    @JvmStatic fun cosh(value: Double): Double = kotlin.math.cosh(value)
+
+    @JvmStatic fun tanh(value: Double): Double = kotlin.math.tanh(value)
+
+    @JvmStatic fun sinDeg(degrees: Double): Double = sin(toRadians(degrees))
+
+    @JvmStatic fun cosDeg(degrees: Double): Double = cos(toRadians(degrees))
+
+    @JvmStatic fun tanDeg(degrees: Double): Double = tan(toRadians(degrees))
+
+    @JvmStatic fun toRadians(degrees: Double): Double = degrees * DEG_TO_RAD
+
+    @JvmStatic fun toDegrees(radians: Double): Double = radians * RAD_TO_DEG
+
+    @JvmStatic fun wrapDegrees(degrees: Int): Int = Mth.wrapDegrees(degrees)
+
+    @JvmStatic fun wrapDegrees(degrees: Float): Float = Mth.wrapDegrees(degrees)
+
+    @JvmStatic fun wrapDegrees(degrees: Double): Double = Mth.wrapDegrees(degrees)
+
+    @JvmStatic fun wrapRadians(radians: Double): Double = wrap(radians, -PI, PI)
+
+    @JvmStatic fun wrapDegreeDifference(start: Double, end: Double): Double = Mth.wrapDegrees(end - start)
+
+    @JvmStatic fun lerpDegreeAngle(start: Double, end: Double, delta: Double): Double = start + Mth.wrapDegrees(end - start) * delta
+
+    @JvmStatic fun approachDegrees(angle: Float, limit: Float, stepSize: Float): Float = Mth.approachDegrees(angle, limit, stepSize)
+
+    @JvmStatic fun triangleWave(input: Float, period: Float): Float = Mth.triangleWave(input, period)
+
+    @JvmStatic fun lerp(start: Float, end: Float, delta: Float): Float = Mth.lerp(delta, start, end)
+
+    @JvmStatic fun lerp(start: Double, end: Double, delta: Double): Double = Mth.lerp(delta, start, end)
+
+    @JvmStatic fun lerpInt(start: Int, end: Int, delta: Float): Int = Mth.lerpInt(delta, start, end)
+
+    @JvmStatic fun clampedLerp(start: Float, end: Float, delta: Float): Float = Mth.clampedLerp(start, end, delta)
+
+    @JvmStatic fun clampedLerp(start: Double, end: Double, delta: Double): Double = Mth.clampedLerp(start, end, delta)
+
+    @JvmStatic fun bilerp(firstDelta: Double, secondDelta: Double, firstStart: Double, firstEnd: Double, secondStart: Double, secondEnd: Double): Double = Mth.lerp2(firstDelta, secondDelta, firstStart, firstEnd, secondStart, secondEnd)
+
+    @JvmStatic fun trilerp(
+        firstDelta: Double, secondDelta: Double, thirdDelta: Double,
+        firstStart: Double, firstEnd: Double, secondStart: Double, secondEnd: Double,
+        thirdStart: Double, thirdEnd: Double, fourthStart: Double, fourthEnd: Double
+    ): Double = Mth.lerp3(firstDelta, secondDelta, thirdDelta, firstStart, firstEnd, secondStart, secondEnd, thirdStart, thirdEnd, fourthStart, fourthEnd)
+
+    @JvmStatic fun catmullRom(delta: Float, firstPoint: Float, secondPoint: Float, thirdPoint: Float, fourthPoint: Float): Float = Mth.catmullrom(delta, firstPoint, secondPoint, thirdPoint, fourthPoint)
+
+    @JvmStatic fun inverseLerp(start: Double, end: Double, value: Double): Double = if (start == end) 0.0 else Mth.inverseLerp(value, start, end)
+
+    @JvmStatic fun remap(value: Double, inputMin: Double, inputMax: Double, outputMin: Double, outputMax: Double): Double = Mth.map(value, inputMin, inputMax, outputMin, outputMax)
+
+    @JvmStatic fun clampedRemap(value: Double, inputMin: Double, inputMax: Double, outputMin: Double, outputMax: Double): Double = Mth.clampedMap(value, inputMin, inputMax, outputMin, outputMax)
+
+    @JvmStatic fun percent(value: Double, total: Double): Double = if (total == 0.0) 0.0 else (value / total) * 100.0
+
+    @JvmStatic fun smoothStep(lowerEdge: Double, upperEdge: Double, value: Double): Double {
+        val progress = clamp(inverseLerp(lowerEdge, upperEdge, value))
+        return progress * progress * (3.0 - 2.0 * progress)
+    }
+
+    @JvmStatic fun smootherStep(lowerEdge: Double, upperEdge: Double, value: Double): Double = Mth.smoothstep(clamp(inverseLerp(lowerEdge, upperEdge, value)))
+
+    @JvmStatic fun easeInQuad(progress: Double): Double = progress * progress
+
+    @JvmStatic fun easeOutQuad(progress: Double): Double = 1.0 - sqr(1.0 - progress)
+
+    @JvmStatic fun easeInOutQuad(progress: Double): Double = if (progress < 0.5) 2.0 * progress * progress else 1.0 - sqr(-2.0 * progress + 2.0) / 2.0
+
+    @JvmStatic fun easeInCubic(progress: Double): Double = cube(progress)
+
+    @JvmStatic fun easeOutCubic(progress: Double): Double = 1.0 - cube(1.0 - progress)
+
+    @JvmStatic fun easeInOutCubic(progress: Double): Double = if (progress < 0.5) 4.0 * cube(progress) else 1.0 - cube(-2.0 * progress + 2.0) / 2.0
+
+    @JvmStatic fun moveTowards(current: Float, target: Float, delta: Float): Float = Mth.approach(current, target, delta)
+
+    @JvmStatic fun moveTowards(current: Double, target: Double, delta: Double): Double {
+        if ((target - current).absoluteValue <= delta) return target
+        return current + sign(target - current) * delta
+    }
+
+    @JvmStatic fun moveClampTowards(current: Float, target: Float, delta: Float, min: Float, max: Float): Float = clamp(moveTowards(current, target, delta), min, max)
+
+    @JvmStatic fun moveClampTowards(current: Double, target: Double, delta: Double, min: Double, max: Double): Double = clamp(moveTowards(current, target, delta), min, max)
+
+    @JvmStatic fun wrap(value: Int, start: Int, end: Int): Int = Math.floorMod(value - start, end - start) + start
+
+    @JvmStatic fun wrap(value: Long, start: Long, end: Long): Long = Math.floorMod(value - start, end - start) + start
+
+    @JvmStatic fun wrap(value: Double, start: Double, end: Double): Double {
+        val range = end - start
+        val offset = value - start
+        return offset - kotlin.math.floor(offset / range) * range + start
+    }
+
+    @JvmStatic fun isInRange(value: Double, start: Double, end: Double): Boolean = value in start..end
+
+    @JvmStatic fun isWithinLine(point: Double, start: Double, size: Double): Boolean = point >= start && point < start + size
+
+    @JvmStatic fun isWithinBox(pointX: Double, pointY: Double, startX: Double, startY: Double, width: Double, height: Double): Boolean = isWithinLine(pointX, startX, width) && isWithinLine(pointY, startY, height)
+
+    @JvmStatic fun tolerance(x: Double, y: Double, tolerance: Double): Boolean = (x - y).absoluteValue < tolerance
+
+    @JvmStatic fun tolerance(x: Double, y: Double, z: Double, tolerance: Double): Boolean = max(x, y, z) - min(x, y, z) < tolerance
+
+    @JvmStatic fun approx(x: Double, y: Double): Boolean = equal(x, y)
+
+    @JvmStatic fun isFinite(value: Double): Boolean = value.isFinite()
+
+    @JvmStatic fun lengthSqrd(xDistance: Double, yDistance: Double): Double = xDistance * xDistance + yDistance * yDistance
+
+    @JvmStatic fun lengthSqrd(xDistance: Double, yDistance: Double, zDistance: Double): Double = xDistance * xDistance + yDistance * yDistance + zDistance * zDistance
+
+    @JvmStatic fun length(xDistance: Double, yDistance: Double): Double = sqrt(lengthSqrd(xDistance, yDistance))
+
+    @JvmStatic fun length(xDistance: Double, yDistance: Double, zDistance: Double): Double = sqrt(lengthSqrd(xDistance, yDistance, zDistance))
+
+    @JvmStatic fun distanceSqrd(startX: Double, startY: Double, endX: Double, endY: Double): Double = Mth.lengthSquared(endX - startX, endY - startY)
+
+    @JvmStatic fun distance(startX: Double, startY: Double, endX: Double, endY: Double): Double = Mth.length(endX - startX, endY - startY)
+
+    @JvmStatic fun distanceSqrd(startX: Double, startY: Double, startZ: Double, endX: Double, endY: Double, endZ: Double): Double = Mth.lengthSquared(endX - startX, endY - startY, endZ - startZ)
+
+    @JvmStatic fun distance(startX: Double, startY: Double, startZ: Double, endX: Double, endY: Double, endZ: Double): Double = Mth.length(endX - startX, endY - startY, endZ - startZ)
+
+    @JvmStatic fun manhattan(startX: Double, startY: Double, endX: Double, endY: Double): Double = (endX - startX).absoluteValue + (endY - startY).absoluteValue
+
+    @JvmStatic fun manhattan(startX: Double, startY: Double, startZ: Double, endX: Double, endY: Double, endZ: Double): Double = (endX - startX).absoluteValue + (endY - startY).absoluteValue + (endZ - startZ).absoluteValue
+
+    @JvmStatic fun dot(firstX: Double, firstY: Double, secondX: Double, secondY: Double): Double = firstX * secondX + firstY * secondY
+
+    @JvmStatic fun dot(firstX: Double, firstY: Double, firstZ: Double, secondX: Double, secondY: Double, secondZ: Double): Double = firstX * secondX + firstY * secondY + firstZ * secondZ
+
+    @JvmStatic fun circleArea(radius: Double): Double = PI * sqr(radius)
+
+    @JvmStatic fun circleCircumference(radius: Double): Double = TWO_PI * radius
+
+    @JvmStatic fun sphereVolume(radius: Double): Double = (4.0 / 3.0) * PI * cube(radius)
+
+    @JvmStatic fun center(startPos: Int, size: Int, maxSize: Int): Float = startPos + ((size / 2f) - (maxSize / 2f)).absoluteValue
+
+    @JvmStatic fun center(size: Int, maxSize: Int): Float = center(0, size, maxSize)
+
+    @JvmStatic fun gcd(x: Long, y: Long): Long {
+        var a = x.absoluteValue
+        var b = y.absoluteValue
+        while (b != 0L) {
+            val remainder = a % b
+            a = b
+            b = remainder
         }
-        return true;
+        return a
     }
 
-    public static long factorial(int value) {
-        if (value < 0 || value > 20) throw new IllegalArgumentException("value must be 0..20");
-        long result = 1;
-        for (int factor = 2; factor <= value; factor++) {
-            result *= factor;
+    @JvmStatic fun lcm(x: Long, y: Long): Long {
+        if (x == 0L || y == 0L) return 0L
+        return (x / gcd(x, y) * y).absoluteValue
+    }
+
+    @JvmStatic fun isPrime(value: Long): Boolean {
+        if (value < 2) return false
+        if (value < 4) return true
+        if (value % 2 == 0L || value % 3 == 0L) return false
+        var divisor = 5L
+        while (divisor * divisor <= value) {
+            if (value % divisor == 0L || value % (divisor + 2) == 0L) return false
+            divisor += 6
         }
-        return result;
+        return true
     }
 
-    public static long fibonacci(int position) {
-        if (position < 0 || position > 92) throw new IllegalArgumentException("position must be 0..92");
-        long previous = 0, current = 1;
-        for (int index = 0; index < position; index++) {
-            long next = previous + current;
-            previous = current;
-            current = next;
+    @JvmStatic fun factorial(value: Int): Long {
+        require(value in 0..20) { "value must be 0..20" }
+        var result = 1L
+        for (factor in 2..value) result *= factor
+        return result
+    }
+
+    @JvmStatic fun fibonacci(position: Int): Long {
+        require(position in 0..92) { "position must be 0..92" }
+        var previous = 0L
+        var current = 1L
+        repeat(position) {
+            val next = previous + current
+            previous = current
+            current = next
         }
-        return previous;
+        return previous
     }
 
-    public static long binomial(int total, int chosen) {
-        if (chosen < 0 || chosen > total) return 0;
-        chosen = Math.min(chosen, total - chosen);
-        long result = 1;
-        for (int index = 1; index <= chosen; index++) {
-            result = result * (total - chosen + index) / index;
-        }
-        return result;
+    @JvmStatic fun binomial(total: Int, chosen: Int): Long {
+        if (chosen !in 0..total) return 0
+        val k = minOf(chosen, total - chosen)
+        var result = 1L
+        for (index in 1..k) result = result * (total - k + index) / index
+        return result
     }
 
-    public static boolean isPowerOfTwo(int value) {
-        return Mth.isPowerOfTwo(value);
+    @JvmStatic fun isPowerOfTwo(value: Int): Boolean = Mth.isPowerOfTwo(value)
+
+    @JvmStatic fun nextPowerOfTwo(value: Int): Int = Mth.smallestEncompassingPowerOfTwo(value)
+
+    @JvmStatic fun digitCount(value: Long): Int = value.toString().trimStart('-').length
+
+    @JvmStatic fun parseInt(value: String, defaultValue: Int): Int = Mth.getInt(value, defaultValue)
+
+    @JvmStatic fun hash(value: Int): Int = Mth.murmurHash3Mixer(value)
+
+    @JvmStatic fun binarySearch(min: Int, max: Int, isTargetBeforeOrAt: IntPredicate): Int = Mth.binarySearch(min, max, isTargetBeforeOrAt)
+
+    @JvmStatic fun largest(vararg numbers: Int): Int = numbers.maxOrNull() ?: MIN_INT
+
+    @JvmStatic fun largest(vararg numbers: Double): Double = numbers.maxOrNull() ?: NEG_INFINITY
+
+    @JvmStatic fun smallest(vararg numbers: Int): Int = numbers.minOrNull() ?: MAX_INT
+
+    @JvmStatic fun smallest(vararg numbers: Double): Double = numbers.minOrNull() ?: POS_INFINITY
+
+    @JvmStatic fun sum(vararg numbers: Double): Double = numbers.sum()
+
+    @JvmStatic fun product(vararg numbers: Double): Double = numbers.fold(1.0) { total, number -> total * number }
+
+    @JvmStatic fun avg(vararg numbers: Double): Double = if (numbers.isEmpty()) 0.0 else numbers.average()
+
+    @JvmStatic fun med(vararg numbers: Double): Double {
+        if (numbers.isEmpty()) return 0.0
+        val sorted = numbers.sortedArray()
+        val middle = sorted.size / 2
+        return if (sorted.size % 2 == 0) (sorted[middle - 1] + sorted[middle]) / 2.0 else sorted[middle]
     }
 
-    public static int nextPowerOfTwo(int value) {
-        return Mth.smallestEncompassingPowerOfTwo(value);
+    @JvmStatic fun variance(vararg numbers: Double): Double {
+        if (numbers.isEmpty()) return 0.0
+        val average = numbers.average()
+        return numbers.sumOf { sqr(it - average) } / numbers.size
     }
 
-    public static int digitCount(long value) {
-        return value == 0? 1 : (int) Math.log10(Math.abs((double) value)) + 1;
-    }
-
-    public static int parseInt(String value, int defaultValue) {
-        return Mth.getInt(value, defaultValue);
-    }
-
-    public static int hash(int value) {
-        return Mth.murmurHash3Mixer(value);
-    }
-
-    public static int binarySearch(int min, int max, IntPredicate isTargetBeforeOrAt) {
-        return Mth.binarySearch(min, max, isTargetBeforeOrAt);
-    }
-
-    public static int largest(int... numbers) {
-        int largest = MIN_INT;
-        for (int number : numbers) {
-            if (number > largest) largest = number;
-        }
-        return largest;
-    }
-
-    public static double largest(double... numbers) {
-        double largest = NEG_INFINITY;
-        for (double number : numbers) {
-            if (number > largest) largest = number;
-        }
-        return largest;
-    }
-
-    public static int smallest(int... numbers) {
-        int smallest = MAX_INT;
-        for (int number : numbers) {
-            if (number < smallest) smallest = number;
-        }
-        return smallest;
-    }
-
-    public static double smallest(double... numbers) {
-        double smallest = POS_INFINITY;
-        for (double number : numbers) {
-            if (number < smallest) smallest = number;
-        }
-        return smallest;
-    }
-
-    public static double sum(double... numbers) {
-        double total = 0;
-        for (double number : numbers) {
-            total += number;
-        }
-        return total;
-    }
-
-    public static double product(double... numbers) {
-        double total = 1;
-        for (double number : numbers) {
-            total *= number;
-        }
-        return total;
-    }
-
-    public static double avg(double... numbers) {
-        return numbers.length == 0? 0 : sum(numbers) / numbers.length;
-    }
-
-    public static double med(double... numbers) {
-        if (numbers.length == 0) return 0;
-        double[] sorted = Arrays.copyOf(numbers, numbers.length);
-        Arrays.sort(sorted);
-        int middle = sorted.length / 2;
-        return sorted.length % 2 == 0? (sorted[middle - 1] + sorted[middle]) / 2.0 : sorted[middle];
-    }
-
-    public static double var(double... numbers) {
-        if (numbers.length == 0) return 0;
-        double average = avg(numbers);
-        double total = 0;
-        for (double number : numbers) {
-            total += sqr(number - average);
-        }
-        return total / numbers.length;
-    }
-
-    public static double standardDeviation(double... numbers) {
-        return Math.sqrt(var(numbers));
-    }
+    @JvmStatic fun standardDeviation(vararg numbers: Double): Double = sqrt(variance(*numbers))
 }

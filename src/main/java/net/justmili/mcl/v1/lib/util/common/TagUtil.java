@@ -21,37 +21,6 @@ public class TagUtil {
         return TagKey.create(registries, id);
     }
 
-    public static Predicate<BlockState> matchBlockTags(BlockState state, String namespace, String containsPath) {
-        var matchingTags = new ArrayList<TagKey<Block>>();
-        var tagIterator = state.getTags().iterator();
-        while (tagIterator.hasNext()) {
-            var tag = tagIterator.next();
-            var tagId = tag.location();
-            if (tagId.getNamespace().equals(namespace) && tagId.getPath().endsWith(containsPath)) matchingTags.add(tag);
-        }
-
-        // Same block as the given one always has the tags, so comparing it first skips looking them up
-        var block = state.getBlock();
-        if (matchingTags.isEmpty()) return s -> s.is(block);
-        if (matchingTags.size() == 1) {
-            // .get(0); for possible 1.20.1 port (Java 17)
-            return s -> s.is(block) || s.is(matchingTags.get(0));
-        }
-
-        return s -> {
-            if (s.is(block)) return true;
-            for (var tag : matchingTags) {
-                if (s.is(tag)) return true;
-            }
-            return false;
-        };
-    }
-
-    public static Predicate<BlockState> matchOreTags(BlockState state) {
-        // 1.20.1 - ends with "ores", 1.21.1 - starts with "ores/"
-        return matchBlockTags(state, "c", "ores");
-    }
-
     public static TagKey<Block> block(ResourceLocation id) {
         return create(Registries.BLOCK, id);
     }
@@ -70,5 +39,38 @@ public class TagUtil {
 
     public static TagKey<Enchantment> enchant(ResourceLocation id) {
         return create(Registries.ENCHANTMENT, id);
+    }
+
+    public static Predicate<BlockState> hasSimilarBlockTags(BlockState state, TagKey<Block> tag) {
+        var tagId = tag.location();
+        var namespace = tagId.getNamespace();
+        var suffix = "_" + tagId.getPath();
+        var prefix = tagId.getPath() + "/";
+
+        var tags = new ArrayList<TagKey<Block>>();
+        var tagIterator = state.getTags().iterator();
+        while (tagIterator.hasNext()) {
+            var next = tagIterator.next();
+            var nextId = next.location();
+            if (!nextId.getNamespace().equals(namespace)) continue;
+            var path = nextId.getPath();
+            if (path.endsWith(suffix) || path.startsWith(prefix)) tags.add(next);
+        }
+
+        // Same block as the given one always has the tags, so comparing it first skips looking them up
+        var block = state.getBlock();
+        if (tags.isEmpty()) return s -> s.is(block);
+        if (tags.size() == 1) {
+            var only = tags.get(0);
+            return s -> s.is(block) || s.is(only);
+        }
+
+        return s -> {
+            if (s.is(block)) return true;
+            for (var t : tags) {
+                if (s.is(t)) return true;
+            }
+            return false;
+        };
     }
 }

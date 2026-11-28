@@ -19,7 +19,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 //? if >= 1.20.5 {
 /*import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket
-*///?} else {
+ *///?} else {
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket
 //?}
 

@@ -28,7 +28,7 @@ object Text {
     //? if >= 1.20.3 {
     /*@JvmStatic
     fun safeTranslate(string: String, vararg args: Any?): MutableComponent = Component.translatableEscape(string, *args)
-    *///?}
+      */ //?}
 
     @JvmStatic
     fun translateWithFallback(string: String, fallback: String, vararg args: Any?): MutableComponent = Component.translatableWithFallback(string, fallback, *args)

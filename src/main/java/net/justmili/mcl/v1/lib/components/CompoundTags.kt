@@ -1,100 +1,93 @@
-package net.justmili.mcl.v1.lib.components;
+package net.justmili.mcl.v1.lib.components
 
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStack
 
-@Deprecated(since = "1.20.5", forRemoval = true)
-public final class CompoundTags {
-    public static final String ITEM_ID = "id";
-    public static final String ITEM_COUNT = "Count";
-    public static final String ITEM_TAG = "tag";
-    public static final String DAMAGE = "Damage";
-    public static final String UNBREAKABLE = "Unbreakable";
-    public static final String DISPLAY = "display";
-    public static final String CUSTOM_NAME = "Name";
-    public static final String LORE = "Lore";
-    public static final String DYED_COLOR = "color";
-    public static final String MAP_COLOR = "MapColor";
-    public static final String ENCHANTMENTS = "Enchantments";
-    public static final String STORED_ENCHANTMENTS = "StoredEnchantments";
-    public static final String CAN_PLACE_ON = "CanPlaceOn";
-    public static final String CAN_BREAK = "CanDestroy";
-    public static final String ATTRIBUTE_MODIFIERS = "AttributeModifiers";
-    public static final String TOOLTIP_DISPLAY = "HideFlags";
-    public static final String REPAIR_COST = "RepairCost";
-    public static final String POTION_CONTENTS = "Potion";
-    public static final String POTION_CUSTOM_COLOR = "CustomPotionColor";
-    public static final String POTION_CUSTOM_EFFECTS = "CustomPotionEffects";
-    public static final String SUSPICIOUS_STEW_EFFECTS = "Effects";
-    public static final String SUSPICIOUS_STEW_EFFECT_ID = "EffectId";
-    public static final String SUSPICIOUS_STEW_EFFECT_DURATION = "EffectDuration";
-    public static final String CHARGED = "Charged";
-    public static final String CHARGED_PROJECTILES = "ChargedProjectiles";
-    public static final String FIREWORKS = "Fireworks";
-    public static final String FIREWORK_EXPLOSION = "Explosion";
-    public static final String FIREWORK_EXPLOSIONS = "Explosions";
-    public static final String FIREWORK_FLIGHT = "Flight";
-    public static final String FIREWORK_TYPE = "Type";
-    public static final String FIREWORK_TRAIL = "Trail";
-    public static final String FIREWORK_FLICKER = "Flicker";
-    public static final String FIREWORK_COLORS = "Colors";
-    public static final String FIREWORK_FADE_COLORS = "FadeColors";
-    public static final String MAP_ID = "map";
-    public static final String MAP_DECORATIONS = "Decorations";
-    public static final String MAP_SCALE_DIRECTION = "map_scale_direction";
-    public static final String MAP_TO_LOCK = "map_to_lock";
-    public static final String LODESTONE_TRACKER_POS = "LodestonePos";
-    public static final String LODESTONE_TRACKER_DIMENSION = "LodestoneDimension";
-    public static final String LODESTONE_TRACKER_TRACKED = "LodestoneTracked";
-    public static final String BANNER_PATTERNS = "Patterns";
-    public static final String BANNER_PATTERN = "Pattern";
-    public static final String BANNER_COLOR = "Color";
-    public static final String BLOCK_CUSTOM_NAME = "CustomName";
-    public static final String POT_DECORATIONS = "sherds";
-    public static final String SIGN_TEXT_FRONT = "front_text";
-    public static final String SIGN_TEXT_BACK = "back_text";
-    public static final String WAXED = "is_waxed";
-    public static final String BEES = "Bees";
-    public static final String BEE_ENTITY_DATA = "EntityData";
-    public static final String BEE_TICKS_IN_HIVE = "TicksInHive";
-    public static final String BEE_MIN_OCCUPATION_TICKS = "MinOccupationTicks";
-    public static final String BEE_FLOWER_POS = "FlowerPos";
-    public static final String BEE_HAS_NECTAR = "HasNectar";
+@Deprecated("Deprecated since Minecraft 1.20.5 and marked for removal. Use DataComponents instead when available.")
+object CompoundTags {
 
-    public boolean isAlwaysEdible(ItemStack stack) {
-        var props = stack.getItem().getFoodProperties();
-        return props != null && props.canAlwaysEat();
+    @JvmStatic
+    fun isAlwaysEdible(stack: ItemStack): Boolean {
+        val props = stack.item.foodProperties
+        return props != null && props.canAlwaysEat()
     }
 
-    public static final class AttributeModifier {
-        public static final String ATTRIBUTE = "AttributeName";
-        public static final String SLOT = "Slot";
-
-        private AttributeModifier() {
-        }
+    object AttributeModifier {
+        const val ATTRIBUTE: String = "AttributeName"
+        const val SLOT: String = "Slot"
     }
 
-    public static final class MapDecoration {
-        public static final String ID = "id";
-        public static final String TYPE = "type";
-        public static final String X = "x";
-        public static final String Z = "z";
-        public static final String ROTATION = "rot";
-
-        private MapDecoration() {
-        }
+    object MapDecoration {
+        const val ID: String = "id"
+        const val TYPE: String = "type"
+        const val X: String = "x"
+        const val Z: String = "z"
+        const val ROTATION: String = "rot"
     }
 
-    public static final class HideFlags {
-        public static final int ENCHANTMENTS = 1;
-        public static final int ATTRIBUTE_MODIFIERS = 2;
-        public static final int UNBREAKABLE = 4;
-        public static final int CAN_BREAK = 8;
-        public static final int CAN_PLACE_ON = 16;
-        public static final int ADDITIONAL = 32;
-        public static final int DYED_COLOR = 64;
-        public static final int UPGRADES = 128;
-
-        private HideFlags() {
-        }
+    object HideFlags {
+        const val ENCHANTMENTS: Int = 1
+        const val ATTRIBUTE_MODIFIERS: Int = 2
+        const val UNBREAKABLE: Int = 4
+        const val CAN_BREAK: Int = 8
+        const val CAN_PLACE_ON: Int = 16
+        const val ADDITIONAL: Int = 32
+        const val DYED_COLOR: Int = 64
+        const val UPGRADES: Int = 128
     }
+
+    const val ITEM_ID: String = "id"
+    const val ITEM_COUNT: String = "Count"
+    const val ITEM_TAG: String = "tag"
+    const val DAMAGE: String = "Damage"
+    const val UNBREAKABLE: String = "Unbreakable"
+    const val DISPLAY: String = "display"
+    const val CUSTOM_NAME: String = "Name"
+    const val LORE: String = "Lore"
+    const val DYED_COLOR: String = "color"
+    const val MAP_COLOR: String = "MapColor"
+    const val ENCHANTMENTS: String = "Enchantments"
+    const val STORED_ENCHANTMENTS: String = "StoredEnchantments"
+    const val CAN_PLACE_ON: String = "CanPlaceOn"
+    const val CAN_BREAK: String = "CanDestroy"
+    const val ATTRIBUTE_MODIFIERS: String = "AttributeModifiers"
+    const val TOOLTIP_DISPLAY: String = "HideFlags"
+    const val REPAIR_COST: String = "RepairCost"
+    const val POTION_CONTENTS: String = "Potion"
+    const val POTION_CUSTOM_COLOR: String = "CustomPotionColor"
+    const val POTION_CUSTOM_EFFECTS: String = "CustomPotionEffects"
+    const val SUSPICIOUS_STEW_EFFECTS: String = "Effects"
+    const val SUSPICIOUS_STEW_EFFECT_ID: String = "EffectId"
+    const val SUSPICIOUS_STEW_EFFECT_DURATION: String = "EffectDuration"
+    const val CHARGED: String = "Charged"
+    const val CHARGED_PROJECTILES: String = "ChargedProjectiles"
+    const val FIREWORKS: String = "Fireworks"
+    const val FIREWORK_EXPLOSION: String = "Explosion"
+    const val FIREWORK_EXPLOSIONS: String = "Explosions"
+    const val FIREWORK_FLIGHT: String = "Flight"
+    const val FIREWORK_TYPE: String = "Type"
+    const val FIREWORK_TRAIL: String = "Trail"
+    const val FIREWORK_FLICKER: String = "Flicker"
+    const val FIREWORK_COLORS: String = "Colors"
+    const val FIREWORK_FADE_COLORS: String = "FadeColors"
+    const val MAP_ID: String = "map"
+    const val MAP_DECORATIONS: String = "Decorations"
+    const val MAP_SCALE_DIRECTION: String = "map_scale_direction"
+    const val MAP_TO_LOCK: String = "map_to_lock"
+    const val LODESTONE_TRACKER_POS: String = "LodestonePos"
+    const val LODESTONE_TRACKER_DIMENSION: String = "LodestoneDimension"
+    const val LODESTONE_TRACKER_TRACKED: String = "LodestoneTracked"
+    const val BANNER_PATTERNS: String = "Patterns"
+    const val BANNER_PATTERN: String = "Pattern"
+    const val BANNER_COLOR: String = "Color"
+    const val BLOCK_CUSTOM_NAME: String = "CustomName"
+    const val POT_DECORATIONS: String = "sherds"
+    const val SIGN_TEXT_FRONT: String = "front_text"
+    const val SIGN_TEXT_BACK: String = "back_text"
+    const val WAXED: String = "is_waxed"
+    const val BEES: String = "Bees"
+    const val BEE_ENTITY_DATA: String = "EntityData"
+    const val BEE_TICKS_IN_HIVE: String = "TicksInHive"
+    const val BEE_MIN_OCCUPATION_TICKS: String = "MinOccupationTicks"
+    const val BEE_FLOWER_POS: String = "FlowerPos"
+    const val BEE_HAS_NECTAR: String = "HasNectar"
 }

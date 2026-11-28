@@ -43,7 +43,7 @@ public class NetUtil {
 
     // Sends a packet to everyone on the server. Safe to call from any thread
     public static void sendToAll(MinecraftServer server, Payload payload) {
-        TickUtil.serverTickExecute(server, () -> {
+        TickUtil.runNextServerTick(server, () -> {
             for (var player : Servers.getPlayers(server)) {
                 trySend(player, payload);
             }
