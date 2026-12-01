@@ -1,5 +1,9 @@
 package net.justmili.mcl.v1.lib.util.common
 
+/**
+ * Slot indexes for container slots.
+ */
+@Suppress("UNUSED")
 object ContainerUtil {
     const val HOTBAR_1: Int = 0
     const val HOTBAR_2: Int = 1

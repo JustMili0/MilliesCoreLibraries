@@ -1,76 +1,91 @@
-package net.justmili.mcl.v1.lib.util.common;
+package net.justmili.mcl.v1.lib.util.common
 
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.Registry
+import net.minecraft.core.registries.Registries
+import net.minecraft.resources.ResourceKey
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.tags.TagKey
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.enchantment.Enchantment
+import net.minecraft.world.level.biome.Biome
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.state.BlockState
+import java.util.function.Predicate
 
-import java.util.ArrayList;
-import java.util.function.Predicate;
+@Suppress("UNUSED")
+object TagUtil {
 
-public class TagUtil {
+    /**
+     * Creates a tag key for any registry.
+     * 
+     * @param registries registry the tag is in
+     * @param id         id of the tag
+     */
+    @JvmStatic
+    fun <T> create(registries: ResourceKey<out Registry<T>>, id: ResourceLocation): TagKey<T> = TagKey.create(registries, id)
 
-    public static <T> TagKey<T> create(ResourceKey<? extends Registry<T>> registries, ResourceLocation id) {
-        return TagKey.create(registries, id);
-    }
+    /**
+     * Creates a block tag key.
+     * 
+     * @param id id of the tag
+     */
+    @JvmStatic
+    fun block(id: ResourceLocation): TagKey<Block> = create<Block>(Registries.BLOCK, id)
 
-    public static TagKey<Block> block(ResourceLocation id) {
-        return create(Registries.BLOCK, id);
-    }
+    /**
+     * Creates an item tag key.
+     * 
+     * @param id id of the tag
+     */
+    @JvmStatic
+    fun item(id: ResourceLocation): TagKey<Item> = create<Item>(Registries.ITEM, id)
 
-    public static TagKey<Item> item(ResourceLocation id) {
-        return create(Registries.ITEM, id);
-    }
+    /**
+     * Creates a biome tag key.
+     * 
+     * @param id id of the tag
+     */
+    @JvmStatic
+    fun biome(id: ResourceLocation): TagKey<Biome> = create<Biome>(Registries.BIOME, id)
 
-    public static TagKey<Biome> biome(ResourceLocation id) {
-        return create(Registries.BIOME, id);
-    }
+    /**
+     * Creates an entity type tag key.
+     * 
+     * @param id id of the tag
+     */
+    @JvmStatic
+    fun entityType(id: ResourceLocation): TagKey<EntityType<*>> = create<EntityType<*>>(Registries.ENTITY_TYPE, id)
 
-    public static TagKey<EntityType<?>> entityType(ResourceLocation id) {
-        return create(Registries.ENTITY_TYPE, id);
-    }
+    /**
+     * Creates an enchantment tag key.
+     * 
+     * @param id id of the tag
+     */
+    @JvmStatic
+    fun enchant(id: ResourceLocation): TagKey<Enchantment> = create<Enchantment>(Registries.ENCHANTMENT, id)
 
-    public static TagKey<Enchantment> enchant(ResourceLocation id) {
-        return create(Registries.ENCHANTMENT, id);
-    }
-
-    public static Predicate<BlockState> hasSimilarBlockTags(BlockState state, TagKey<Block> tag) {
-        var tagId = tag.location();
-        var namespace = tagId.getNamespace();
-        var suffix = "_" + tagId.getPath();
-        var prefix = tagId.getPath() + "/";
-
-        var tags = new ArrayList<TagKey<Block>>();
-        var tagIterator = state.getTags().iterator();
-        while (tagIterator.hasNext()) {
-            var next = tagIterator.next();
-            var nextId = next.location();
-            if (!nextId.getNamespace().equals(namespace)) continue;
-            var path = nextId.getPath();
-            if (path.endsWith(suffix) || path.startsWith(prefix)) tags.add(next);
-        }
-
-        // Same block as the given one always has the tags, so comparing it first skips looking them up
-        var block = state.getBlock();
-        if (tags.isEmpty()) return s -> s.is(block);
-        if (tags.size() == 1) {
-            var only = tags.get(0);
-            return s -> s.is(block) || s.is(only);
-        }
-
-        return s -> {
-            if (s.is(block)) return true;
-            for (var t : tags) {
-                if (s.is(t)) return true;
-            }
-            return false;
-        };
+    /**
+     * Creates a predicate for blocks similar to [state].
+     *
+     * A block matches if it is the same block as [state], or has a tag that [state] has from the group of [tag].
+     * The tags in a group are the ones in the same namespace named `<name>_<path>` or `<path>/<name>`, where `<path>` is the path of [tag].
+     *
+     * @param state block state to find similar blocks for
+     * @param tag   tag naming the group. Only its id is used, [state] does not have to be in it
+     *
+     * @return predicate that is `true` for blocks similar to [state]
+     */
+    @JvmStatic
+    fun hasSimilarBlockTags(state: BlockState, tag: TagKey<Block>): Predicate<BlockState> {
+        val groupId = tag.location()
+        val suffix = "_" + groupId.path
+        val prefix = groupId.path + "/"
+        val block = state.block
+        val similarTags = state.tags.filter {
+            val id = it.location()
+            id.namespace == groupId.namespace && (id.path.endsWith(suffix) || id.path.startsWith(prefix))
+        }.toList()
+        return Predicate { other -> other.block == block || similarTags.any { other.`is`(it) } }
     }
 }

@@ -43,23 +43,32 @@ object TickUtil {
 
     /**
      * Allows running code on the client after a certain amount of ticks.
+     *
+     * @param ticks  ticks to wait
+     * @param task runnable code
      */
     @JvmStatic
     @Environment(EnvType.CLIENT)
-    fun runAfterClientTicks(ticks: Int, action: Runnable) {
-        clientQueue.add(WorkItem(action, ticks))
+    fun runAfterClientTicks(ticks: Int, task: Runnable) {
+        clientQueue.add(WorkItem(task, ticks))
     }
 
     /**
      * Allows running code on the server after a certain amount of ticks.
+     *
+     * @param ticks  ticks to wait
+     * @param task runnable code
      */
     @JvmStatic
-    fun runAfterServerTicks(ticks: Int, action: Runnable) {
-        serverQueue.add(WorkItem(action, ticks))
+    fun runAfterServerTicks(ticks: Int, task: Runnable) {
+        serverQueue.add(WorkItem(task, ticks))
     }
 
     /**
      * Runs code on the next client tick.
+     *
+     * @param client target client
+     * @param task   runnable code
      */
     @JvmStatic
     @Environment(EnvType.CLIENT)
@@ -69,6 +78,9 @@ object TickUtil {
 
     /**
      * Runs code on the next server tick.
+     *
+     * @param server target client
+     * @param task   runnable code
      */
     @JvmStatic
     fun runNextServerTick(server: MinecraftServer?, task: Runnable) {

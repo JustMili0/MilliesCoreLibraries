@@ -1,5 +1,6 @@
 package net.justmili.mcl.v1.lib.util.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.justmili.mcl.v1.api.renderer.BlockGroupOutlineContext;
@@ -109,5 +110,13 @@ public class BlockGroupOutlineRenderer {
             shape = Shapes.or(shape, level.getBlockState(pos).getShape(level, pos, collision).move(pos.getX(), pos.getY(), pos.getZ()));
         }
         return shape;
+    }
+
+    private static PoseStack getPoseStack() {
+        return null;
+    }
+
+    private static void getLines() {
+        // return lines
     }
 }

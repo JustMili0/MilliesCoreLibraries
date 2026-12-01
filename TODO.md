@@ -22,6 +22,7 @@
   - Easy enabling/disabling and adding screen elements
   - Similar builder layout to Config Lib
 - [REQUIRES CONFIG AND SCREEN LIB FINISHED] Add a proper config screen for Core Libs for our config
+- Add DFU id/namespace porter(?)
 
 # TODO (RELEASE BETA)
 - Complete utils by adding as much functionality as possible by turning repetitive code from across multiple projects into utils

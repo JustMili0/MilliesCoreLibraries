@@ -8,12 +8,12 @@ import java.util.function.UnaryOperator
 //? if >= 1.21.4 {
 /*import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
-  */ //?}
+    */ //?}
 
 /**
  * Shorthand helpers for use of Fabric Data Attachments API.
  */
-@Suppress("UnstableApiUsage")
+@Suppress("UNUSED", "UnstableApiUsage")
 object FdaUtil {
 
     /**
@@ -22,8 +22,8 @@ object FdaUtil {
      * Without a provided [codec] the value is cleared on game restart.
      * With a [codec] it is saved in the target's data and persists between restarts.
      *
-     * @param id           the id of the attachment
-     * @param defaultValue the default value of the attachment
+     * @param id           id of the attachment
+     * @param defaultValue default value of the attachment
      * @param codec        optional codec for restart persistence
      */
     @JvmStatic
@@ -41,9 +41,9 @@ object FdaUtil {
      *
      * The value is cleared on game restart.
      *
-     * @param id           the id of the attachment
-     * @param defaultValue the default value of the attachment
-     * @param streamCodec  the codec used for value synchronization between client and server
+     * @param id           id of the attachment
+     * @param defaultValue default value of the attachment
+     * @param streamCodec  codec used for value synchronization between client and server
      */
     @JvmStatic
     fun <A : Any> create(id: ResourceLocation, defaultValue: A, streamCodec: StreamCodec<in RegistryFriendlyByteBuf, A>): AttachmentType<A> {
@@ -81,27 +81,39 @@ object FdaUtil {
         return defaultValue?.let { target.getAttachedOrElse(variable, it) } ?: target.getAttachedOrThrow(variable)
     }
 
-    /** Gets value of provided [Boolean] attachment. Falls back to `false` if the target has no value. */
+    /**
+     * Gets value of provided [Boolean] attachment. Falls back to `false` if the target has no value.
+     */
     @JvmStatic
     fun getBool(target: AttachmentTarget, variable: AttachmentType<Boolean>): Boolean = get(target, variable, false)
 
-    /** Gets value of provided [String] attachment. Falls back to `null` if the target has no value. */
+    /**
+     * Gets value of provided [String] attachment. Falls back to `null` if the target has no value.
+     */
     @JvmStatic
     fun getString(target: AttachmentTarget, variable: AttachmentType<String>): String? = target.getAttached(variable)
 
-    /** Gets value of provided [Integer] attachment. Falls back to `-1` if the target has no value. */
+    /**
+     * Gets value of provided [Integer] attachment. Falls back to `-1` if the target has no value.
+     */
     @JvmStatic
     fun getInt(target: AttachmentTarget, variable: AttachmentType<Int>): Int = get(target, variable, -1)
 
-    /** Gets value of provided [Long] attachment. Falls back to `-1L` if the target has no value. */
+    /**
+     * Gets value of provided [Long] attachment. Falls back to `-1L` if the target has no value.
+     */
     @JvmStatic
     fun getLong(target: AttachmentTarget, variable: AttachmentType<Long>): Long = get(target, variable, -1L)
 
-    /** Gets value of provided [Float] attachment. Falls back to `-1f` if the target has no value. */
+    /**
+     * Gets value of provided [Float] attachment. Falls back to `-1f` if the target has no value.
+     */
     @JvmStatic
     fun getFloat(target: AttachmentTarget, variable: AttachmentType<Float>): Float = get(target, variable, -1f)
 
-    /** Gets value of provided [Double] attachment. Falls back to `-1.0` if the target has no value. */
+    /**
+     * Gets value of provided [Double] attachment. Falls back to `-1.0` if the target has no value.
+     */
     @JvmStatic
     fun getDouble(target: AttachmentTarget, variable: AttachmentType<Double>): Double = get(target, variable, -1.0)
 
@@ -128,10 +140,10 @@ object FdaUtil {
     private fun <A : Any> register(id: ResourceLocation, configure: (AttachmentRegistry.Builder<A>) -> Unit): AttachmentType<A> {
         //? if >= 1.21.1 {
         /*return AttachmentRegistry.create(id) { configure(it) }
-          */ //?} else {
+        *///?} else {
         val builder = AttachmentRegistry.builder<A>()
         configure(builder)
         return builder.buildAndRegister(id)
-        //?}
+         //?}
     }
 }

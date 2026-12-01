@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -92,12 +93,12 @@ public class TickEvents {
 
     @FunctionalInterface
     public interface PlayerPre {
-        void onStartTick(Player player);
+        void onStartTick(ServerPlayer player);
     }
 
     @FunctionalInterface
     public interface PlayerPost {
-        void onEndTick(Player player);
+        void onEndTick(ServerPlayer player);
     }
 
     @FunctionalInterface

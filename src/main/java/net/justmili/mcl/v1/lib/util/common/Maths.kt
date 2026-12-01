@@ -136,15 +136,15 @@ object Maths {
 
     @JvmStatic fun toDaysInTicks(value: Double): Int = (value * TICKS_PER_DAY).toInt()
 
-    @JvmStatic fun abs(value: Int): Int = Mth.abs(value)
+    @JvmStatic fun abs(value: Int): Int = value.absoluteValue
 
     @JvmStatic fun abs(value: Long): Long = value.absoluteValue
 
-    @JvmStatic fun abs(value: Float): Float = Mth.abs(value)
+    @JvmStatic fun abs(value: Float): Float = value.absoluteValue
 
     @JvmStatic fun abs(value: Double): Double = value.absoluteValue
 
-    @JvmStatic fun absMax(x: Double, y: Double): Double = Mth.absMax(x, y)
+    @JvmStatic fun absMax(a: Double, b: Double): Double = max(a.absoluteValue, b.absoluteValue)
 
     @JvmStatic fun min(x: Int, y: Int): Int = minOf(x, y)
 
@@ -184,9 +184,9 @@ object Maths {
 
     @JvmStatic fun clampToInt(value: Long, min: Int, max: Int): Int = minOf(max.toLong(), maxOf(value, min.toLong())).toInt()
 
-    @JvmStatic fun floor(value: Double): Int = Mth.floor(value)
+    @JvmStatic fun floor(value: Double): Int = kotlin.math.floor(value).toInt()
 
-    @JvmStatic fun floor(value: Float): Int = Mth.floor(value)
+    @JvmStatic fun floor(value: Float): Int = kotlin.math.floor(value).toInt()
 
     @JvmStatic fun floorLong(value: Double): Long = Mth.lfloor(value)
 
@@ -290,19 +290,19 @@ object Maths {
 
     @JvmStatic fun pow(value: Double, powerOf: Double): Double = value.pow(powerOf)
 
-    @JvmStatic fun sqr(value: Float): Float = Mth.square(value)
+    @JvmStatic fun sqr(value: Float): Float = value * value
 
-    @JvmStatic fun sqr(value: Double): Double = Mth.square(value)
+    @JvmStatic fun sqr(value: Double): Double = value * value
 
-    @JvmStatic fun sqr(value: Int): Int = Mth.square(value)
+    @JvmStatic fun sqr(value: Int): Int = value * value
 
-    @JvmStatic fun sqr(value: Long): Long = Mth.square(value)
+    @JvmStatic fun sqr(value: Long): Long = value * value
 
     @JvmStatic fun cube(value: Double): Double = value * value * value
 
     @JvmStatic fun sqrt(value: Double): Double = kotlin.math.sqrt(value) // Square root
 
-    @JvmStatic fun cbrt(value: Double): Double = Math.cbrt(value) // Cube root
+    @JvmStatic fun cbrt(value: Double): Double = kotlin.math.cbrt(value) // Cube root
 
     @JvmStatic fun nrt(value: Double, degree: Int): Double {
         require(degree != 0) { "degree must not be 0" }
@@ -346,9 +346,9 @@ object Maths {
 
     @JvmStatic fun nextDown(value: Double): Double = value.nextDown()
 
-    @JvmStatic fun sin(radians: Double): Double = Mth.sin(radians.toFloat()).toDouble()
+    @JvmStatic fun sin(radians: Double): Float = Mth.sin(radians/*? if < 1.21.11 {*/.toFloat()/*?}*/)
 
-    @JvmStatic fun cos(radians: Double): Double = Mth.cos(radians.toFloat()).toDouble()
+    @JvmStatic fun cos(radians: Double): Float = Mth.cos(radians/*? if < 1.21.11 {*/.toFloat()/*?}*/)
 
     @JvmStatic fun tan(radians: Double): Double = kotlin.math.tan(radians)
 
@@ -366,9 +366,9 @@ object Maths {
 
     @JvmStatic fun tanh(value: Double): Double = kotlin.math.tanh(value)
 
-    @JvmStatic fun sinDeg(degrees: Double): Double = sin(toRadians(degrees))
+    @JvmStatic fun sinDeg(degrees: Double): Float = sin(toRadians(degrees))
 
-    @JvmStatic fun cosDeg(degrees: Double): Double = cos(toRadians(degrees))
+    @JvmStatic fun cosDeg(degrees: Double): Float = cos(toRadians(degrees))
 
     @JvmStatic fun tanDeg(degrees: Double): Double = tan(toRadians(degrees))
 
@@ -457,7 +457,7 @@ object Maths {
     @JvmStatic fun wrap(value: Double, start: Double, end: Double): Double {
         val range = end - start
         val offset = value - start
-        return offset - kotlin.math.floor(offset / range) * range + start
+        return offset - floor(offset / range) * range + start
     }
 
     @JvmStatic fun isInRange(value: Double, start: Double, end: Double): Boolean = value in start..end

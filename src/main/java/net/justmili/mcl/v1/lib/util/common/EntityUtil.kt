@@ -2,7 +2,6 @@ package net.justmili.mcl.v1.lib.util.common
 
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.effect.MobEffect
 import net.minecraft.world.effect.MobEffectInstance
@@ -13,45 +12,50 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.ItemLike
 import net.minecraft.world.level.Level
 import net.minecraft.world.phys.AABB
-import net.minecraft.world.phys.Vec3
 import java.util.function.Predicate
 
 /**
  * Shorthand helpers for entities.
  */
+@Suppress("UNUSED")
 object EntityUtil {
 
     /**
      * Shrinks the stack the entity is holding.
      *
-     * @param entity           target entity
-     * @param hand             hand in which the entity hold the item
-     * @param shrinkCount      how many items to remove from the stack
-     * @param shrinkInCreative whether to shrink at all. Defaults to `false` for creative players and `true` for everything else
+     * @param entity        target entity
+     * @param hand          hand in which the entity holds the item
+     * @param count         how many items to remove from the stack. Defaults to `1`
+     * @param useInCreative whether to shrink the held stack for players in creative. Defaults to `false`
      */
     @JvmStatic
     @JvmOverloads
-    fun useHeld(entity: LivingEntity, hand: InteractionHand = entity.usedItemHand, shrinkCount: Int = 1, shrinkInCreative: Boolean = entity !is Player || !entity.isCreative) {
-        if (shrinkInCreative) entity.getItemInHand(hand).shrink(shrinkCount)
+    fun useHeld(entity: LivingEntity, hand: InteractionHand, count: Int = 1, useInCreative: Boolean = false) {
+        if (entity is Player && entity.isCreative && !useInCreative) return
+        entity.getItemInHand(hand).shrink(count)
     }
 
     /**
-     * Gives the player [result] in place of the item they are holding.
+     * Shrinks the stack the entity is holding and gives a result item.
+     * 
+     * Result will either be placed in used slot, and if the entity is a player;
+     * can be placed in next available slot or dropped if player's inventory is full.
      *
-     * If the hand is empty after shrinking, [result] goes in that hand. Otherwise, it goes into the inventory, or is dropped if the inventory is full.
-     *
-     * @param entity           target entity
-     * @param hand             hand in which the entity hold the item
-     * @param result           the item to give as use result
-     * @param shrinkCount      how many items to remove from the held stack
-     * @param shrink           whether to shrink the held stack at all
-     * @param shrinkInCreative whether to shrink at all. Defaults to `false` for creative players
+     * @param entity        target entity
+     * @param hand          hand in which the entity holds the item
+     * @param result        result of using the held stack
+     * @param count         how many items to remove from the stack. Defaults to `1`
+     * @param shrink        whether to shrink the held stack at all. Defaults to `true`
+     * @param useInCreative whether to shrink the held stack for players in creative. Defaults to `false`
      */
     @JvmStatic
     @JvmOverloads
-    fun useHeldWithResult(entity: LivingEntity, hand: InteractionHand = entity.usedItemHand, result: ItemLike, shrinkCount: Int = 1, shrink: Boolean = true, shrinkInCreative: Boolean = entity !is Player || !entity.isCreative) {
+    fun useHeldWithResult(entity: LivingEntity, hand: InteractionHand, result: ItemLike, count: Int = 1, shrink: Boolean = true, useInCreative: Boolean = false) {
+        if (entity.getItemInHand(hand).isEmpty) return
+
         val stack = ItemStack(result)
-        if (shrink) useHeld(entity, hand, shrinkCount, shrinkInCreative)
+        if (shrink) useHeld(entity, hand, count, useInCreative)
+
         if (entity.getItemInHand(hand).isEmpty) {
             entity.setItemInHand(hand, stack)
         } else if (entity is Player && !entity.inventory.add(stack)) {
@@ -76,95 +80,39 @@ object EntityUtil {
     }
 
     /**
-     * Teleports an entity to a position in a level, which can be another dimension.
+     * Teleports an entity to a block position in the current or new level.
      *
      * Does nothing if [level] is not a [ServerLevel].
      *
      * @param entity            target entity
      * @param level             level to teleport the entity to
-     * @param rotY              horizontal view rotation after teleporting. Defaults to the entity's current one
-     * @param rotX              vertical view rotation after teleporting. Defaults to the entity's current one
-     * @param resetCameraToBody whether to reset the camera to the body. Only has an effect on versions that support it
+     * @param x                 X coordinate of the block
+     * @param y                 Y coordinate of the block
+     * @param z                 Z coordinate of the block
+     * @param yRot              horizontal view rotation after teleporting. Defaults to the entity's current one
+     * @param xRot              vertical view rotation after teleporting. Defaults to the entity's current one
+     * @param resetCameraToBody whether to reset the camera to the body. Only takes effect on 1.21.2+
      */
     @JvmStatic
     @JvmOverloads
-    fun teleport(entity: LivingEntity, level: Level, x: Double, y: Double, z: Double, rotY: Float = entity.yRot, rotX: Float = entity.xRot, resetCameraToBody: Boolean = true) {
+    fun teleport(entity: LivingEntity, level: Level, x: Double, y: Double, z: Double, yRot: Float = entity.yRot, xRot: Float = entity.xRot, resetCameraToBody: Boolean = true) {
         if (level !is ServerLevel) return
         //? if >= 1.21.2 {
-        /*entity.teleportTo(level, x, y, z, emptySet(), rotY, rotX, resetCameraToBody)
-         */ //?} else {
-        entity.teleportTo(level, x, y, z, emptySet(), rotY, rotX)
+        /*entity.teleportTo(level, x + 0.5, y, z + 0.5, emptySet(), yRot, xRot, resetCameraToBody)
+        */ //?} else {
+        entity.teleportTo(level, x + 0.5, y, z + 0.5, emptySet(), yRot, xRot)
         //?}
     }
 
     /**
-     * Teleports an entity to the corner of a block in a level. See [teleport] with coordinates.
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun teleport(entity: LivingEntity, level: Level, pos: BlockPos, rotY: Float = entity.yRot, rotX: Float = entity.xRot, resetCameraToBody: Boolean = true) {
-        teleport(entity, level, pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble(), rotY, rotX, resetCameraToBody)
-    }
-
-    /**
-     * Teleports an entity to a position in a level. See [teleport] with coordinates.
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun teleport(entity: LivingEntity, level: Level, pos: Vec3, rotY: Float = entity.yRot, rotX: Float = entity.xRot, resetCameraToBody: Boolean = true) {
-        teleport(entity, level, pos.x, pos.y, pos.z, rotY, rotX, resetCameraToBody)
-    }
-
-    /**
-     * Teleports a player to a position in the level they are already in.
+     * Teleports an entity to a block position in the current or new level.
      *
-     * Does nothing if [player] is not a [ServerPlayer].
-     *
-     * @param rotY horizontal view rotation after teleporting. Defaults to the player's current one
-     * @param rotX vertical view rotation after teleporting. Defaults to the player's current one
+     * See [teleport] for exact position coordinates
      */
     @JvmStatic
     @JvmOverloads
-    fun teleport(player: Player, x: Double, y: Double, z: Double, rotY: Float = player.yRot, rotX: Float = player.xRot) {
-        if (player !is ServerPlayer) return
-        player.connection.teleport(x, y, z, rotY, rotX)
-    }
-
-    /**
-     * Teleports a player to the corner of a block in the level they are already in. See [teleport] with coordinates.
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun teleport(player: Player, pos: BlockPos, rotY: Float = player.yRot, rotX: Float = player.xRot) {
-        teleport(player, pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble(), rotY, rotX)
-    }
-
-    /**
-     * Teleports a player to a position in the level they are already in. See [teleport] with coordinates.
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun teleport(player: Player, pos: Vec3, rotY: Float = player.yRot, rotX: Float = player.xRot) {
-        teleport(player, pos.x, pos.y, pos.z, rotY, rotX)
-    }
-
-    /**
-     * Teleports a player to their bed or respawn anchor, or to the position they last respawned at if it is gone.
-     *
-     * Does nothing if the player has no respawn position or its dimension is not loaded.
-     */
-    @JvmStatic
-    fun teleportToValidSpawn(player: ServerPlayer) {
-        val respawnPos = player.respawnPosition ?: return
-        val respawnDim = player.server.getLevel(player.respawnDimension) ?: return
-
-        val bedPos = Player.findRespawnPositionAndUseSpawnBlock(respawnDim, respawnPos, 0f, player.isRespawnForced, false)
-        if (bedPos.isPresent) {
-            teleport(player, respawnDim, bedPos.get(), 180f, 0f)
-            return
-        }
-
-        teleport(player, respawnDim, respawnPos.x + 0.5, respawnPos.y.toDouble(), respawnPos.z + 0.5, 180f, 0f)
+    fun teleport(entity: LivingEntity, level: Level, pos: BlockPos, yRot: Float = entity.yRot, xRot: Float = entity.xRot, resetCameraToBody: Boolean = true) {
+        teleport(entity, level, pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble(), yRot, xRot, resetCameraToBody)
     }
 
     /**

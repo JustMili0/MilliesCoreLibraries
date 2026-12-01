@@ -7,35 +7,44 @@ import net.minecraft.world.item.ItemStack
 /*import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.item.component.CustomData
-*/ //?} else {
+
+*///?} else {
 import net.minecraft.nbt.Tag
-//?}
+
+ //?}
 
 /**
  * Helper for adding, removing, getting and setting NBT data for items.
  */
+// TODO: expand before documenting. Add missing gets n' shit idk
+@Suppress("UNUSED")
 object NbtUtil {
 
     @JvmStatic
     fun custom(): CustomDataBuilder = CustomDataBuilder()
 
     @JvmStatic
-    fun getBool(stack: ItemStack, key: String, orElse: Boolean): Boolean = tagOf(stack).boolOr(key, orElse)
+    @JvmOverloads
+    fun getBool(stack: ItemStack, key: String, fallback: Boolean = false): Boolean = tagOf(stack).boolOr(key, fallback)
 
     @JvmStatic
-    fun getInt(stack: ItemStack, key: String, orElse: Int): Int = tagOf(stack).intOr(key, orElse)
+    @JvmOverloads
+    fun getInt(stack: ItemStack, key: String, fallback: Int = -1): Int = tagOf(stack).intOr(key, fallback)
 
     @JvmStatic
-    fun getLong(stack: ItemStack, key: String, orElse: Long): Long = tagOf(stack).longOr(key, orElse)
+    @JvmOverloads
+    fun getLong(stack: ItemStack, key: String, fallback: Long = -1L): Long = tagOf(stack).longOr(key, fallback)
 
     @JvmStatic
-    fun getDouble(stack: ItemStack, key: String, orElse: Double): Double = tagOf(stack).doubleOr(key, orElse)
+    @JvmOverloads
+    fun getDouble(stack: ItemStack, key: String, fallback: Double = -1.0): Double = tagOf(stack).doubleOr(key, fallback)
 
     @JvmStatic
-    fun getFloat(stack: ItemStack, key: String, orElse: Float): Float = tagOf(stack).floatOr(key, orElse)
+    @JvmOverloads
+    fun getFloat(stack: ItemStack, key: String, fallback: Float = -1f): Float = tagOf(stack).floatOr(key, fallback)
 
     @JvmStatic
-    fun getString(stack: ItemStack, key: String, orElse: String): String = tagOf(stack).stringOr(key, orElse)
+    fun getString(stack: ItemStack, key: String, fallback: String): String = tagOf(stack).stringOr(key, fallback)
 
     @JvmStatic
     fun has(stack: ItemStack, key: String): Boolean = tagOf(stack).contains(key)
@@ -44,9 +53,9 @@ object NbtUtil {
     fun remove(stack: ItemStack, key: String) {
         //? if >= 1.20.5 {
         /*CustomData.update(DataComponents.CUSTOM_DATA, stack) { it.remove(key) }
-        */ //?} else {
+        *///?} else {
         stack.tag?.remove(key)
-        //?}
+         //?}
     }
 
     //? if >= 1.20.5 {
@@ -57,7 +66,7 @@ object NbtUtil {
     }
 
     @JvmStatic
-    fun <T : Any> get(stack: ItemStack, type: DataComponentType<T>, orElse: T): T = stack.getOrDefault(type, orElse)
+    fun <T : Any> get(stack: ItemStack, type: DataComponentType<T>, fallback: T): T = stack.getOrDefault(type, fallback)
 
     @JvmStatic
     fun <T : Any> get(stack: ItemStack, type: DataComponentType<T>): T? = stack.get(type)
@@ -69,30 +78,38 @@ object NbtUtil {
     fun <T : Any> remove(stack: ItemStack, type: DataComponentType<T>) {
         stack.remove(type)
     }
-    */ //?}
+
+    *///?} else {
+    // todo: idk
+    @JvmStatic
+    fun set(stack: ItemStack, tag: CompoundTag): ItemStack {
+        stack.tag?.merge(tag)
+        return stack
+    }
+     //?}
 
     private fun tagOf(stack: ItemStack): CompoundTag {
         //? if >= 1.20.5 {
         /*return stack.get(DataComponents.CUSTOM_DATA)?.copyTag() ?: CompoundTag()
-        */ //?} else {
+        *///?} else {
         return stack.tag ?: CompoundTag()
-        //?}
+         //?}
     }
 
     //? if >= 1.21.5 {
-    /*private fun CompoundTag.boolOr(key: String, orElse: Boolean) = getBooleanOr(key, orElse)
-    private fun CompoundTag.intOr(key: String, orElse: Int) = getIntOr(key, orElse)
-    private fun CompoundTag.longOr(key: String, orElse: Long) = getLongOr(key, orElse)
-    private fun CompoundTag.doubleOr(key: String, orElse: Double) = getDoubleOr(key, orElse)
-    private fun CompoundTag.floatOr(key: String, orElse: Float) = getFloatOr(key, orElse)
-    private fun CompoundTag.stringOr(key: String, orElse: String) = getStringOr(key, orElse)
-    */ //?} else {
-    private fun CompoundTag.boolOr(key: String, orElse: Boolean) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getBoolean(key) else orElse
-    private fun CompoundTag.intOr(key: String, orElse: Int) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getInt(key) else orElse
-    private fun CompoundTag.longOr(key: String, orElse: Long) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getLong(key) else orElse
-    private fun CompoundTag.doubleOr(key: String, orElse: Double) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getDouble(key) else orElse
-    private fun CompoundTag.floatOr(key: String, orElse: Float) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getFloat(key) else orElse
-    private fun CompoundTag.stringOr(key: String, orElse: String) = if (contains(key, Tag.TAG_STRING.toInt())) getString(key) else orElse
+    /*private fun CompoundTag.boolOr(key: String, fallback: Boolean) = getBooleanOr(key, fallback)
+    private fun CompoundTag.intOr(key: String, fallback: Int) = getIntOr(key, fallback)
+    private fun CompoundTag.longOr(key: String, fallback: Long) = getLongOr(key, fallback)
+    private fun CompoundTag.doubleOr(key: String, fallback: Double) = getDoubleOr(key, fallback)
+    private fun CompoundTag.floatOr(key: String, fallback: Float) = getFloatOr(key, fallback)
+    private fun CompoundTag.stringOr(key: String, fallback: String) = getStringOr(key, fallback)
+      */ //?} else {
+    private fun CompoundTag.boolOr(key: String, fallback: Boolean) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getBoolean(key) else fallback
+    private fun CompoundTag.intOr(key: String, fallback: Int) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getInt(key) else fallback
+    private fun CompoundTag.longOr(key: String, fallback: Long) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getLong(key) else fallback
+    private fun CompoundTag.doubleOr(key: String, fallback: Double) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getDouble(key) else fallback
+    private fun CompoundTag.floatOr(key: String, fallback: Float) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getFloat(key) else fallback
+    private fun CompoundTag.stringOr(key: String, fallback: String) = if (contains(key, Tag.TAG_STRING.toInt())) getString(key) else fallback
     //?}
 
     class CustomDataBuilder internal constructor() {
@@ -113,18 +130,18 @@ object NbtUtil {
         fun applyToStack(stack: ItemStack): ItemStack {
             //? if >= 1.20.5 {
             /*CustomData.update(DataComponents.CUSTOM_DATA, stack) { it.merge(tag) }
-            */ //?} else {
+            *///?} else {
             stack.orCreateTag.merge(tag)
-            //?}
+             //?}
             return stack
         }
 
         fun overwriteStack(stack: ItemStack): ItemStack {
             //? if >= 1.20.5 {
             /*CustomData.set(DataComponents.CUSTOM_DATA, stack, tag.copy())
-            */ //?} else {
+            *///?} else {
             stack.tag = tag.copy()
-            //?}
+             //?}
             return stack
         }
     }

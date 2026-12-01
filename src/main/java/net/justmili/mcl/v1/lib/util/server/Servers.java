@@ -76,8 +76,8 @@ public class Servers {
         return getPlayerList(player.server).isOp(player.getGameProfile());
     }
 
-    public static void broadcast(MinecraftServer server, Component message, boolean showAboveHotbar) {
-        getPlayerList(server).broadcastSystemMessage(message, showAboveHotbar);
+    public static void broadcast(MinecraftServer server, Component component, boolean overlayAboveHud) {
+        getPlayerList(server).broadcastSystemMessage(component, overlayAboveHud);
     }
 
     public static void kickUnwhitelisted(MinecraftServer server) {

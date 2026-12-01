@@ -15,11 +15,11 @@ public record BlockItemId(ResourceKey<Block> block, ResourceKey<Item> item) {
     }
 
     public static BlockItemId create(final String blockName, final String itemName) {
-        return create(IdUtil.asMinecraft(blockName), IdUtil.asMinecraft(itemName));
+        return create(IdUtil.parse(blockName), IdUtil.parse(itemName));
     }
 
     public static BlockItemId create(final String name) {
-        var id = IdUtil.asMinecraft(name);
+        var id = IdUtil.parse(name);
         return create(id, id);
     }
 }

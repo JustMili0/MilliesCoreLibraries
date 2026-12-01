@@ -2,14 +2,117 @@ package net.justmili.mcl.v1.lib.util.common
 
 import net.minecraft.advancements.Advancement
 import net.minecraft.advancements.AdvancementProgress
+import net.minecraft.core.BlockPos
+import net.minecraft.network.chat.*
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
+import net.minecraft.world.entity.player.Player
+import java.util.function.Predicate
 
 /**
  * Shorthand helpers for players.
  */
 object PlayerUtil {
+
+    /**
+     * Teleports a player to a block position in the current level.
+     *
+     * Cannot change dimensions, see [EntityUtil.teleport] for that.
+     *
+     * Does nothing if [player] is not a [ServerPlayer].
+     *
+     * @param player target player
+     * @param x      X coordinate of the block
+     * @param y      Y coordinate of the block
+     * @param z      Z coordinate of the block
+     * @param yRot   horizontal view rotation after teleporting. Defaults to the player's current one
+     * @param xRot   vertical view rotation after teleporting. Defaults to the player's current one
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun teleport(player: Player, x: Double, y: Double, z: Double, yRot: Float = player.yRot, xRot: Float = player.xRot) {
+        if (player !is ServerPlayer) return
+        player.connection.teleport(x + 0.5, y, z + 0.5, yRot, xRot)
+    }
+
+
+    /**
+     * Teleports a player to a block position in the current level.
+     *
+     * See [teleport] for exact position coordinates.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun teleport(player: Player, pos: BlockPos, yRot: Float = player.yRot, xRot: Float = player.xRot) {
+        teleport(player, pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble(), yRot, xRot)
+    }
+
+    /**
+     * Teleports a player to their respawn point, even if the bed or respawn anchor there is gone.
+     * Goes to the world spawn if the player never set a respawn point.
+     *
+     * Does nothing if the dimension of their respawn point is not loaded.
+     *
+     * @param player            target player
+     * @param yRot              horizontal view rotation after teleporting. Defaults to the player's current one
+     * @param xRot              vertical view rotation after teleporting. Defaults to the player's current one
+     * @param dischargeAnchor   whether to use up a charge of a respawn anchor after teleporting. Defaults to `false`
+     * @param resetCameraToBody whether to reset the camera to the body. Only takes effect on 1.21.2+
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun teleportToValidSpawn(player: ServerPlayer, yRot: Float = player.yRot, xRot: Float = player.xRot, dischargeAnchor: Boolean = false, resetCameraToBody: Boolean = true) {
+        val respawnDim = player.server.getLevel(player.respawnDimension) ?: return
+        val respawnPos = player.respawnPosition
+
+        // Teleport if no spawn was ever set
+        if (respawnPos == null) {
+            EntityUtil.teleport(player, respawnDim, respawnDim.sharedSpawnPos, yRot, xRot, resetCameraToBody)
+            return
+        }
+
+        // TODO: Adapt for future versions w/ stonecutter
+        // Find bed, anchor or other respawn block
+        val respawnBlock = Player.findRespawnPositionAndUseSpawnBlock(respawnDim, respawnPos, 0f, player.isRespawnForced, !dischargeAnchor)
+        if (respawnBlock.isPresent) {
+            EntityUtil.teleport(player, respawnDim, BlockPos.containing(respawnBlock.get()), yRot, xRot, resetCameraToBody)
+            return
+        }
+
+        // Teleport even when broken
+        // TODO: if respawnPos isn't empty then return. Update doc after
+        EntityUtil.teleport(player, respawnDim, respawnPos, yRot, xRot, resetCameraToBody)
+    }
+
+    /**
+     * Sends a message as [player] to everyone on the server.
+     *
+     * @param player        source player
+     * @param component     message component
+     * @param boundChatType how the message is formatted and named, see [ChatType.bind]. Defaults to normal chat, named after [player]
+     * @param filter        decides per receiving player whether they get the filtered version of the message. Defaults to vanilla's rule, which is text filtering enabled
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun sendChatMessage(player: ServerPlayer, component: Component, boundChatType: ChatType.Bound = ChatType.bind(ChatType.CHAT, player), filter: Predicate<ServerPlayer> = Predicate { player.shouldFilterMessageTo(it) }) {
+        val chatMessage = PlayerChatMessage.unsigned(player.uuid, component.string).withUnsignedContent(component)
+        player.server.playerList.broadcastChatMessage(chatMessage, filter, player, boundChatType)
+    }
+
+    /**
+     * Sends a plain text message as [player] to everyone on the server.
+     *
+     * @param player        source player
+     * @param string        message string
+     * @param boundChatType how the message is formatted and named, see [ChatType.bind]. Defaults to normal chat, named after [player]
+     * @param filter        decides per receiving player whether they get the filtered version of the message. Defaults to vanilla's rule, which is text filtering enabled
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun sendChatMessage(player: ServerPlayer, string: String, boundChatType: ChatType.Bound = ChatType.bind(ChatType.CHAT, player), filter: Predicate<ServerPlayer> = Predicate { player.shouldFilterMessageTo(it) }) {
+        sendChatMessage(player, Component.literal(string), boundChatType, filter)
+    }
 
     /**
      * Checks if a player has completed an advancement.
@@ -63,6 +166,11 @@ object PlayerUtil {
 
     /**
      * Gets player advancement completion progress by advancement id.
+     *
+     * @param player target player
+     * @param id     advancement id
+     *
+     * @return the progress of the advancement, or an empty progress if the advancement doesn't exist
      */
     @JvmStatic
     fun getAdvancementProgress(player: ServerPlayer, id: ResourceLocation): AdvancementProgress {
