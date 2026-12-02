@@ -78,14 +78,16 @@ object TagUtil {
      */
     @JvmStatic
     fun hasSimilarBlockTags(state: BlockState, tag: TagKey<Block>): Predicate<BlockState> {
-        val groupId = tag.location()
-        val suffix = "_" + groupId.path
-        val prefix = groupId.path + "/"
-        val block = state.block
-        val similarTags = state.tags.filter {
-            val id = it.location()
-            id.namespace == groupId.namespace && (id.path.endsWith(suffix) || id.path.startsWith(prefix))
-        }.toList()
-        return Predicate { other -> other.block == block || similarTags.any { other.`is`(it) } }
+        val tagId = tag.location()
+        val namespace = tagId.namespace
+        val suffix = "_" + tagId.path
+        val prefix = tagId.path + "/"
+        val similarTags = ArrayList<TagKey<Block>>()
+        for (key in state.tags.iterator()) {
+            val id = key.location()
+            val path = id.path
+            if (id.namespace == namespace && (path.startsWith(prefix) || path.endsWith(suffix))) similarTags.add(key)
+        }
+        return Predicate { other -> other.block == state.block || similarTags.any { other.`is`(it) } }
     }
 }
