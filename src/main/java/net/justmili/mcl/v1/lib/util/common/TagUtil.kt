@@ -23,7 +23,7 @@ object TagUtil {
      * @param id         id of the tag
      */
     @JvmStatic
-    fun <T> create(registries: ResourceKey<out Registry<T>>, id: ResourceLocation): TagKey<T> = TagKey.create(registries, id)
+    fun <T : Any> create(registries: ResourceKey<out Registry<T>>, id: ResourceLocation): TagKey<T> = TagKey.create(registries, id)
 
     /**
      * Creates a block tag key.
@@ -31,7 +31,7 @@ object TagUtil {
      * @param id id of the tag
      */
     @JvmStatic
-    fun block(id: ResourceLocation): TagKey<Block> = create<Block>(Registries.BLOCK, id)
+    fun block(id: ResourceLocation): TagKey<Block> = create(Registries.BLOCK, id)
 
     /**
      * Creates an item tag key.
@@ -39,7 +39,7 @@ object TagUtil {
      * @param id id of the tag
      */
     @JvmStatic
-    fun item(id: ResourceLocation): TagKey<Item> = create<Item>(Registries.ITEM, id)
+    fun item(id: ResourceLocation): TagKey<Item> = create(Registries.ITEM, id)
 
     /**
      * Creates a biome tag key.
@@ -47,7 +47,7 @@ object TagUtil {
      * @param id id of the tag
      */
     @JvmStatic
-    fun biome(id: ResourceLocation): TagKey<Biome> = create<Biome>(Registries.BIOME, id)
+    fun biome(id: ResourceLocation): TagKey<Biome> = create(Registries.BIOME, id)
 
     /**
      * Creates an entity type tag key.
@@ -55,7 +55,7 @@ object TagUtil {
      * @param id id of the tag
      */
     @JvmStatic
-    fun entityType(id: ResourceLocation): TagKey<EntityType<*>> = create<EntityType<*>>(Registries.ENTITY_TYPE, id)
+    fun entityType(id: ResourceLocation): TagKey<EntityType<*>> = create(Registries.ENTITY_TYPE, id)
 
     /**
      * Creates an enchantment tag key.
@@ -63,7 +63,7 @@ object TagUtil {
      * @param id id of the tag
      */
     @JvmStatic
-    fun enchant(id: ResourceLocation): TagKey<Enchantment> = create<Enchantment>(Registries.ENCHANTMENT, id)
+    fun enchant(id: ResourceLocation): TagKey<Enchantment> = create(Registries.ENCHANTMENT, id)
 
     /**
      * Creates a predicate for blocks similar to [state].
@@ -83,7 +83,7 @@ object TagUtil {
         val suffix = "_" + tagId.path
         val prefix = tagId.path + "/"
         val similarTags = ArrayList<TagKey<Block>>()
-        for (key in state.tags.iterator()) {
+        for (key in state./*? if >= 26.1 {*//*tags()*//*?} else {*/tags/*?}*/.iterator()) {
             val id = key.location()
             val path = id.path
             if (id.namespace == namespace && (path.startsWith(prefix) || path.endsWith(suffix))) similarTags.add(key)
