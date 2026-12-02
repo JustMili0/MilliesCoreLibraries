@@ -1,9 +1,9 @@
 package net.justmili.mcl.v2.lib.ttomle.data;
 
 import net.justmili.mcl.v2.lib.ttomle.builder.TomlBuildingException;
-import net.justmili.mcl.v2.lib.ttomle.util.TomlUtils;
+import net.justmili.mcl.v2.lib.ttomle.util.TomlNumberUtils;
 
-public class TomlDecimal extends TomlVariable {
+public class TomlDecimal extends TomlVariable implements TomlNumber{
 
     public double value;
     public TomlInteger exponent;
@@ -11,7 +11,7 @@ public class TomlDecimal extends TomlVariable {
 
     public TomlDecimal(double value) {
         this.value = value;
-        this.exponent = new TomlInteger(0);
+        this.exponent = new TomlInteger(0, TomlNumberType.DECIMAL);
         this.hasExponent = false;
     }
 
@@ -38,9 +38,9 @@ public class TomlDecimal extends TomlVariable {
                     throw new RuntimeException(e);
                 }
             }
-            return TomlUtils.toTomlFloatString(value) + "E" + exponent.value;
+            return TomlNumberUtils.toTomlFloatString(value) + "E" + exponent.value;
         }
-        return TomlUtils.toTomlFloatString(value);
+        return TomlNumberUtils.toTomlFloatString(value);
     }
 
 }

@@ -30,6 +30,20 @@ public class TomlStringUtils {
         return matcher.matches();
     }
 
+    public static boolean isVariableStartingChar(int codePoint) {
+        return isCharInNoQuote(codePoint) || codePoint == '[' ||
+            codePoint == '"' || codePoint == '\'' ||
+            Character.isDigit(codePoint);
+    }
+
+    public static boolean isCharInHex(int codePoint) {
+        if (Character.isDigit(codePoint)) {
+            return true;
+        }
+        return codePoint == 'a' || codePoint == 'b' || codePoint == 'c' || codePoint == 'd' || codePoint == 'e' || codePoint == 'f' ||
+            codePoint == 'A' || codePoint == 'B' || codePoint == 'C' || codePoint == 'D' || codePoint == 'E' || codePoint == 'F';
+    }
+
     public static boolean isCharInNoQuote(int codePoint) {
         return Character.isLetterOrDigit(codePoint) || codePoint == '_' || codePoint == '-';
     }

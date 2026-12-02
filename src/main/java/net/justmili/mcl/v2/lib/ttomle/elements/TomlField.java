@@ -1,8 +1,6 @@
-package net.justmili.mcl.v2.lib.ttomle.elements.fields;
+package net.justmili.mcl.v2.lib.ttomle.elements;
 
 import net.justmili.mcl.v2.lib.ttomle.data.TomlVariable;
-import net.justmili.mcl.v2.lib.ttomle.elements.TomlDottedElementName;
-import net.justmili.mcl.v2.lib.ttomle.elements.TomlElement;
 
 public class TomlField extends TomlElement {
 

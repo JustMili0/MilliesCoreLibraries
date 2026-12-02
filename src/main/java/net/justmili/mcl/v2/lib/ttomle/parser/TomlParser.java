@@ -2,16 +2,14 @@ package net.justmili.mcl.v2.lib.ttomle.parser;
 
 import net.justmili.mcl.v2.lib.ttomle.data.*;
 import net.justmili.mcl.v2.lib.ttomle.elements.*;
-import net.justmili.mcl.v2.lib.ttomle.elements.fields.*;
+import net.justmili.mcl.v2.lib.ttomle.util.TomlNumberUtils;
 import net.justmili.mcl.v2.lib.ttomle.util.TomlStringUtils;
 
 import java.io.*;
 import java.nio.file.Files;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
-// todo: Inline tables, arrays(variable), date/time variable support, comment parsing (now just ignored)
-// todo: fix escape handling, binary and hex support for ints
+// todo: date/time variable support, comment parsing (now just ignored)
 
 public class TomlParser {
 
@@ -114,7 +112,7 @@ public class TomlParser {
                 throw new TomlParsingException("Unrecognised character", content);
             }
 
-            if (TomlStringUtils.isCharInNoQuote(content.current()) || content.current() == '"' || content.current() == '\'') {
+            if (TomlStringUtils.isVariableStartingChar(content.current())) {
                 if (lineHasElement) {
                     throw new TomlParsingException("There must be a newline before the next element", content);
                 }
@@ -133,58 +131,11 @@ public class TomlParser {
                         throw new TomlParsingException("OEF after equals sign. No valid field found.", content);
                     }
 
-                    // boolean
-                    if (content.nextCharactersExist(4) && content.chars.startsWith("true", content.getIndex())) {
-                        TomlBooleanField field = new TomlBooleanField(name, true);
-                        elements.add(field);
-                        content.advance(4);
-                        continue;
-                    } else if (content.nextCharactersExist(5) && content.chars.startsWith("false", content.getIndex())) {
-                        TomlBooleanField field = new TomlBooleanField(name, false);
-                        elements.add(field);
-                        content.advance(5);
-                        continue;
-                    }
+                    TomlVariable variable = getVariable();
 
-                    // number
-                    if (Character.isDigit(content.current()) || content.current() == '+'
-                        || content.current() == '-') {
-                        NumberResult result = getNumber(); // todo: migrate from result types as ints.
-                        if (result.type == 0) {
-                            TomlIntegerField field = new TomlIntegerField(name, (Integer) result.number);
-                            elements.add(field);
-                            continue;
-                        }
-                        if (result.type == 1) {
-                            TomlDecimalField field = new TomlDecimalField(name, (Double) result.number);
-                            if (result.hasExponent) {
-                                field.setExponent(result.exponent);
-                            }
-                            elements.add(field);
-                            continue;
-                        }
-                    }
+                    TomlField field = new TomlField(name, variable);
 
-                    // normal and literal strings
-                    if (content.current() == '"') {
-                        TomlString stringValue = getDoubleQuotedStringElementWithTriples();
-                        TomlStringField field = new TomlStringField(name, stringValue);
-                        elements.add(field);
-                        continue;
-                    }
-                    if (content.current() == '\'') {
-                        TomlString stringValue = getLiteralStringElement();
-                        TomlStringField field = new TomlStringField(name, stringValue);
-                        elements.add(field);
-                        continue;
-                    }
-                    // array
-                    if (content.current() == '[') {
-                        ArrayValueResult arrayValueResult = getArrayElement();
-                        TomlArrayField field = new TomlArrayField(name, arrayValueResult.elements);
-                        elements.add(field);
-                        continue;
-                    }
+                    elements.add(field);
 
                     throw new TomlParsingException("TOML not followed by valid field", content);
                 }
@@ -195,12 +146,146 @@ public class TomlParser {
         }
     }
 
+    private TomlArray getArrayElement() throws TomlParsingException {
 
-    private record ArrayValueResult(List<TomlVariable> elements, int length) {
+        ArrayList<TomlVariable> elements = new ArrayList<>();
+
+        if (content.current() != '[') {
+            throw new TomlParsingException("Array function called but opening bracket was not called", content);
+        }
+
+        boolean requireComma = false;
+
+        while (!content.isAtFileEnd) {
+
+            // skip line breaks and whitespace
+            if (Character.isWhitespace(content.current())) {
+                content.advance();
+                continue;
+            }
+
+            if (content.current() == ',') {
+                if (!requireComma) {
+                    throw new TomlParsingException("No variable between two comma's", content);
+                }
+                requireComma = false;
+            }
+
+            if (TomlStringUtils.isVariableStartingChar(content.current())) {
+                if (requireComma) {
+                    throw new TomlParsingException("Comma is required an element", content);
+                }
+                TomlVariable var = getVariable();
+
+                elements.add(var);
+
+                requireComma = true;
+                continue;
+            }
+
+            if (content.current() == ']') {
+                return new TomlArray(elements);
+            }
+
+        }
+        throw new TomlParsingException("OEF but array is not finished", content);
     }
 
-    private ArrayValueResult getArrayElement() {
-        return null;// not yet implemented
+    private TomlInlineTable getInlineTable() throws TomlParsingException {
+
+        Map<TomlDottedElementName, TomlVariable> tableContents = new HashMap<>();
+
+        if (content.current() != '{') {
+            throw new TomlParsingException("Inline Table function called but opening bracket was not called", content);
+        }
+
+        boolean requireComma = false;
+
+        while (!content.isAtFileEnd) {
+
+            // skip line breaks and whitespace
+            if (Character.isWhitespace(content.current())) {
+                content.advance();
+                continue;
+            }
+
+            if (content.current() == ',') {
+                if (!requireComma) {
+                    throw new TomlParsingException("No variable between two comma's", content);
+                }
+                requireComma = false;
+            }
+
+            if (TomlStringUtils.isVariableStartingChar(content.current())) {
+                if (requireComma) {
+                    throw new TomlParsingException("Comma is required an element", content);
+                }
+                TomlDottedElementName name = getDotSeparatedStringASCIElement();
+                content.advanceThroughWhitespace();
+
+                if (content.current() == '=') {
+                    content.advance();
+
+                    content.advanceThroughWhitespace();
+
+                    if (TomlStringUtils.isVariableStartingChar(content.current())) {
+                        TomlVariable variable = getVariable();
+
+                        tableContents.put(name, variable);
+
+                        requireComma = true;
+                    }
+                } else {
+                    throw new TomlParsingException("missing equals sign after variable name in inline table", content);
+                }
+
+            }
+
+            if (content.current() == '}') {
+                return new TomlInlineTable(tableContents);
+            }
+
+        }
+
+        throw new TomlParsingException("OEF but array is not finished", content);
+    }
+
+    private TomlVariable getVariable() throws TomlParsingException {
+
+        // boolean
+        if (content.nextCharactersExist(4) && content.chars.startsWith("true", content.getIndex())) {
+            TomlBoolean bool = new TomlBoolean(true);
+            content.advance(4);
+            return bool;
+        } else if (content.nextCharactersExist(5) && content.chars.startsWith("false", content.getIndex())) {
+            TomlBoolean bool = new TomlBoolean(false);
+            content.advance(5);
+            return bool;
+        }
+
+        // number
+        if (Character.isDigit(content.current()) || content.current() == '+'
+            || content.current() == '-') {
+            return (TomlVariable) getNumber(); // todo: migrate from result types as ints.
+
+        }
+
+        // normal and literal strings
+        if (content.current() == '"') {
+            return getDoubleQuotedStringElementWithTriples();
+        }
+        if (content.current() == '\'') {
+            return getLiteralStringElement();
+        }
+        // array
+        if (content.current() == '[') {
+            return getArrayElement();
+        }
+        // inline table
+        if (content.current() == '{') {
+            return getInlineTable();
+        }
+        throw new TomlParsingException("No variable found at this point",content);
     }
 
     private TomlDottedElementName getDotSeparatedStringASCIElement() throws TomlParsingException {
@@ -468,10 +553,8 @@ public class TomlParser {
         }
     }
 
-    private record NumberResult(Number number, int exponent, boolean hasExponent, int type) {
-    }
-
-    private NumberResult getNumber() throws TomlParsingException {
+    // integers should be able to carry exponents. This needs to be fixed.
+    private TomlNumber getNumber() throws TomlParsingException {
 
         // the first character must b
 
@@ -483,6 +566,14 @@ public class TomlParser {
         StringBuilder mainNumberString = new StringBuilder();
         StringBuilder exponentString = new StringBuilder();
 
+        if (content.current() == '0' && content.next() == 'x') {
+            return getHexadecimal();
+        }
+
+        if (content.current() == '0' && content.next() == 'b') {
+            return getBinary();
+        }
+        // add octal support.
 
         while (!content.isAtFileEndOrLineBreak()) {
 
@@ -569,12 +660,72 @@ public class TomlParser {
         }
 
         if (dotPresent) {
-            return new NumberResult(Double.parseDouble(mainNumberString.toString()), exponent, hasExponent, 1);
+            TomlDecimal decimal = new TomlDecimal(Double.parseDouble(mainNumberString.toString()));
+            decimal.exponent = new TomlInteger(exponent, TomlNumberType.INTEGER);
+            return decimal;
+        }
+        return new TomlInteger(Integer.parseInt(mainNumberString.toString()), TomlNumberType.INTEGER);
+    }
+
+    private TomlInteger getHexadecimal() throws TomlParsingException {
+
+        if (content.current() != '0' || content.next() != 'x') {
+            throw new TomlParsingException("Hexadecimal function called but the content doesn't start with 0x", content);
+        }
+        content.advance(2);
+
+        StringBuilder numberString = new StringBuilder();
+
+        while(!content.isAtFileEndOrLineBreak()) {
+
+            if (TomlStringUtils.isCharInHex(content.current())) {
+                numberString.append(Character.toString(content.current()));
+                content.advance();
+                continue;
+            }
+            if (Character.isWhitespace(content.current())) {
+                String numbers = numberString.toString();
+                int total = TomlNumberUtils.hexToInt(numbers);
+                return new TomlInteger(total, TomlNumberType.HEXADECIMAL);
+            }
+
+            throw new TomlParsingException("", content);
+
         }
 
-        return new NumberResult(Integer.parseInt(mainNumberString.toString()), exponent, hasExponent, 0);
+        return new TomlInteger(TomlNumberUtils.hexToInt(numberString.toString()), TomlNumberType.HEXADECIMAL);
 
     }
+    private TomlInteger getBinary() throws TomlParsingException {
+
+        if (content.current() != '0' || content.next() != 'b') {
+            throw new TomlParsingException("Hexadecimal function called but the content doesn't start with 0x", content);
+        }
+        content.advance(2);
+
+        StringBuilder numberString = new StringBuilder();
+
+        while(!content.isAtFileEndOrLineBreak()) {
+
+            if (content.current() == '0' || content.current() == '1') {
+                numberString.append(Character.toString(content.current()));
+                content.advance();
+                continue;
+            }
+            if (Character.isWhitespace(content.current())) {
+                String numbers = numberString.toString();
+                int total = TomlNumberUtils.hexToInt(numbers);
+                return new TomlInteger(total, TomlNumberType.BINARY);
+            }
+
+            throw new TomlParsingException("", content);
+
+        }
+
+        return new TomlInteger(TomlNumberUtils.binairyToInt(numberString.toString()), TomlNumberType.BINARY);
+
+    }
+
 
     public List<TomlElement> getElements() {
         return elements;

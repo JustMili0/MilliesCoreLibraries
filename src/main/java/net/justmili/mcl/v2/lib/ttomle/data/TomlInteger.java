@@ -1,12 +1,13 @@
 package net.justmili.mcl.v2.lib.ttomle.data;
 
-public class TomlInteger extends TomlVariable {
+public class TomlInteger extends TomlVariable implements TomlNumber {
 
-    public TomlIntRepresentation representation = TomlIntRepresentation.DECIMAL; // currently unused but is useful when adding binary, hexadecimal or octal support
     public long value;
+    public TomlNumberType type;
 
-    public TomlInteger(long value) {
+    public TomlInteger(long value, TomlNumberType type) {
         this.value = value;
+        this.type = type;
     }
 
     public String toString() {
