@@ -193,7 +193,7 @@ public class TomlParser {
 
     private TomlInlineTable getInlineTable() throws TomlParsingException {
 
-        Map<TomlDottedElementName, TomlVariable> tableContents = new HashMap<>();
+        List<TomlField> tableContents = new ArrayList<>();
 
         if (content.current() != '{') {
             throw new TomlParsingException("Inline Table function called but opening bracket was not called", content);
@@ -231,7 +231,7 @@ public class TomlParser {
                     if (TomlStringUtils.isVariableStartingChar(content.current())) {
                         TomlVariable variable = getVariable();
 
-                        tableContents.put(name, variable);
+                        tableContents.add(new TomlField(name, variable));
 
                         requireComma = true;
                     }
