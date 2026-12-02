@@ -83,7 +83,7 @@ object TagUtil {
         val suffix = "_" + tagId.path
         val prefix = tagId.path + "/"
         val similarTags = ArrayList<TagKey<Block>>()
-        for (key in state./*? if >= 26.1 {*//*tags()*//*?} else {*/tags/*?}*/.iterator()) {
+        for (key in state.tags/*? if >= 26.1 {*//*()*//*?}*/.iterator()) {
             val id = key.location()
             val path = id.path
             if (id.namespace == namespace && (path.startsWith(prefix) || path.endsWith(suffix))) similarTags.add(key)
