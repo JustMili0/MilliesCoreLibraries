@@ -1,7 +1,8 @@
 package net.justmili.mcl.v1.lib.util.client.datagen;
 
 import com.google.gson.JsonElement;
-import net.justmili.mcl.v1.lib.util.client.Assets;
+import net.justmili.mcl.v1.lib.util.client.Models;
+import net.justmili.mcl.v1.lib.util.client.Textures;
 import net.minecraft.data.models.BlockModelGenerators;
 import net.minecraft.data.models.blockstates.*;
 import net.minecraft.data.models.model.*;
@@ -44,7 +45,7 @@ public class BlockAssetDatagen {
     }
 
     public Variant getPlainVariantId(Block block, String suffix) {
-        return Variant.variant().with(VariantProperties.MODEL, Assets.getModelId(block, suffix));
+        return Variant.variant().with(VariantProperties.MODEL, Models.getModelId(block, suffix));
     }
 
     private TexturedModel getCubeParent(Block block) {
@@ -106,7 +107,7 @@ public class BlockAssetDatagen {
     }
 
     public void cube(Block block, ResourceLocation up, ResourceLocation down, ResourceLocation north, ResourceLocation south, ResourceLocation west, ResourceLocation east) {
-        cube(block, up, down, north, south, west, east, Assets.front(block));
+        cube(block, up, down, north, south, west, east, Textures.getFront(block));
     }
 
     public void doubleBlock(Block block, ResourceLocation topHalfModelId, ResourceLocation bottomHalfModelId) {
@@ -266,7 +267,7 @@ public class BlockAssetDatagen {
         var sideAlt = ModelTemplates.STAINED_GLASS_PANE_SIDE_ALT.create(block, mapping, modelOutput);
         var noSide = ModelTemplates.STAINED_GLASS_PANE_NOSIDE.create(block, mapping, modelOutput);
         var noSideAlt = ModelTemplates.STAINED_GLASS_PANE_NOSIDE_ALT.create(block, mapping, modelOutput);
-        ModelTemplates.FLAT_ITEM.create(Assets.getModelId(block.asItem()), TextureMapping.layer0(parent), modelOutput);
+        ModelTemplates.FLAT_ITEM.create(Models.getModelId(block.asItem()), TextureMapping.layer0(parent), modelOutput);
 
         create(MultiPartGenerator.multiPart(block).with(Variant.variant().with(VariantProperties.MODEL, post))
             .with(Condition.condition().term(BlockStateProperties.NORTH, true), Variant.variant().with(VariantProperties.MODEL, side))
@@ -290,25 +291,25 @@ public class BlockAssetDatagen {
     }
 
     public void grassBlock(Block block, Block dirt) {
-        var mapping = new TextureMapping().put(TextureSlot.BOTTOM, Assets.get(dirt)).copyForced(TextureSlot.BOTTOM, TextureSlot.PARTICLE)
-            .put(TextureSlot.TOP, Assets.top(block))
-            .put(TextureSlot.SIDE, Assets.snow(block));
-        var variant = Variant.variant().with(VariantProperties.MODEL, ModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(block, Assets.SNOW_SUFFIX, mapping, modelOutput));
+        var mapping = new TextureMapping().put(TextureSlot.BOTTOM, Textures.get(dirt)).copyForced(TextureSlot.BOTTOM, TextureSlot.PARTICLE)
+            .put(TextureSlot.TOP, Textures.getTop(block))
+            .put(TextureSlot.SIDE, Textures.getSnowy(block));
+        var variant = Variant.variant().with(VariantProperties.MODEL, ModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(block, Textures.SNOW_SUFFIX, mapping, modelOutput));
 
-        gen.createGrassLikeBlock(block, Assets.getModelId(block), variant);
+        gen.createGrassLikeBlock(block, Models.getModelId(block), variant);
     }
 
     public void farmland(Block block, Block dirt) {
-        var mappingDry = new TextureMapping().put(TextureSlot.DIRT, Assets.get(dirt)).put(TextureSlot.TOP, Assets.get(block));
-        var mappingMoist = new TextureMapping().put(TextureSlot.DIRT, Assets.get(dirt)).put(TextureSlot.TOP, Assets.moist(block));
+        var mappingDry = new TextureMapping().put(TextureSlot.DIRT, Textures.get(dirt)).put(TextureSlot.TOP, Textures.get(block));
+        var mappingMoist = new TextureMapping().put(TextureSlot.DIRT, Textures.get(dirt)).put(TextureSlot.TOP, Textures.getMoist(block));
         var dry = ModelTemplates.FARMLAND.create(block, mappingDry, modelOutput);
-        var moist = ModelTemplates.FARMLAND.create(Assets.moist(block), mappingMoist, modelOutput);
+        var moist = ModelTemplates.FARMLAND.create(Textures.getMoist(block), mappingMoist, modelOutput);
 
         create(multiVariant(block).with(BlockModelGenerators.createEmptyOrFullDispatch(BlockStateProperties.MOISTURE, 7, moist, dry)));
     }
 
     public void dirtPath(Block block) {
-        create(BlockModelGenerators.createRotatedVariant(block, Assets.getModelId(block)));
+        create(BlockModelGenerators.createRotatedVariant(block, Models.getModelId(block)));
     }
 
     public void shortGrass(Block block) {
@@ -325,8 +326,8 @@ public class BlockAssetDatagen {
     }
 
     public void tallSeaGrass(Block block) {
-        var top = gen.createSuffixedVariant(block, Assets.TOP_SUFFIX, ModelTemplates.SEAGRASS, TextureMapping::defaultTexture);
-        var bottom = gen.createSuffixedVariant(block, Assets.DOWN_SUFFIX, ModelTemplates.SEAGRASS, TextureMapping::defaultTexture);
+        var top = gen.createSuffixedVariant(block, Textures.TOP_SUFFIX, ModelTemplates.SEAGRASS, TextureMapping::defaultTexture);
+        var bottom = gen.createSuffixedVariant(block, Textures.DOWN_SUFFIX, ModelTemplates.SEAGRASS, TextureMapping::defaultTexture);
 
         gen.createDoubleBlock(block, top, bottom);
     }
@@ -348,10 +349,10 @@ public class BlockAssetDatagen {
     }
 
     public void sunflower(Block block) {
-        var top = Assets.getModelId(block, Assets.TOP_SUFFIX);
-        var bottom = gen.createSuffixedVariant(block, Assets.DOWN_SUFFIX, BlockModelGenerators.TintState.NOT_TINTED.getCross(), TextureMapping::cross);
+        var top = Models.getModelId(block, Textures.TOP_SUFFIX);
+        var bottom = gen.createSuffixedVariant(block, Textures.DOWN_SUFFIX, BlockModelGenerators.TintState.NOT_TINTED.getCross(), TextureMapping::cross);
 
-        gen.createSimpleFlatItemModel(block, Assets.FRONT_SUFFIX);
+        gen.createSimpleFlatItemModel(block, Textures.FRONT_SUFFIX);
         gen.createDoubleBlock(block, top, bottom);
     }
 
@@ -378,9 +379,9 @@ public class BlockAssetDatagen {
     public void cocoa(Block block) {
         gen.createSimpleFlatItemModel(block.asItem());
         create(multiVariant(block).with(PropertyDispatch.property(BlockStateProperties.AGE_2)
-            .select(0, Variant.variant().with(VariantProperties.MODEL, Assets.getModelId(block, Assets.STAGE0_SUFFIX)))
-            .select(1, Variant.variant().with(VariantProperties.MODEL, Assets.getModelId(block, Assets.STAGE1_SUFFIX)))
-            .select(2, Variant.variant().with(VariantProperties.MODEL, Assets.getModelId(block, Assets.STAGE2_SUFFIX)))
+            .select(0, Variant.variant().with(VariantProperties.MODEL, Models.getModelId(block, Textures.STAGE0_SUFFIX)))
+            .select(1, Variant.variant().with(VariantProperties.MODEL, Models.getModelId(block, Textures.STAGE1_SUFFIX)))
+            .select(2, Variant.variant().with(VariantProperties.MODEL, Models.getModelId(block, Textures.STAGE2_SUFFIX)))
         ).with(BlockModelGenerators.createHorizontalFacingDispatchAlt()));
     }
 
@@ -409,15 +410,15 @@ public class BlockAssetDatagen {
 
     public void pitcherPotCrop(Block block) {
         var properties = PropertyDispatch.properties(PitcherCropBlock.AGE, BlockStateProperties.DOUBLE_BLOCK_HALF).generate((age, half) ->
-            Variant.variant().with(VariantProperties.MODEL, Assets.getModelId(block, (half == DoubleBlockHalf.UPPER? Assets.TOP_STAGE_AFFIX : Assets.DOWN_STAGE_AFFIX) + age)));
+            Variant.variant().with(VariantProperties.MODEL, Models.getModelId(block, (half == DoubleBlockHalf.UPPER? Textures.TOP_STAGE_AFFIX : Textures.DOWN_STAGE_AFFIX) + age)));
 
         gen.createSimpleFlatItemModel(block.asItem());
         create(multiVariant(block).with(properties));
     }
 
     public void pitcherPotPlant(Block block) {
-        var top = Assets.getModelId(block, Assets.TOP_SUFFIX);
-        var down = Assets.getModelId(block, Assets.DOWN_SUFFIX);
+        var top = Models.getModelId(block, Textures.TOP_SUFFIX);
+        var down = Models.getModelId(block, Textures.DOWN_SUFFIX);
 
         gen.createSimpleFlatItemModel(block.asItem());
         gen.createDoubleBlock(block, top, down);
@@ -430,9 +431,9 @@ public class BlockAssetDatagen {
 
     public void bigDripleaf(Block block) {
         gen.skipAutoItemBlock(block);
-        var dripleaf = Assets.getModelId(block);
-        var partial = Assets.getModelId(block, Assets.PARTIAL_TILT_SUFFIX);
-        var full = Assets.getModelId(block, Assets.FULL_TILT_SUFFIX);
+        var dripleaf = Models.getModelId(block);
+        var partial = Models.getModelId(block, Textures.PARTIAL_TILT_SUFFIX);
+        var full = Models.getModelId(block, Textures.FULL_TILT_SUFFIX);
 
         create(multiVariant(block).with(BlockModelGenerators.createHorizontalFacingDispatch()).with(PropertyDispatch.property(BlockStateProperties.TILT)
             .select(Tilt.NONE, Variant.variant().with(VariantProperties.MODEL, dripleaf))
@@ -444,8 +445,8 @@ public class BlockAssetDatagen {
 
     public void smallDripleaf(Block block) {
         gen.skipAutoItemBlock(block);
-        var top = Assets.getModelId(block, Assets.TOP_SUFFIX);
-        var bottom = Assets.getModelId(block, Assets.DOWN_SUFFIX);
+        var top = Models.getModelId(block, Textures.TOP_SUFFIX);
+        var bottom = Models.getModelId(block, Textures.DOWN_SUFFIX);
 
         create(multiVariant(block).with(BlockModelGenerators.createHorizontalFacingDispatch()).with(PropertyDispatch.property(BlockStateProperties.DOUBLE_BLOCK_HALF)
             .select(DoubleBlockHalf.LOWER, Variant.variant().with(VariantProperties.MODEL, bottom))
@@ -475,25 +476,25 @@ public class BlockAssetDatagen {
 
     public void cartographyTable(Block block, Block bottom) {
         cube(block,
-            Assets.top(block),
-            Assets.get(bottom),
-            Assets.get(block, Assets.SIDE3_SUFFIX),
-            Assets.get(block, Assets.SIDE1_SUFFIX),
-            Assets.get(block, Assets.SIDE2_SUFFIX),
-            Assets.get(block, Assets.SIDE3_SUFFIX),
-            Assets.get(block, Assets.SIDE3_SUFFIX)
+            Textures.getTop(block),
+            Textures.get(bottom),
+            Textures.get(block, Textures.SIDE3_SUFFIX),
+            Textures.get(block, Textures.SIDE1_SUFFIX),
+            Textures.get(block, Textures.SIDE2_SUFFIX),
+            Textures.get(block, Textures.SIDE3_SUFFIX),
+            Textures.get(block, Textures.SIDE3_SUFFIX)
         );
     }
 
     public void smithingTable(Block block, Block bottom) {
         cube(block,
-            Assets.top(block),
-            Assets.get(bottom),
-            Assets.front(block),
-            Assets.front(block),
-            Assets.side(block),
-            Assets.side(block),
-            Assets.front(block)
+            Textures.getTop(block),
+            Textures.get(bottom),
+            Textures.getFront(block),
+            Textures.getFront(block),
+            Textures.getSide(block),
+            Textures.getSide(block),
+            Textures.getFront(block)
         );
     }
 
