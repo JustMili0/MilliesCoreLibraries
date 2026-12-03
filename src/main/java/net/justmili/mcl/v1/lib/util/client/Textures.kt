@@ -1,11 +1,14 @@
 package net.justmili.mcl.v1.lib.util.client
 
+import net.fabricmc.api.EnvType
+import net.fabricmc.api.Environment
 import net.justmili.mcl.v1.lib.util.common.IdUtil.parse
 import net.minecraft.data.models.model.TextureMapping
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.Item
 import net.minecraft.world.level.block.Block
 
+@Environment(EnvType.CLIENT)
 object Textures {
     const val TOP_SUFFIX: String = "_top"
     const val DOWN_SUFFIX: String = "_bottom"
