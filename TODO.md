@@ -6,28 +6,28 @@
 
 # FIRST-PRIORITY TODO (EARLY BETA)
 - Rewrite config from `v1.config` to `v2.config`
-    - [APPELS, WIP] Add full TOML support (including for old file conversion)
+  - [APPELS, WIP] Add full TOML support (including for old file conversion)
 - [EVERYONE] Finish all the events
 - [MILLIE] Finish reworking data generation utils
 - [EVERYONE] Port everything to all versions
   - Additionally exclude some files from being included in some jars at all
 
 # TODO (EARLY BETA)
+- Add custom feature builder (Mostly for Under The Stars)
+- Add DFU id/namespace porter(?)
 - Rework most util classes, attempt optimizations, add a bit more functionality to all
 - Add Javadocs, proper comments, write documentation
 - ADD AN ICON
 
 # TODO (RELEASE ALPHA)
+- Add Terrain Adapter util (read comment in `v2.terrain.TerrainAdapter`)
 - Add a Screen lib for easy screen creation 
   - Easy enabling/disabling and adding screen elements
   - Similar builder layout to Config Lib
 - [REQUIRES CONFIG AND SCREEN LIB FINISHED] Add a proper config screen for Core Libs for our config
-- Add DFU id/namespace porter(?)
 
 # TODO (RELEASE BETA)
 - Complete utils by adding as much functionality as possible by turning repetitive code from across multiple projects into utils
-- Code own version of Fabric Data Attachments API
-    - With support for converting from FDAAPI and from whatever the fuck True End uses
 
 # TODO (FULL RELEASE)
 - Finish `docs.lumynitystudios.net` for more documentation
