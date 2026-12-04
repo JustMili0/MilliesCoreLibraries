@@ -2,6 +2,7 @@ package net.justmili.mcl.v1.lib.util.common
 
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.effect.MobEffect
 import net.minecraft.world.effect.MobEffectInstance
@@ -58,8 +59,8 @@ object EntityUtil {
 
         if (entity.getItemInHand(hand).isEmpty) {
             entity.setItemInHand(hand, stack)
-        } else if (entity is Player && !entity.inventory.add(stack)) {
-            entity.drop(stack, false)
+        } else if (entity is ServerPlayer) {
+            PlayerUtil.give(entity, stack)
         }
     }
 
@@ -99,7 +100,7 @@ object EntityUtil {
         if (level !is ServerLevel) return
         //? if >= 1.21.2 {
         /*entity.teleportTo(level, x + 0.5, y, z + 0.5, emptySet(), yRot, xRot, resetCameraToBody)
-          *///?} else {
+          */ //?} else {
         entity.teleportTo(level, x + 0.5, y, z + 0.5, emptySet(), yRot, xRot)
         //?}
     }
@@ -113,19 +114,6 @@ object EntityUtil {
     @JvmOverloads
     fun teleport(entity: LivingEntity, level: Level, pos: BlockPos, yRot: Float = entity.yRot, xRot: Float = entity.xRot, resetCameraToBody: Boolean = true) {
         teleport(entity, level, pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble(), yRot, xRot, resetCameraToBody)
-    }
-
-    /**
-     * Adds momentum to an entity's current movement.
-     *
-     * Practically just a [Entity.push] with every axis optional. Axes left out default to `0`.
-     * Automatically marks as hurt on the server to sync.
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun addMomentum(entity: Entity, xMomentum: Double = 0.0, yMomentum: Double = 0.0, zMomentum: Double = 0.0) {
-        entity.push(xMomentum, yMomentum, zMomentum)
-        if (!entity.level().isClientSide) entity.hurtMarked = true
     }
 
     /**

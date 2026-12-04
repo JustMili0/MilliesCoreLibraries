@@ -1,134 +1,170 @@
-package net.justmili.mcl.v2.lib.util.common;
+package net.justmili.mcl.v2.lib.util.common
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.justmili.mcl.v1.lib.util.common.TickUtil;
-import net.justmili.mcl.v1.lib.util.server.Servers;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ServerPlayer;
+import net.fabricmc.api.EnvType
+import net.fabricmc.api.Environment
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
+import net.justmili.mcl.v1.lib.util.common.TickUtil
+import net.justmili.mcl.v1.lib.util.server.Servers
+import net.minecraft.network.FriendlyByteBuf
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.server.MinecraftServer
+import net.minecraft.server.level.ServerPlayer
+import java.util.function.*
+import java.util.function.Function
 
-import java.util.function.*;
+//? if >= 1.20.5 {
+/*import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
+import net.minecraft.network.RegistryFriendlyByteBuf
+import net.minecraft.network.codec.StreamCodec
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload
+*/ //?} else {
+import io.netty.buffer.Unpooled
+//?}
 
-    //? if >= 1.20.5 {
-/*import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-*///?} else {
-import io.netty.buffer.Unpooled;
-    //?}
+/**
+ * Shorthand helpers for sending and receiving custom packets.
+ */
+@Suppress("UNUSED")
+object NetUtil {
 
-// TODO: port to kotlin and add docs
-@SuppressWarnings("unused")
-public class NetUtil {
-
-    // Whether the client has the mod. Players without it can't receive the packet
-    public static boolean canSend(ServerPlayer player, Payload payload) {
-        return ServerPlayNetworking.canSend(player, /*? if >= 1.20.5 {*//*payload.type()*//*?} else {*/payload.id()/*?}*/);
+    /**
+     * Checks if [player] can receive [payload]. `false` if their client doesn't have the mod.
+     */
+    @JvmStatic
+    fun canSend(player: ServerPlayer, payload: Payload): Boolean {
+        return ServerPlayNetworking.canSend(player, payload./*? if >= 1.20.5 {*//*type()*//*?} else {*/id()/*?}*/)
     }
 
-    public static void send(ServerPlayer player, Payload payload) {
-        ServerPlayNetworking.send(player, /*? if >= 1.20.5 {*//*payload*//*?} else {*/payload.id(), buffer(payload)/*?}*/);
+    @JvmStatic
+    fun send(player: ServerPlayer, payload: Payload) {
+        ServerPlayNetworking.send(player, payload/*? if < 1.20.5 {*/.id(), buffer(payload)/*?}*/)
     }
 
-    public static boolean trySend(ServerPlayer player, Payload payload) {
-        if (!canSend(player, payload)) return false;
-        send(player, payload);
-        return true;
+    /**
+     * Sends [payload] to [player] if they can receive it.
+     *
+     * @return `true` if the packet was sent
+     */
+    @JvmStatic
+    fun trySend(player: ServerPlayer, payload: Payload): Boolean {
+        if (!canSend(player, payload)) return false
+        send(player, payload)
+        return true
     }
 
-    // Sends a packet to everyone on the server. Safe to call from any thread
-    public static void sendToAll(MinecraftServer server, Payload payload) {
-        TickUtil.runNextServerTick(server, () -> {
-            for (var player : Servers.getPlayers(server)) {
-                trySend(player, payload);
+    /**
+     * Sends a packet to everyone on the server.
+     */
+    @JvmStatic
+    fun sendToAll(server: MinecraftServer, payload: Payload) {
+        TickUtil.runNextServerTick(server) {
+            for (player in Servers.getPlayers(server)) {
+                trySend(player, payload)
             }
-        });
+        }
     }
 
     //? if < 1.20.5 {
-    private static FriendlyByteBuf buffer(Payload payload) {
-        var buf = new FriendlyByteBuf(Unpooled.buffer());
-        payload.write(buf);
-        return buf;
+    internal fun buffer(payload: Payload): FriendlyByteBuf {
+        val buf = FriendlyByteBuf(Unpooled.buffer())
+        payload.write(buf)
+        return buf
     }
     //?}
 
     /**
-     * Any-version packet payload. Extends {@code CustomPacketPayload} since 1.20.5.
+     * Any-version packet payload. Extends `CustomPacketPayload` since 1.20.5.
      */
-    public interface Payload /*? if >= 1.20.5 {*//*extends CustomPacketPayload *//*?}*/ {
-        ResourceLocation id();
-
-        void write(FriendlyByteBuf buf);
+    interface Payload/*? if >= 1.20.5 {*//*: CustomPacketPayload*//*?}*/ {
+        fun id(): ResourceLocation
+        fun write(buf: FriendlyByteBuf)
     }
 
-    public static final class Channel<T extends Payload> {
-        public final ResourceLocation id;
-        private final Function<FriendlyByteBuf, T> reader;
+    class Channel<T : Payload>(@JvmField val id: ResourceLocation, private val reader: Function<FriendlyByteBuf, T>) {
         //? if >= 1.20.5 {
-        /*public final CustomPacketPayload.Type<T> type;
-        private final StreamCodec<RegistryFriendlyByteBuf, T> codec;
-        *///?}
+        /*@JvmField val type = CustomPacketPayload.Type<T>(id)
+        private val codec: StreamCodec<RegistryFriendlyByteBuf, T> = CustomPacketPayload.codec({ payload, buf -> payload.write(buf) }, { buf -> reader.apply(buf) })
+        */ //?}
 
-        public Channel(ResourceLocation id, Function<FriendlyByteBuf, T> reader) {
-            this.id = id;
-            this.reader = reader;
-            //? if >= 1.20.5 {
-            /*this.type = new CustomPacketPayload.Type<>(id);
-            this.codec = CustomPacketPayload.codec(Payload::write, reader::apply);
-            *///?}
+        internal fun read(buf: FriendlyByteBuf): T = reader.apply(buf)
+
+        /**
+         * Registers the payload for server-to-client packets. Does nothing before 1.20.5.
+         *
+         * Must be called on both the client and the server, before sending or receiving the packet.
+         */
+        fun initClientboundPayload() {
+            /*? if >= 1.20.5 {*//*PayloadTypeRegistry.playS2C().register(type, codec)*//*?}*/
         }
 
-        public void initClientboundPayload() {
-            /*? if >= 1.20.5 {*//*PayloadTypeRegistry.playS2C().register(type, codec);*//*?}*/
-        }
-
-        public void initServerboundPayload() {
-            /*? if >= 1.20.5 {*//*PayloadTypeRegistry.playC2S().register(type, codec);*//*?}*/
+        /**
+         * Registers the payload for client-to-server packets. Does nothing before 1.20.5.
+         *
+         * Must be called on both the client and the server, before sending or receiving the packet.
+         */
+        fun initServerboundPayload() {
+            /*? if >= 1.20.5 {*//*PayloadTypeRegistry.playC2S().register(type, codec)*//*?}*/
         }
 
         /**
          * Registers handler for client-to-server packets
          */
-        public void initServerboundPlayReceiver(BiConsumer<ServerPlayer, T> handler) {
-            ServerPlayNetworking.registerGlobalReceiver(/*? if >= 1.20.5 {*//*type, (payload, context)*//*?} else {*/id, (server, player, listener, buf, sender)/*?}*/ -> /*? if >= 1.20.5 {*//*context.server().execute(() -> handler.accept(context.player(), payload))*//*?} else {*/{
-                var payload = reader.apply(buf);
-                server.execute(() -> handler.accept(player, payload));
-            }/*?}*/);
+        fun initServerboundPlayReceiver(handler: BiConsumer<ServerPlayer, T>) {
+            //? if >= 1.20.5 {
+            /*ServerPlayNetworking.registerGlobalReceiver(type) { payload, context ->
+                context.server().execute { handler.accept(context.player(), payload) }
+            }
+            */ //?} else {
+            ServerPlayNetworking.registerGlobalReceiver(id) { server, player, _, buf, _ ->
+                val payload = reader.apply(buf)
+                server.execute { handler.accept(player, payload) }
+            }
+            //?}
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Client {
+    object Client {
 
-        // Whether the server has the mod. Packets can't be sent to servers without it
-        public static <T extends Payload> boolean canSend(Channel<T> channel) {
-            return ClientPlayNetworking.canSend(/*? if >= 1.20.5 {*//*channel.type*//*?} else {*/channel.id/*?}*/);
+        /**
+         * Checks if the server can receive packets through [channel]. `false` if it doesn't have the mod.
+         */
+        @JvmStatic
+        fun <T : Payload> canSend(channel: Channel<T>): Boolean {
+            return ClientPlayNetworking.canSend(channel./*? if >= 1.20.5 {*//*type*//*?} else {*/id/*?}*/)
         }
 
-        public static <T extends Payload> void send(Channel<T> channel, T payload) {
-            ClientPlayNetworking.send(/*? if >= 1.20.5 {*//*payload*//*?} else {*/channel.id, buffer(payload)/*?}*/);
+        @JvmStatic
+        fun <T : Payload> send(channel: Channel<T>, payload: T) {
+            ClientPlayNetworking.send(/*? if >= 1.20.5 {*//*payload*//*?} else {*/channel.id, buffer(payload)/*?}*/)
         }
 
-        public static <T extends Payload> boolean trySend(Channel<T> channel, T payload) {
-            if (!canSend(channel)) return false;
-            send(channel, payload);
-            return true;
+        /**
+         * Sends [payload] through [channel] if the server can receive it.
+         *
+         * @return `true` if the packet was sent
+         */
+        @JvmStatic
+        fun <T : Payload> trySend(channel: Channel<T>, payload: T): Boolean {
+            if (!canSend(channel)) return false
+            send(channel, payload)
+            return true
         }
 
         /**
          * Registers handler for server-to-client packets
          */
-        public static <T extends Payload> void initClientboundPlayReceiver(Channel<T> channel, Consumer<T> handler) {
-            ClientPlayNetworking.registerGlobalReceiver(/*? if >= 1.20.5 {*//*channel.type, (payload, context)*//*?} else {*/channel.id, (client, listener, buf, sender)/*?}*/ -> /*? if >= 1.20.5 {*//*handler.accept(payload)*//*?} else {*/{
-                var payload = channel.reader.apply(buf);
-                client.execute(() -> handler.accept(payload));
-            }/*?}*/);
+        @JvmStatic
+        fun <T : Payload> initClientboundPlayReceiver(channel: Channel<T>, handler: Consumer<T>) {
+            //? if >= 1.20.5 {
+            /*ClientPlayNetworking.registerGlobalReceiver(channel.type) { payload, _ -> handler.accept(payload) }
+            */ //?} else {
+            ClientPlayNetworking.registerGlobalReceiver(channel.id) { client, _, buf, _ ->
+                val payload = channel.read(buf)
+                client.execute { handler.accept(payload) }
+            }
+            //?}
         }
     }
 }

@@ -10,58 +10,79 @@ import java.util.function.Consumer
 import kotlin.io.path.exists
 
 /**
- * Generic serializer for writing/reading JSON files.
+ * Shorthand helpers for reading and writing JSON files with [Codec]s.
  */
 object JsonSerializer {
     private val GSON = GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create()
 
-    @JvmStatic
-    fun <T> write(path: Path, codec: Codec<T>, value: T): Boolean {
-        val json = codec.encodeStart(JsonOps.INSTANCE, value)
-            .resultOrPartial { e -> fail(path, "encode JSON for", e) }
-            .orElse(null) ?: return false
-        return FileIO.write(path) { writer ->
-            GSON.toJson(json, writer)
-            writer.write("\n")
-        }
-    }
-
     /**
-     * Reads file on path with the specified codec.
-     * Partial results are kept by default, can be turned off.
-     * @param exception called with every error message, logs them by default
-     * @return the parsed value, empty if the file doesn't exist or nothing could be parsed
+     * Reads a JSON file as a raw [JsonElement] tree, without a [Codec].
+     *
+     * Calls [logger] with the error message. Returns empty without logging if the file doesn't exist.
+     *
+     * @param path   target file
+     * @param logger called with the error message
+     *
+     * @return the parsed tree, or empty if it failed
      */
     @JvmStatic
     @JvmOverloads
-    fun <T : Any> read(path: Path, codec: Codec<T>, exception: Consumer<String?> = Consumer { msg -> fail(path, "read", msg) }, keepPartial: Boolean = true): Optional<T> {
-        return readTree(path, exception).map { json ->
+    fun readTree(path: Path, logger: Consumer<String?> = Consumer { msg -> fail(path, "read", msg) }): Optional<JsonElement> {
+        if (!path.exists()) return Optional.empty()
+        return Optional.ofNullable(FileIO.read(path, { reader -> JsonParser.parseReader(reader) }) { msg -> logger.accept(msg) })
+    }
+
+    /**
+     * Reads a JSON file through a [Codec].
+     *
+     * Calls [logger] with every error message. Returns empty without logging if the file doesn't exist.
+     *
+     * @param path        target file
+     * @param codec       codec to parse the file with
+     * @param logger      called with every error message
+     * @param keepPartial whether to keep what could be parsed if parts of the file are invalid
+     *
+     * @return the parsed content, or empty if it failed
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun <T : Any> read(path: Path, codec: Codec<T>, logger: Consumer<String?> = Consumer { msg -> fail(path, "read", msg) }, keepPartial: Boolean = true): Optional<T> {
+        return readTree(path, logger).map { json ->
             val result = codec.parse(JsonOps.INSTANCE, json)
             if (keepPartial) {
                 // If keep partial, give full result or partial if something fails...
-                result.resultOrPartial { e -> exception.accept(e) }.orElse(null)
+                result.resultOrPartial { e -> logger.accept(e) }.orElse(null)
             } else {
                 // ...Otherwise, return result or null
-                result.error().ifPresent { e -> exception.accept(e.message()) }
+                result.error().ifPresent { e -> logger.accept(e.message()) }
                 result.result().orElse(null)
             }
         }
     }
 
     /**
-     * Reads file on path as raw JSON tree with no specific codec(s).
-     * @param exception called with the error message, logs it by default
-     * @return the parsed tree, empty if the file doesn't exist or can't be read
+     * Writes content to a JSON file through a [Codec]. Creates any missing parent folders and replaces the file if it already exists.
+     *
+     * Writes wht could be encoded, and fails if the file can't be written to or nothing could be encoded. See [FileIO.write].
+     *
+     * @param path    target file
+     * @param content content to write
+     * @param codec   codec to encode [content] with
+     *
+     * @return `true` if the file was written
      */
     @JvmStatic
-    @JvmOverloads
-    fun readTree(path: Path, exception: Consumer<String?> = Consumer { msg -> fail(path, "read", msg) }): Optional<JsonElement> {
-        if (!path.exists()) return Optional.empty()
-        return Optional.ofNullable(FileIO.read(path, { msg -> exception.accept(msg) }) { reader -> JsonParser.parseReader(reader) })
+    fun <T> write(path: Path, content: T, codec: Codec<T>): Boolean {
+        val json = codec.encodeStart(JsonOps.INSTANCE, content)
+            .resultOrPartial { msg -> fail(path, "encode JSON for", msg) }
+            .orElse(null) ?: return false
+        return FileIO.write(path, { writer ->
+            GSON.toJson(json, writer)
+            writer.write("\n")
+        })
     }
 
-    internal fun fail(path: Path, action: String, message: String?): Boolean {
+    internal fun fail(path: Path, action: String, message: String?) {
         CoreLibs.LOGGER.error("Could not $action '{}': {}", path, message)
-        return false
     }
 }

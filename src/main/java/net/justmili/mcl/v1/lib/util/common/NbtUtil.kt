@@ -7,10 +7,8 @@ import net.minecraft.world.item.ItemStack
 /*import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.item.component.CustomData
-
-  *///?} else {
+  */ //?} else {
 import net.minecraft.nbt.Tag
-
 //?}
 
 /**
@@ -53,7 +51,7 @@ object NbtUtil {
     fun remove(stack: ItemStack, key: String) {
         //? if >= 1.20.5 {
         /*CustomData.update(DataComponents.CUSTOM_DATA, stack) { it.remove(key) }
-          *///?} else {
+          */ //?} else {
         stack.tag?.remove(key)
         //?}
     }
@@ -79,7 +77,7 @@ object NbtUtil {
         stack.remove(type)
     }
 
-      *///?} else {
+      */ //?} else {
     // todo: idk
     @JvmStatic
     fun set(stack: ItemStack, tag: CompoundTag): ItemStack {
@@ -91,7 +89,7 @@ object NbtUtil {
     private fun tagOf(stack: ItemStack): CompoundTag {
         //? if >= 1.20.5 {
         /*return stack.get(DataComponents.CUSTOM_DATA)?.copyTag() ?: CompoundTag()
-          *///?} else {
+          */ //?} else {
         return stack.tag ?: CompoundTag()
         //?}
     }
@@ -103,7 +101,7 @@ object NbtUtil {
     private fun CompoundTag.doubleOr(key: String, fallback: Double) = getDoubleOr(key, fallback)
     private fun CompoundTag.floatOr(key: String, fallback: Float) = getFloatOr(key, fallback)
     private fun CompoundTag.stringOr(key: String, fallback: String) = getStringOr(key, fallback)
-        *///?} else {
+        */ //?} else {
     private fun CompoundTag.boolOr(key: String, fallback: Boolean) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getBoolean(key) else fallback
     private fun CompoundTag.intOr(key: String, fallback: Int) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getInt(key) else fallback
     private fun CompoundTag.longOr(key: String, fallback: Long) = if (contains(key, Tag.TAG_ANY_NUMERIC.toInt())) getLong(key) else fallback
@@ -130,7 +128,7 @@ object NbtUtil {
         fun applyToStack(stack: ItemStack): ItemStack {
             //? if >= 1.20.5 {
             /*CustomData.update(DataComponents.CUSTOM_DATA, stack) { it.merge(tag) }
-              *///?} else {
+              */ //?} else {
             stack.orCreateTag.merge(tag)
             //?}
             return stack
@@ -139,7 +137,7 @@ object NbtUtil {
         fun overwriteStack(stack: ItemStack): ItemStack {
             //? if >= 1.20.5 {
             /*CustomData.set(DataComponents.CUSTOM_DATA, stack, tag.copy())
-              *///?} else {
+              */ //?} else {
             stack.tag = tag.copy()
             //?}
             return stack

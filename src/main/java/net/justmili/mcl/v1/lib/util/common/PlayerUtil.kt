@@ -28,7 +28,7 @@ object PlayerUtil {
 
     @JvmStatic
     fun removeFirst(player: ServerPlayer, itemTest: Predicate<ItemStack>) {
-        
+        // TODO: Implement - Removes first matching item
     }
 
     /**
@@ -88,8 +88,8 @@ object PlayerUtil {
             return
         }
 
-        // TODO: Adapt for future versions w/ stonecutter
         // Find bed, anchor or other respawn block
+        // TODO: Adapt for future versions w/ stonecutter
         val respawnBlock = Player.findRespawnPositionAndUseSpawnBlock(respawnDim, respawnPos, 0f, player.isRespawnForced, !dischargeAnchor)
         if (respawnBlock.isPresent) {
             EntityUtil.teleport(player, respawnDim, BlockPos.containing(respawnBlock.get()), yRot, xRot, resetCameraToBody)
@@ -97,13 +97,13 @@ object PlayerUtil {
         }
 
         // Teleport even when broken
-        // TODO: if respawnPos isn't empty then return. Update doc after
+        // TODO: if respawnPos isn't null then return. Update doc after
         EntityUtil.teleport(player, respawnDim, respawnPos, yRot, xRot, resetCameraToBody)
     }
 
     @JvmStatic
     fun syncState() {
-
+        // TODO: Implement.
     }
 
     @JvmStatic

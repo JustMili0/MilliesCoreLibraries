@@ -8,7 +8,7 @@ import net.minecraft.server.MinecraftServer
 //? if >= 1.21.11 {
 /*import net.minecraft.server.permissions.Permission
 import net.minecraft.server.permissions.PermissionLevel
-  *///?}
+  */ //?}
 
 /**
  * Shorthand helpers for commands.
