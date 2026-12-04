@@ -8,12 +8,28 @@ import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
 import java.util.function.Predicate
+
+//? if >= 26.3 {
+/*import net.minecraft.util.Prediction*/
+//?}
 
 /**
  * Shorthand helpers for players.
  */
+@Suppress("UNUSED")
 object PlayerUtil {
+
+    @JvmStatic
+    fun give(player: ServerPlayer, stack: ItemStack) {
+        player.inventory.placeItemBackInInventory(stack/*? if >= 26.3 {*//*, Prediction.PREDICTED*//*?}*/)
+    }
+
+    @JvmStatic
+    fun removeFirst(player: ServerPlayer, itemTest: Predicate<ItemStack>) {
+        
+    }
 
     /**
      * Teleports a player to a block position in the current level.
@@ -84,6 +100,17 @@ object PlayerUtil {
         // TODO: if respawnPos isn't empty then return. Update doc after
         EntityUtil.teleport(player, respawnDim, respawnPos, yRot, xRot, resetCameraToBody)
     }
+
+    @JvmStatic
+    fun syncState() {
+
+    }
+
+    @JvmStatic
+    fun getRandom(players: List<ServerPlayer>): ServerPlayer? = players.shuffled().randomOrNull()
+
+    @JvmStatic
+    fun getRandom(players: List<ServerPlayer>, chance: Float): ServerPlayer? = players.shuffled().firstOrNull { Maths.chance(chance) }
 
     /**
      * Sends a message as [player] to everyone on the server.

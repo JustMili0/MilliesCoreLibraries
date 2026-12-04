@@ -17,11 +17,11 @@ internal const val LINE_SEPARATOR = ",\n"
 internal object JsonIO : ConfigIO {
 
     override fun write(path: Path, root: CategoryItem): Boolean {
-        return FileIO.write(path) { writer ->
+        return FileIO.write(path, { writer ->
             writer.write("{\n")
             writeItems(writer, root.children, ConfigIO.INDENT, intArrayOf(0))
             writer.write("\n}\n")
-        }
+        })
     }
 
     override fun read(path: Path, root: CategoryItem): Boolean {
@@ -88,11 +88,11 @@ internal object JsonIO : ConfigIO {
 internal object Json5IO : ConfigIO {
 
     override fun write(path: Path, root: CategoryItem): Boolean {
-        return FileIO.write(path) { writer ->
+        return FileIO.write(path, { writer ->
             writer.write("{\n")
             writeItems(writer, root.children, ConfigIO.INDENT)
             writer.write("}\n")
-        }
+        })
     }
 
     override fun read(path: Path, root: CategoryItem): Boolean {
@@ -149,7 +149,7 @@ internal object Json5IO : ConfigIO {
 internal object SharedJsonIO {
 
     fun load(path: Path, root: CategoryItem): Boolean {
-        return JsonSerializer.read(path, ConfigCodec.of(root), exception = { message -> MConfigLogger.readFail(path, message) }).isPresent
+        return JsonSerializer.read(path, ConfigCodec.of(root), logger = { msg -> MConfigLogger.readFail(path, msg) }).isPresent
     }
 
     @Throws(IOException::class)

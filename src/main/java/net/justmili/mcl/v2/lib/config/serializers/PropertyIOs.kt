@@ -20,12 +20,12 @@ internal object PropertiesIO : ConfigIO {
     }
 
     override fun write(path: Path, root: CategoryItem): Boolean {
-        return FileIO.write(path) { writer ->
+        return FileIO.write(path, { writer ->
             writer.write(ConfigIO.TOKEN_POUND)
             writer.write(path.fileName.toString())
             writer.write("\n\n")
             writeItems(writer, root.children)
-        }
+        })
     }
 
     override fun read(path: Path, root: CategoryItem): Boolean {
@@ -90,7 +90,7 @@ internal object PropertiesIO : ConfigIO {
 
 internal object SharedPropertiesIO {
 
-    fun read(path: Path, exception: (String?) -> Unit): Properties? {
-        return FileIO.read(path, exception) { reader -> Properties().apply { load(reader) } }
+    fun read(path: Path, logger: (String?) -> Unit): Properties? {
+        return FileIO.read(path, { reader -> Properties().apply { load(reader) } }, logger)
     }
 }

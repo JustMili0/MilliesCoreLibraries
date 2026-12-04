@@ -19,8 +19,9 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 //? if >= 1.20.5 {
 /*import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket
- *///?} else {
+   *///?} else {
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket
+
 //?}
 
 class MConfigSync(val id: String, private val root: CategoryItem, private val lock: Any) {
@@ -89,7 +90,7 @@ class MConfigSync(val id: String, private val root: CategoryItem, private val lo
         fun initClientboundReceiver() {
             NetUtil.Client.initClientboundPlayReceiver(ConfigSyncPacket.CHANNEL) { packet ->
                 // Singleplayer host already has server's values. They are the server
-                if (!GameUtil.client().hasSingleplayerServer()) SYNCS.firstOrNull { it.id == packet.config }?.apply(packet.json)
+                if (!GameUtil.getClient().hasSingleplayerServer()) SYNCS.firstOrNull { it.id == packet.config }?.apply(packet.json)
             }
             ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> SYNCS.forEach { it.clear() } }
         }

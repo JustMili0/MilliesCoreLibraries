@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -23,87 +24,79 @@ import net.minecraft.world.level.Level;
 public class GameUtil {
     private static final Minecraft client = Minecraft.getInstance();
 
-    public static Minecraft client() {
+    public static Minecraft getClient() {
         return client;
     }
 
-    public static Gui gui() {
-        return client.gui;
+    public static LocalPlayer getPlayer() {
+        return client.player;
     }
 
-    public static Font font() {
-        return client.font;
+    public static boolean isSurvival() {
+        if (client.gameMode == null) return false;
+        return client.gameMode.canHurtPlayer() && client.getCameraEntity() instanceof Player;
     }
 
-    public static Window window() {
+    public static boolean isCreative() {
+        return getPlayer() != null && getPlayer().isCreative();
+    }
+
+    public static boolean isSpectator() {
+        return getPlayer() != null && getPlayer().isSpectator();
+    }
+
+    public static boolean isntSurvivalOrHideGui() {
+        return !isSurvival() || shouldHideGui();
+    }
+
+    public static ClientLevel getLevel() {
+        return client.level;
+    }
+
+    public static ResourceKey<Level> getDimension() {
+        if (getPlayer() == null) return Level.OVERWORLD;
+        return getPlayer().level().dimension();
+    }
+
+    public static Window getWindow() {
         return client.getWindow();
     }
 
-    public static int width() {
-        return window().getGuiScaledWidth();
+    public static int getWidth() {
+        return getWindow().getGuiScaledWidth();
     }
 
-    public static int height() {
-        return window().getGuiScaledHeight();
+    public static int getHeight() {
+        return getWindow().getGuiScaledHeight();
     }
 
-    public static boolean isDebugScreenOn() {
-        return client.options.renderDebug;
-    }
-
-    public static boolean notSurvivalOrHideGui() {
-        return isNotSurvival() || shouldHideGui();
-    }
-
-    public static boolean isNotSurvival() {
-        if (client.gameMode == null) return false;
-        return !(client.gameMode.canHurtPlayer() && client.getCameraEntity() instanceof Player);
+    public static Gui getGui() {
+        return client.gui;
     }
 
     public static boolean shouldHideGui() {
         return client.options.hideGui;
     }
 
-    public static Player player() {
-        return client.player;
+    public static boolean isDebugScreenOn() {
+        return client.options.renderDebug;
     }
 
-    public static boolean isCreative() {
-        return player() != null && player().isCreative();
-    }
-
-    public static boolean isSpectator() {
-        return player() != null && player().isSpectator();
-    }
-
-    public static boolean isSurvival() {
-        return !isNotSurvival();
-    }
-
-    public static ClientLevel level() {
-        return client.level;
-    }
-
-    public static ResourceKey<Level> dimension() {
-        if (player() == null) return Level.OVERWORLD;
-        return player().level().dimension();
-    }
-
-    public static boolean inDimension(ResourceKey<Level> dimension) {
-        return dimension() == dimension;
+    public static Font getFont() {
+        return client.font;
     }
 
     public static void playSound(SoundEvent sound, float volume, float pitch) {
-        if (player() == null) return;
-        player().playSound(sound, volume, pitch);
+        if (getPlayer() == null) return;
+        getPlayer().playSound(sound, volume, pitch);
     }
 
     public static boolean isPackLoaded(String pack) {
         return client.getResourcePackRepository().isAvailable(pack);
     }
 
-    public static boolean arePackLoaded(String... packs) {
-        for (String pack : packs) {
+    public static boolean isPackLoaded(String... packs) {
+        for (var pack : packs) {
             if (isPackLoaded(pack)) return true;
         }
         return false;

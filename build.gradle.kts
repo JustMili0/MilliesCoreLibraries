@@ -122,10 +122,10 @@ tasks {
             register("mod_description", modDesc)
             register("mod_authors", modAuthor)
             register("mod_license", modLicense)
+            register("minecraft_version_constraint", sc.properties["mod.mc_compat"])
             register("fabric_loader_version", sc.properties["deps.fabric_loader"])
             register("fabric_api_version", sc.properties["deps.fabric_api"])
             register("kotlin_version", sc.properties["deps.kotlin"])
-            register("minecraft_version_constraint", sc.properties["mod.mc_compat"])
         }
 
         filesMatching("fabric.mod.json") { expand(props) }

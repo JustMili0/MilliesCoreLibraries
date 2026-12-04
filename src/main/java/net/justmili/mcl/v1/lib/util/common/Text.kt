@@ -64,7 +64,7 @@ object Text {
      */
     @JvmStatic
     fun safeTranslate(string: String, vararg args: Any?): MutableComponent = Component.translatableEscape(string, *args)
-     *///?}
+      *///?}
 
     /**
      * Creates a translatable text component that uses [fallback] if the key has no translation.

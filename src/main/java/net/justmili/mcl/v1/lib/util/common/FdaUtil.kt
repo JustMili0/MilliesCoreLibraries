@@ -8,7 +8,7 @@ import java.util.function.UnaryOperator
 //? if >= 1.21.4 {
 /*import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
-    */ //?}
+      *///?}
 
 /**
  * Shorthand helpers for use of Fabric Data Attachments API.
@@ -49,7 +49,7 @@ object FdaUtil {
     fun <A : Any> create(id: ResourceLocation, defaultValue: A, streamCodec: StreamCodec<in RegistryFriendlyByteBuf, A>): AttachmentType<A> {
         return register(id) { it.initializer { defaultValue }.copyOnDeath().syncWith(streamCodec, AttachmentSyncPredicate.targetOnly()) }
     }
-     */ //?}
+       *///?}
 
     /**
      * Checks if a target has a value for an attachment.
@@ -140,10 +140,10 @@ object FdaUtil {
     private fun <A : Any> register(id: ResourceLocation, configure: (AttachmentRegistry.Builder<A>) -> Unit): AttachmentType<A> {
         //? if >= 1.21.1 {
         /*return AttachmentRegistry.create(id) { configure(it) }
-        *///?} else {
+          *///?} else {
         val builder = AttachmentRegistry.builder<A>()
         configure(builder)
         return builder.buildAndRegister(id)
-         //?}
+        //?}
     }
 }

@@ -99,7 +99,7 @@ object EntityUtil {
         if (level !is ServerLevel) return
         //? if >= 1.21.2 {
         /*entity.teleportTo(level, x + 0.5, y, z + 0.5, emptySet(), yRot, xRot, resetCameraToBody)
-        */ //?} else {
+          *///?} else {
         entity.teleportTo(level, x + 0.5, y, z + 0.5, emptySet(), yRot, xRot)
         //?}
     }

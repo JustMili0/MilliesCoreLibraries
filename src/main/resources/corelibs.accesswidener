@@ -1,7 +1,10 @@
 accessWidener v2 named
 
-accessible field net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket MAX_PAYLOAD_SIZE I
+#? if >= 1.20.2 {
+#accessible field net/minecraft/network/protocol/common/ClientboundCustomPayloadPacket MAX_PAYLOAD_SIZE I
+#?} else {
 accessible field net/minecraft/network/protocol/game/ClientboundCustomPayloadPacket MAX_PAYLOAD_SIZE I
+#?}
 
 accessible method net/minecraft/server/players/PlayerList broadcastChatMessage (Lnet/minecraft/network/chat/PlayerChatMessage;Ljava/util/function/Predicate;Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/network/chat/ChatType$Bound;)V
 

@@ -1,10 +1,14 @@
 package net.justmili.mcl.v1.lib.util.client;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+
 //? if >= 1.21.2 {
 /*import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 *///?}
 
+@Environment(EnvType.CLIENT)
 public class RenderStateUtil {
 
     // RenderStateUtil code by BluSpring

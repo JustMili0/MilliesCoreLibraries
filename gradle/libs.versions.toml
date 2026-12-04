@@ -1,4 +1,5 @@
 [versions]
+# https://modmuss50.github.io/mod-publish-plugin/
 publish = "2.2.0"
 
 # https://github.com/Bawnorton/MixinSquared/releases

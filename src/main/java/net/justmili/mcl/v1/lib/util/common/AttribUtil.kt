@@ -1,10 +1,10 @@
 package net.justmili.mcl.v1.lib.util.common
 
-import net.minecraft.core.Holder
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.ai.attributes.*
-import java.util.UUID
+import java.util.*
+import net.minecraft.core.Holder
 
 /**
  * Shorthand helpers for entity attributes and modifiers.
@@ -121,10 +121,10 @@ object AttribUtil {
         if (instance == null) return
         //? if >= 1.20.5 {
         /*instance.addOrUpdateTransientModifier(modifier)
-        *///?} else {
+          *///?} else {
         instance.removeModifier(modifier)
         instance.addTransientModifier(modifier)
-         //?}
+        //?}
     }
 
     /**
@@ -140,10 +140,10 @@ object AttribUtil {
         if (instance == null) return
         //? if >= 1.20.5 {
         /*instance.addOrReplacePermanentModifier(modifier)
-        *///?} else {
+          *///?} else {
         instance.removeModifier(modifier)
         instance.addPermanentModifier(modifier)
-         //?}
+        //?}
     }
 
     /**

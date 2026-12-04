@@ -11,9 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.function.BiConsumer;
-import java.util.function.Consumer;
-import java.util.function.Function;
+import java.util.function.*;
 
     //? if >= 1.20.5 {
 /*import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -24,6 +22,8 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import io.netty.buffer.Unpooled;
     //?}
 
+// TODO: port to kotlin and add docs
+@SuppressWarnings("unused")
 public class NetUtil {
 
     // Whether the client has the mod. Players without it can't receive the packet
@@ -113,6 +113,12 @@ public class NetUtil {
 
         public static <T extends Payload> void send(Channel<T> channel, T payload) {
             ClientPlayNetworking.send(/*? if >= 1.20.5 {*//*payload*//*?} else {*/channel.id, buffer(payload)/*?}*/);
+        }
+
+        public static <T extends Payload> boolean trySend(Channel<T> channel, T payload) {
+            if (!canSend(channel)) return false;
+            send(channel, payload);
+            return true;
         }
 
         /**
