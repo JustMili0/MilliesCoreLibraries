@@ -1,25 +1,33 @@
 package net.justmili.mcl.v1.lib.util.common;
 
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.*;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.util.Optional;
-import java.util.function.Function;
-
-//? if >= 1.21.2 {
-/*import net.minecraft.core.registries.Registries;
-*///?}
+import java.util.function.*;
 
 @SuppressWarnings("unused")
 public class RegistryUtil {
+
+    public static ResourceKey<CreativeModeTab> addCreativeTab(ResourceLocation id, Supplier<ItemStack> icon, CreativeModeTab.DisplayItemsGenerator itemDisplay) {
+        var key = ResourceKey.create(Registries.CREATIVE_MODE_TAB, id);
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, key, FabricItemGroup.builder()
+            .title(Component.translatable(id.toLanguageKey("item_group"))).icon(icon).displayItems(itemDisplay).build());
+        return key;
+    }
 
     public static Block addBlock(ResourceLocation id, Function<BlockBehaviour.Properties, Block> block) {
         return Registry.register(BuiltInRegistries.BLOCK, id,
@@ -47,6 +55,18 @@ public class RegistryUtil {
 
     public static void addMobEffect(ResourceLocation id, MobEffect effect) {
         Registry.register(BuiltInRegistries.MOB_EFFECT, id, effect);
+    }
+
+    public static SoundEvent addVariableRangeSoundEvent(ResourceLocation id) {
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+    }
+
+    public static SoundEvent addFixedRangeSoundEvent(ResourceLocation id, float range) {
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createFixedRangeEvent(id, range));
+    }
+
+    public static ResourceKey<DamageType> addDamageType(ResourceLocation id) {
+        return ResourceKey.create(Registries.DAMAGE_TYPE, id);
     }
 
     public static <T> HolderLookup.RegistryLookup<T> lookup(MinecraftServer server, ResourceKey<Registry<T>> registryKey) {
