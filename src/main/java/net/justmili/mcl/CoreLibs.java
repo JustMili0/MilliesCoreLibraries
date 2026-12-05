@@ -8,7 +8,6 @@ import net.justmili.mcl.v1.lib.util.ModUtil;
 import net.justmili.mcl.v1.lib.util.common.IdUtil;
 import net.justmili.mcl.v1.lib.util.common.TickUtil;
 import net.justmili.mcl.v2.lib.config.sync.MConfigSync;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +16,7 @@ public class CoreLibs implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(CoreLibs.class);
     public static final String ID = "corelibs";
     public static final String NAME = "Millie's Core Libraries";
-    public static final String BUILD = "0.3.33b";
+    public static final String BUILD = "0.3.34b";
 
     @Override
     public void onInitialize() {

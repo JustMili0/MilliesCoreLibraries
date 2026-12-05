@@ -164,6 +164,7 @@ object PlayerUtil {
      */
     @JvmStatic
     fun grantAdvancement(player: ServerPlayer, id: ResourceLocation) {
+        if (hasAdvancement(player, id)) return
         val advancement = getAdvancement(player.server, id) ?: return
         val progress = getAdvancementProgress(player, id)
         if (!progress.isDone) {

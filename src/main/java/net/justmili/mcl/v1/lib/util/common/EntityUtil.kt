@@ -15,6 +15,10 @@ import net.minecraft.world.level.Level
 import net.minecraft.world.phys.AABB
 import java.util.function.Predicate
 
+//? if >= 1.20.5 {
+/*import net.minecraft.core.Holder
+*/ //?}
+
 /**
  * Shorthand helpers for entities.
  */
@@ -76,7 +80,8 @@ object EntityUtil {
      * @param showIcon      whether to show effect icon in HUD and GUI. Defaults to `true`
      */
     @JvmStatic
-    fun applyEffect(entity: LivingEntity, effect: MobEffect, duration: Int, power: Int, ambientSource: Boolean = false, showParticles: Boolean = true, showIcon: Boolean = true) {
+    @JvmOverloads
+    fun applyEffect(entity: LivingEntity, effect: /*? if >= 1.20.5 {*//*Holder<MobEffect>*//*?} else {*/MobEffect/*?}*/, duration: Int, power: Int, ambientSource: Boolean = false, showParticles: Boolean = true, showIcon: Boolean = true) {
         entity.addEffect(MobEffectInstance(effect, duration, power, ambientSource, showParticles, showIcon))
     }
 
@@ -100,7 +105,7 @@ object EntityUtil {
         if (level !is ServerLevel) return
         //? if >= 1.21.2 {
         /*entity.teleportTo(level, x + 0.5, y, z + 0.5, emptySet(), yRot, xRot, resetCameraToBody)
-          */ //?} else {
+           */ //?} else {
         entity.teleportTo(level, x + 0.5, y, z + 0.5, emptySet(), yRot, xRot)
         //?}
     }

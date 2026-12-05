@@ -4,7 +4,7 @@ import java.awt.Color
 
 //? if >= 1.21.2 {
 /*import net.minecraft.util.ARGB
-  */ //?} else {
+   *///?} else {
 import net.minecraft.util.FastColor.ARGB32 as ARGB
 
 //?}
@@ -237,7 +237,7 @@ object Colors {
     fun withAlpha(color: Int, alpha: Int): Int {
         //? if >= 1.21 {
         /*return ARGB.color(alpha and 0xFF, color)
-          */ //?} else {
+           *///?} else {
         return ((alpha and 0xFF) shl 24) or (color and 0xFFFFFF)
         //?}
     }
@@ -257,7 +257,7 @@ object Colors {
     fun opaque(color: Int): Int {
         //? if >= 1.21 {
         /*return ARGB.opaque(color)
-          */ //?} else {
+           *///?} else {
         return color or OPAQUE
         //?}
     }
@@ -277,7 +277,7 @@ object Colors {
     fun scale(color: Int, factor: Float): Int {
         //? if >= 1.21.2 {
         /*return ARGB.scaleRGB(color, factor)
-          */ //?} else {
+           *///?} else {
         return argb(
             alpha(color),
             (red(color) * factor).toInt().coerceIn(0, 255),
@@ -294,7 +294,7 @@ object Colors {
     fun average(first: Int, second: Int): Int {
         //? if >= 1.21 {
         /*return ARGB.average(first, second)
-          */ //?} else {
+           *///?} else {
         return argb(
             (alpha(first) + alpha(second)) / 2,
             (red(first) + red(second)) / 2,
@@ -319,7 +319,7 @@ object Colors {
     fun blend(destination: Int, source: Int): Int {
         //? if >= 1.21.11 {
         /*return ARGB.alphaBlend(destination, source)
-          */ //?} else {
+           *///?} else {
         val sourceAlpha = alpha(source)
         if (sourceAlpha == 255) return source
         if (sourceAlpha == 0) return destination

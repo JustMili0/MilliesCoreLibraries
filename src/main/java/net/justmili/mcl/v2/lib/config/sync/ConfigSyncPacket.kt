@@ -9,9 +9,8 @@ import net.minecraft.resources.ResourceLocation
 //? if >= 1.20.5 {
 /*import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
-   */ //?} else {
+*///?} else {
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket
-
 //?}
 
 /**
@@ -24,7 +23,7 @@ data class ConfigSyncPacket(val config: String, val json: String) : NetUtil.Payl
 
     //? if >= 1.20.5 {
     /*override fun type(): CustomPacketPayload.Type<ConfigSyncPacket> = CHANNEL.type
-       */ //?}
+    *///?}
 
     override fun id(): ResourceLocation = CHANNEL.id
 
