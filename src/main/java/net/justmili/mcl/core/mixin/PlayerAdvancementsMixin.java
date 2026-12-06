@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-// CORELIBS TODO: Mojang did something with advancements in newer versions, needs checking after we're done with 1.20.1 dev
+// TODO: Adapt for never versions
 @Mixin(PlayerAdvancements.class)
 public abstract class PlayerAdvancementsMixin {
 

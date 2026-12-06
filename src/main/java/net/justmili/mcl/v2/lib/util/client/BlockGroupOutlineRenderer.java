@@ -1,11 +1,11 @@
-package net.justmili.mcl.v1.lib.util.client;
+package net.justmili.mcl.v2.lib.util.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.justmili.mcl.v1.api.renderer.BlockGroupOutlineContext;
-import net.justmili.mcl.v1.lib.util.common.Maths;
-import net.justmili.mcl.v1.lib.util.common.search.SearchAlgorithms;
+import net.justmili.mcl.v2.lib.util.common.Maths;
+import net.justmili.mcl.v2.lib.util.common.search.SearchAlgorithms;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;

@@ -1,4 +1,4 @@
-package net.justmili.mcl.v1.lib.util.common;
+package net.justmili.mcl.v2.lib.util.common;
 
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.*;

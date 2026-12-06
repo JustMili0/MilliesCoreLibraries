@@ -1,4 +1,4 @@
-package net.justmili.mcl.v1.lib.util.common
+package net.justmili.mcl.v2.lib.util.common
 
 /**
  * Slot indexes for container slots.

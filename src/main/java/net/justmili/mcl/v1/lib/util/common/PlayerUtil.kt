@@ -1,5 +1,6 @@
 package net.justmili.mcl.v1.lib.util.common
 
+import net.justmili.mcl.v2.lib.util.common.Maths
 import net.minecraft.advancements.Advancement
 import net.minecraft.advancements.AdvancementProgress
 import net.minecraft.core.BlockPos

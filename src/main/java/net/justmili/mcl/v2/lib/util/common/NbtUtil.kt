@@ -1,4 +1,4 @@
-package net.justmili.mcl.v1.lib.util.common
+package net.justmili.mcl.v2.lib.util.common
 
 import net.minecraft.nbt.CompoundTag
 import net.minecraft.world.item.ItemStack

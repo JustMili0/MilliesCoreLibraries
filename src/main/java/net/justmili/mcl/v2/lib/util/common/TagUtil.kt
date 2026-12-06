@@ -1,4 +1,4 @@
-package net.justmili.mcl.v1.lib.util.common
+package net.justmili.mcl.v2.lib.util.common
 
 import net.minecraft.core.Registry
 import net.minecraft.core.registries.Registries
@@ -12,6 +12,7 @@ import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.state.BlockState
 import java.util.function.Predicate
+import kotlin.collections.iterator
 
 @Suppress("UNUSED")
 object TagUtil {

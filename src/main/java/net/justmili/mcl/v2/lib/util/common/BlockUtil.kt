@@ -1,18 +1,13 @@
-package net.justmili.mcl.v1.lib.util.common
+package net.justmili.mcl.v2.lib.util.common
 
-import com.mojang.datafixers.util.Either
-import com.mojang.datafixers.util.Pair
 import net.minecraft.core.*
-import net.minecraft.resources.ResourceKey
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.stats.Stats
-import net.minecraft.tags.TagKey
 import net.minecraft.world.entity.EntityType
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.BlockGetter
 import net.minecraft.world.level.Level
-import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.*
 import net.minecraft.world.level.block.state.BlockBehaviour
 import net.minecraft.world.level.block.state.BlockState
@@ -27,35 +22,7 @@ import java.util.function.*
  * Shorthand helpers for blocks.
  */
 @Suppress("UNUSED")
-object LevelUtil {
-
-    /**
-     * Finds the closest biome that matches [biomeTest], searching outward from [origin].
-     *
-     * @param level          target level
-     * @param origin         search origin position
-     * @param biomeTest      biome matching predicate
-     * @param radius         max search radius from origin. Defaults to `6400`
-     * @param horizontalStep block distance between sampled horizontal positions. Defaults to `32`
-     * @param verticalStep   block distance between sampled vertical positions. Defaults to `64`
-     *
-     * @return position and biome of the closest match, `null` if none is found within [radius]
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun getClosestBiome(level: ServerLevel, origin: BlockPos, biomeTest: Predicate<Holder<Biome>>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? {
-        return level.findClosestBiome3d(biomeTest, origin, radius, horizontalStep, verticalStep)
-    }
-
-    /**
-     * Finds the closest biome by [idOrTag], searching outward from [origin]. See [getClosestBiome] with a predicate.
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun getClosestBiome(level: ServerLevel, origin: BlockPos, idOrTag: Either<ResourceKey<Biome>, TagKey<Biome>>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? {
-        val biomeTest = idOrTag.map({ id -> Predicate<Holder<Biome>> { it.`is`(id) } }, { tag -> Predicate<Holder<Biome>> { it.`is`(tag) } })
-        return getClosestBiome(level, origin, biomeTest, radius, horizontalStep, verticalStep)
-    }
+object BlockUtil {
 
     @JvmStatic
     fun getUnobstructedGround() {
@@ -136,7 +103,7 @@ object LevelUtil {
     /**
      * Shorthand helpers for block properties.
      */
-    object BlockBehavior {
+    object Behavior {
 
         /**
          * Always `true` for any block behavior properties that take a predicate.
@@ -234,8 +201,8 @@ object LevelUtil {
         @JvmStatic
         fun leaves(): BlockBehaviour.Properties =
             BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2f).randomTicks().sound(SoundType.GRASS).noOcclusion()
-                .isValidSpawn(BlockBehavior::ocelotOrParrot).isSuffocating(BlockBehavior::no).isViewBlocking(BlockBehavior::no)
-                .ignitedByLava().pushReaction(PushReaction.DESTROY).isRedstoneConductor(BlockBehavior::no)
+                .isValidSpawn(Behavior::ocelotOrParrot).isSuffocating(Behavior::no).isViewBlocking(Behavior::no)
+                .ignitedByLava().pushReaction(PushReaction.DESTROY).isRedstoneConductor(Behavior::no)
 
         /**
          * Creates the base block properties of a button.

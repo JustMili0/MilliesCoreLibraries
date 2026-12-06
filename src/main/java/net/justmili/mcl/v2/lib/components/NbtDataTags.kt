@@ -1,4 +1,4 @@
-package net.justmili.mcl.v1.lib.components
+package net.justmili.mcl.v2.lib.components
 
 import net.minecraft.world.item.ItemStack
 

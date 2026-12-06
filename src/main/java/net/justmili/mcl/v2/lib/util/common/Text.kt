@@ -1,4 +1,4 @@
-package net.justmili.mcl.v1.lib.util.common
+package net.justmili.mcl.v2.lib.util.common
 
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component

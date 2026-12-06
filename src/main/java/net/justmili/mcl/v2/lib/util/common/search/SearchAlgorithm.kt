@@ -1,4 +1,4 @@
-package net.justmili.mcl.v1.lib.util.common.search
+package net.justmili.mcl.v2.lib.util.common.search
 
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.Level

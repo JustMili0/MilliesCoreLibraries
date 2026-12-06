@@ -1,4 +1,4 @@
-package net.justmili.mcl.v1.lib.util;
+package net.justmili.mcl.v2.lib.util;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
