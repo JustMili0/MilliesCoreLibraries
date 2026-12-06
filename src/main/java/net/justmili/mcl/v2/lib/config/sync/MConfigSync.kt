@@ -90,7 +90,7 @@ class MConfigSync(val id: String, private val root: CategoryItem, private val lo
         fun initClientboundReceiver() {
             NetUtil.Client.initClientboundPlayReceiver(ConfigSyncPacket.CHANNEL) { packet ->
                 // Singleplayer host already has server's values. They are the server
-                if (!GameUtil.getClient().hasSingleplayerServer()) SYNCS.firstOrNull { it.id == packet.config }?.apply(packet.json)
+                if (!GameUtil.CLIENT.hasSingleplayerServer()) SYNCS.firstOrNull { it.id == packet.config }?.apply(packet.json)
             }
             ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> SYNCS.forEach { it.clear() } }
         }
