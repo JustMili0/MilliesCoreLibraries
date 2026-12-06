@@ -13,53 +13,23 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
+@SuppressWarnings("unused")
 @Environment(EnvType.CLIENT)
 public class GameUtil {
-    private static final Minecraft client = Minecraft.getInstance();
-
-    public static Minecraft getClient() {
-        return client;
-    }
-
-    public static LocalPlayer getPlayer() {
-        return client.player;
-    }
-
-    public static boolean isSurvival() {
-        if (client.gameMode == null) return false;
-        return client.gameMode.canHurtPlayer() && client.getCameraEntity() instanceof Player;
-    }
-
-    public static boolean isCreative() {
-        return getPlayer() != null && getPlayer().isCreative();
-    }
-
-    public static boolean isSpectator() {
-        return getPlayer() != null && getPlayer().isSpectator();
-    }
-
-    public static boolean isntSurvivalOrHideGui() {
-        return !isSurvival() || shouldHideGui();
-    }
-
-    public static ClientLevel getLevel() {
-        return client.level;
-    }
-
-    public static ResourceKey<Level> getDimension() {
-        if (getPlayer() == null) return Level.OVERWORLD;
-        return getPlayer().level().dimension();
-    }
+    public static final Minecraft CLIENT = Minecraft.getInstance();
+    public static final GameRenderer GAME_RENDERER = CLIENT.gameRenderer;
 
     public static Window getWindow() {
-        return client.getWindow();
+        return CLIENT.getWindow();
     }
 
     public static int getWidth() {
@@ -71,28 +41,64 @@ public class GameUtil {
     }
 
     public static Gui getGui() {
-        return client.gui;
+        return CLIENT.gui;
     }
 
     public static boolean shouldHideGui() {
-        return client.options.hideGui;
+        return CLIENT.options.hideGui;
     }
 
     public static boolean isDebugScreenOn() {
-        return client.options.renderDebug;
+        return CLIENT.options.renderDebug;
     }
 
     public static Font getFont() {
-        return client.font;
+        return CLIENT.font;
     }
 
-    public static void playSound(SoundEvent sound, float volume, float pitch) {
-        if (getPlayer() == null) return;
-        getPlayer().playSound(sound, volume, pitch);
+    public static Camera getMainCam() {
+        return GAME_RENDERER.getMainCamera();
+    }
+
+    public static BlockRenderDispatcher getBlockRenderer() {
+        return CLIENT.getBlockRenderer();
+    }
+
+    public static BakedModel getBlockModel(BlockState state) {
+        return getBlockRenderer().getBlockModel(state);
+    }
+
+    public static ItemRenderer getItemRenderer() {
+        return CLIENT.getItemRenderer();
+    }
+
+    public static BakedModel getItemModel(ItemStack stack, Level level, LivingEntity entity, int seed) {
+        return getItemRenderer().getModel(stack, level, entity, seed);
+    }
+
+    public static BakedModel getItemModel(ItemStack stack) {
+        return getItemRenderer().getModel(stack, null, null, 0);
+    }
+
+    public static ModelManager getModelManager() {
+        return CLIENT.getModelManager();
+    }
+
+    public static LocalPlayer getPlayer() {
+        return CLIENT.player;
+    }
+
+    public static ClientLevel getLevel() {
+        return CLIENT.level;
+    }
+
+    public static ResourceKey<Level> getDimension() {
+        if (getPlayer() == null) return Level.OVERWORLD;
+        return getPlayer().level().dimension();
     }
 
     public static boolean isPackLoaded(String pack) {
-        return client.getResourcePackRepository().isAvailable(pack);
+        return CLIENT.getResourcePackRepository().isAvailable(pack);
     }
 
     public static boolean isPackLoaded(String... packs) {
@@ -104,39 +110,37 @@ public class GameUtil {
 
     public static boolean addPackAndTell(String pack) {
         // Add resource pack and tell if it was loaded or not
-        return client.getResourcePackRepository().addPack(pack);
+        return CLIENT.getResourcePackRepository().addPack(pack);
     }
 
     public static void removePack(String pack) {
-        client.getResourcePackRepository().removePack(pack);
+        CLIENT.getResourcePackRepository().removePack(pack);
         reloadPacks();
     }
 
     public static void reloadPacks() {
-        client.reloadResourcePacks();
+        CLIENT.reloadResourcePacks();
     }
 
-    public static GameRenderer getGameRenderer() {
-        return client.gameRenderer;
+    public static boolean isntSurvivalOrHideGui() {
+        return !isSurvival() || shouldHideGui();
     }
 
-    public static Camera getMainCam() {
-        return getGameRenderer().getMainCamera();
+    public static boolean isSurvival() {
+        if (CLIENT.gameMode == null) return false;
+        return CLIENT.gameMode.canHurtPlayer() && CLIENT.getCameraEntity() instanceof Player;
     }
 
-    public static ItemRenderer getItemRenderer() {
-        return client.getItemRenderer();
+    public static boolean isCreative() {
+        return getPlayer() != null && getPlayer().isCreative();
     }
 
-    public static BlockRenderDispatcher getBlockRenderer() {
-        return client.getBlockRenderer();
+    public static boolean isSpectator() {
+        return getPlayer() != null && getPlayer().isSpectator();
     }
 
-    public static BakedModel getItemModel(ItemStack stack, Level level, LivingEntity entity, int seed) {
-        return getItemRenderer().getModel(stack, level, entity, seed);
-    }
-
-    public static BakedModel getItemModel(ItemStack stack) {
-        return getItemRenderer().getModel(stack, null, null, 0);
+    public static void playSound(SoundEvent sound, float volume, float pitch) {
+        if (getPlayer() == null) return;
+        getPlayer().playSound(sound, volume, pitch);
     }
 }

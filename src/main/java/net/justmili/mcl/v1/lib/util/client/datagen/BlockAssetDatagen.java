@@ -45,7 +45,7 @@ public class BlockAssetDatagen {
     }
 
     public Variant getPlainVariantId(Block block, String suffix) {
-        return Variant.variant().with(VariantProperties.MODEL, Models.getModelId(block, suffix));
+        return Variant.variant().with(VariantProperties.MODEL, Models.getId(block, suffix));
     }
 
     private TexturedModel getCubeParent(Block block) {
@@ -267,7 +267,7 @@ public class BlockAssetDatagen {
         var sideAlt = ModelTemplates.STAINED_GLASS_PANE_SIDE_ALT.create(block, mapping, modelOutput);
         var noSide = ModelTemplates.STAINED_GLASS_PANE_NOSIDE.create(block, mapping, modelOutput);
         var noSideAlt = ModelTemplates.STAINED_GLASS_PANE_NOSIDE_ALT.create(block, mapping, modelOutput);
-        ModelTemplates.FLAT_ITEM.create(Models.getModelId(block.asItem()), TextureMapping.layer0(parent), modelOutput);
+        ModelTemplates.FLAT_ITEM.create(Models.getId(block.asItem()), TextureMapping.layer0(parent), modelOutput);
 
         create(MultiPartGenerator.multiPart(block).with(Variant.variant().with(VariantProperties.MODEL, post))
             .with(Condition.condition().term(BlockStateProperties.NORTH, true), Variant.variant().with(VariantProperties.MODEL, side))
@@ -296,7 +296,7 @@ public class BlockAssetDatagen {
             .put(TextureSlot.SIDE, Textures.getSnowy(block));
         var variant = Variant.variant().with(VariantProperties.MODEL, ModelTemplates.CUBE_BOTTOM_TOP.createWithSuffix(block, Textures.SNOW_SUFFIX, mapping, modelOutput));
 
-        gen.createGrassLikeBlock(block, Models.getModelId(block), variant);
+        gen.createGrassLikeBlock(block, Models.getId(block), variant);
     }
 
     public void farmland(Block block, Block dirt) {
@@ -309,7 +309,7 @@ public class BlockAssetDatagen {
     }
 
     public void dirtPath(Block block) {
-        create(BlockModelGenerators.createRotatedVariant(block, Models.getModelId(block)));
+        create(BlockModelGenerators.createRotatedVariant(block, Models.getId(block)));
     }
 
     public void shortGrass(Block block) {
@@ -349,7 +349,7 @@ public class BlockAssetDatagen {
     }
 
     public void sunflower(Block block) {
-        var top = Models.getModelId(block, Textures.TOP_SUFFIX);
+        var top = Models.getId(block, Textures.TOP_SUFFIX);
         var bottom = gen.createSuffixedVariant(block, Textures.DOWN_SUFFIX, BlockModelGenerators.TintState.NOT_TINTED.getCross(), TextureMapping::cross);
 
         gen.createSimpleFlatItemModel(block, Textures.FRONT_SUFFIX);
@@ -379,9 +379,9 @@ public class BlockAssetDatagen {
     public void cocoa(Block block) {
         gen.createSimpleFlatItemModel(block.asItem());
         create(multiVariant(block).with(PropertyDispatch.property(BlockStateProperties.AGE_2)
-            .select(0, Variant.variant().with(VariantProperties.MODEL, Models.getModelId(block, Textures.STAGE0_SUFFIX)))
-            .select(1, Variant.variant().with(VariantProperties.MODEL, Models.getModelId(block, Textures.STAGE1_SUFFIX)))
-            .select(2, Variant.variant().with(VariantProperties.MODEL, Models.getModelId(block, Textures.STAGE2_SUFFIX)))
+            .select(0, Variant.variant().with(VariantProperties.MODEL, Models.getId(block, Textures.STAGE0_SUFFIX)))
+            .select(1, Variant.variant().with(VariantProperties.MODEL, Models.getId(block, Textures.STAGE1_SUFFIX)))
+            .select(2, Variant.variant().with(VariantProperties.MODEL, Models.getId(block, Textures.STAGE2_SUFFIX)))
         ).with(BlockModelGenerators.createHorizontalFacingDispatchAlt()));
     }
 
@@ -410,15 +410,15 @@ public class BlockAssetDatagen {
 
     public void pitcherPotCrop(Block block) {
         var properties = PropertyDispatch.properties(PitcherCropBlock.AGE, BlockStateProperties.DOUBLE_BLOCK_HALF).generate((age, half) ->
-            Variant.variant().with(VariantProperties.MODEL, Models.getModelId(block, (half == DoubleBlockHalf.UPPER? Textures.TOP_STAGE_AFFIX : Textures.DOWN_STAGE_AFFIX) + age)));
+            Variant.variant().with(VariantProperties.MODEL, Models.getId(block, (half == DoubleBlockHalf.UPPER? Textures.TOP_STAGE_AFFIX : Textures.DOWN_STAGE_AFFIX) + age)));
 
         gen.createSimpleFlatItemModel(block.asItem());
         create(multiVariant(block).with(properties));
     }
 
     public void pitcherPotPlant(Block block) {
-        var top = Models.getModelId(block, Textures.TOP_SUFFIX);
-        var down = Models.getModelId(block, Textures.DOWN_SUFFIX);
+        var top = Models.getId(block, Textures.TOP_SUFFIX);
+        var down = Models.getId(block, Textures.DOWN_SUFFIX);
 
         gen.createSimpleFlatItemModel(block.asItem());
         gen.createDoubleBlock(block, top, down);
@@ -431,9 +431,9 @@ public class BlockAssetDatagen {
 
     public void bigDripleaf(Block block) {
         gen.skipAutoItemBlock(block);
-        var dripleaf = Models.getModelId(block);
-        var partial = Models.getModelId(block, Textures.PARTIAL_TILT_SUFFIX);
-        var full = Models.getModelId(block, Textures.FULL_TILT_SUFFIX);
+        var dripleaf = Models.getId(block);
+        var partial = Models.getId(block, Textures.PARTIAL_TILT_SUFFIX);
+        var full = Models.getId(block, Textures.FULL_TILT_SUFFIX);
 
         create(multiVariant(block).with(BlockModelGenerators.createHorizontalFacingDispatch()).with(PropertyDispatch.property(BlockStateProperties.TILT)
             .select(Tilt.NONE, Variant.variant().with(VariantProperties.MODEL, dripleaf))
@@ -445,8 +445,8 @@ public class BlockAssetDatagen {
 
     public void smallDripleaf(Block block) {
         gen.skipAutoItemBlock(block);
-        var top = Models.getModelId(block, Textures.TOP_SUFFIX);
-        var bottom = Models.getModelId(block, Textures.DOWN_SUFFIX);
+        var top = Models.getId(block, Textures.TOP_SUFFIX);
+        var bottom = Models.getId(block, Textures.DOWN_SUFFIX);
 
         create(multiVariant(block).with(BlockModelGenerators.createHorizontalFacingDispatch()).with(PropertyDispatch.property(BlockStateProperties.DOUBLE_BLOCK_HALF)
             .select(DoubleBlockHalf.LOWER, Variant.variant().with(VariantProperties.MODEL, bottom))
