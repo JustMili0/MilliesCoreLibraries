@@ -73,11 +73,11 @@ public class BlockAssetDatagen {
         return BlockModelGenerators.createSimpleBlock(block, modelId);
     }
 
-    private void nonTemplateModel(Block block, Block modelBlock) {
+    public void nonTemplateModel(Block block, Block modelBlock) {
         gen.createNonTemplateModelBlock(block, modelBlock);
     }
 
-    private void nonTemplateModel(Block block) {
+    public void nonTemplateModel(Block block) {
         gen.createNonTemplateModelBlock(block);
     }
 
