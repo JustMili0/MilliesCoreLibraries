@@ -1,4 +1,4 @@
-package net.justmili.mcl.v2.lib.util.common;
+package net.justmili.mcl.v1.lib.util.common;
 
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.core.*;
@@ -17,7 +17,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 
 import java.util.Optional;
-import java.util.function.*;
+import java.util.function.Function;
+import java.util.function.Supplier;
 
 @SuppressWarnings("unused")
 public class RegistryUtil {

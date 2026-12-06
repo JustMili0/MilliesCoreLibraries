@@ -1,6 +1,6 @@
 package net.justmili.mcl.v1.lib.items.client;
 
-    //? if >= 26.1.2 {
+//? if >= 26.1.2 {
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentMap;
@@ -10,7 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
-*///?}
+ *///?}
 
 /**
  * A more version-compatible {@link ItemStackTemplate} for rendering item sprites.
@@ -58,5 +58,5 @@ public final class VisualItem {
     public ResourceLocation id() {
         return this.id;
     }
-    *///?}
+     *///?}
 }

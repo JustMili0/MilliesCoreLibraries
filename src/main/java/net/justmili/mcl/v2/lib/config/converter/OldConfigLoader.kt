@@ -3,7 +3,7 @@ package net.justmili.mcl.v2.lib.config.converter
 import com.google.gson.JsonElement
 import com.google.gson.JsonPrimitive
 import com.mojang.serialization.JsonOps
-import net.justmili.mcl.v2.lib.util.Platform
+import net.justmili.mcl.v1.lib.util.Platform
 import net.justmili.mcl.v2.lib.config.MConfigLogger
 import net.justmili.mcl.v2.lib.config.items.CategoryItem
 import net.justmili.mcl.v2.lib.config.options.ConfigOption

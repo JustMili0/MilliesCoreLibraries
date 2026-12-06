@@ -2,7 +2,7 @@ package net.justmili.mcl.v2.lib.config.sync
 
 import net.justmili.mcl.CoreLibs
 import net.justmili.mcl.v2.lib.config.ConfigTypes
-import net.justmili.mcl.v2.lib.util.common.NetUtil
+import net.justmili.mcl.v1.lib.util.common.NetUtil
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.resources.ResourceLocation
 
@@ -23,7 +23,7 @@ data class ConfigSyncPacket(val config: String, val json: String) : NetUtil.Payl
 
     //? if >= 1.20.5 {
     /*override fun type(): CustomPacketPayload.Type<ConfigSyncPacket> = CHANNEL.type
-    *///?}
+     *///?}
 
     override fun id(): ResourceLocation = CHANNEL.id
 

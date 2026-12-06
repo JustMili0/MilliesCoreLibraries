@@ -1,4 +1,4 @@
-package net.justmili.mcl.v2.lib.util;
+package net.justmili.mcl.v1.lib.util;
 
 import org.slf4j.Logger;
 

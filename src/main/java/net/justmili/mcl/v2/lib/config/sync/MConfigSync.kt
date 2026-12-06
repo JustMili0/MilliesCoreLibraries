@@ -13,13 +13,13 @@ import net.justmili.mcl.v2.api.event.common.MConfigEvents
 import net.justmili.mcl.v2.lib.config.MConfigLogger
 import net.justmili.mcl.v2.lib.config.codecs.ConfigCodec
 import net.justmili.mcl.v2.lib.config.items.CategoryItem
-import net.justmili.mcl.v2.lib.util.common.NetUtil
+import net.justmili.mcl.v1.lib.util.common.NetUtil
 import net.minecraft.server.MinecraftServer
 import java.util.concurrent.CopyOnWriteArrayList
 
 //? if >= 1.20.5 {
 /*import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket
-*///?} else {
+ *///?} else {
 import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket
 
 //?}

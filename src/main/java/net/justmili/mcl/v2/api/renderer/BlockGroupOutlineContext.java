@@ -1,4 +1,4 @@
-package net.justmili.mcl.v1.api.renderer;
+package net.justmili.mcl.v2.api.renderer;
 
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -10,24 +10,24 @@ import net.minecraft.world.phys.Vec3;
 
 //? if < 1.21.11 {
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
- //?} else if < 26.1 {
+//?} elif < 26.1 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.renderer.state.BlockOutlineRenderState;
-*///?} else {
+ *///?} else {
 /*import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
-*///?}
+ *///?}
 //? if >= 26.2 {
 /*import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 *///?} else {
 import com.mojang.blaze3d.vertex.VertexConsumer;
- //?}
+//?}
 //? if < 1.21.11 {
 import net.minecraft.client.renderer.RenderType;
- //?} else {
+//?} else {
 /*import net.minecraft.client.renderer.rendertype.RenderTypes;
-*///?}
+ *///?}
 
 /**
  * Idk something to lesser the stonecutter template mess in BlockGroupOutlineRenderer

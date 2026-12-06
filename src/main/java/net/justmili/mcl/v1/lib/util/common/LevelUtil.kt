@@ -1,4 +1,4 @@
-package net.justmili.mcl.v2.lib.util.common
+package net.justmili.mcl.v1.lib.util.common
 
 import com.mojang.datafixers.util.Either
 import com.mojang.datafixers.util.Pair

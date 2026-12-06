@@ -1,10 +1,9 @@
-package net.justmili.mcl.v2.lib.util.common
+package net.justmili.mcl.v1.lib.util.common
 
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
-import net.justmili.mcl.v1.lib.util.common.TickUtil
 import net.justmili.mcl.v1.lib.util.server.Servers
 import net.minecraft.network.FriendlyByteBuf
 import net.minecraft.resources.ResourceLocation
@@ -85,7 +84,7 @@ object NetUtil {
         //? if >= 1.20.5 {
         /*@JvmField val type = CustomPacketPayload.Type<T>(id)
         private val codec: StreamCodec<RegistryFriendlyByteBuf, T> = CustomPacketPayload.codec({ payload, buf -> payload.write(buf) }, { buf -> reader.apply(buf) })
-         *///?}
+          *///?}
 
         internal fun read(buf: FriendlyByteBuf): T = reader.apply(buf)
 

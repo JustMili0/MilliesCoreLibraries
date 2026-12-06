@@ -1,10 +1,11 @@
-package net.justmili.mcl.v2.lib.util.common
+package net.justmili.mcl.v1.lib.util.common
 
 import net.minecraft.world.level.block.SoundType
 
 /**
  * Shorthand helpers for sounds.
  */
+@Suppress("UNUSED")
 object Sounds {
 
     /**

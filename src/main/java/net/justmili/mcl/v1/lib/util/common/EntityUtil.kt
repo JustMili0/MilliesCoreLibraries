@@ -17,7 +17,7 @@ import java.util.function.Predicate
 
 //? if >= 1.20.5 {
 /*import net.minecraft.core.Holder
-*/ //?}
+ *///?}
 
 /**
  * Shorthand helpers for entities.

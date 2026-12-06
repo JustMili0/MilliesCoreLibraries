@@ -1,6 +1,7 @@
-package net.justmili.mcl.v2.lib.util.common
+package net.justmili.mcl.v1.lib.util.common
 
-import net.minecraft.core.*
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.stats.Stats
@@ -16,7 +17,8 @@ import net.minecraft.world.level.block.state.properties.NoteBlockInstrument
 import net.minecraft.world.level.gameevent.GameEvent
 import net.minecraft.world.level.material.MapColor
 import net.minecraft.world.level.material.PushReaction
-import java.util.function.*
+import java.util.function.Consumer
+import java.util.function.ToIntFunction
 
 /**
  * Shorthand helpers for blocks.

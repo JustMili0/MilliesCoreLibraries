@@ -3,7 +3,7 @@ package net.justmili.mcl.v2.lib.util.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.justmili.mcl.v1.api.renderer.BlockGroupOutlineContext;
+import net.justmili.mcl.v2.api.renderer.BlockGroupOutlineContext;
 import net.justmili.mcl.v2.lib.util.common.Maths;
 import net.justmili.mcl.v2.lib.util.common.search.SearchAlgorithms;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -14,17 +14,17 @@ import net.minecraft.world.phys.shapes.*;
 
 import java.util.function.Predicate;
 
-    //? if < 26.2 {
+//? if < 26.2 {
 import com.mojang.blaze3d.vertex.VertexConsumer;
-    //?} else {
+//?} else {
 /*import net.minecraft.client.renderer.rendertype.RenderType;
  *///?}
-    //? if >= 1.21.11 {
+//? if >= 1.21.11 {
 /*import net.minecraft.util.ARGB;
  *///?} else {
 import net.minecraft.client.renderer.LevelRenderer;
-    //?}
-    //? if >= 1.21.11 < 26.2 {
+//?}
+//? if >= 1.21.11 < 26.2 {
 /*import net.minecraft.client.renderer.ShapeRenderer;
  *///?}
 
@@ -74,11 +74,11 @@ public class BlockGroupOutlineRenderer {
         //? if >= 1.21.11 {
         /*var lineWidth = group.window().getAppropriateLineWidth();
         var color = ARGB.colorFromFloat(a, r, g, b);
-        *///?}
+         *///?}
 
         //? if < 1.21.11 {
         LevelRenderer.renderShape(pose, lines, shape, cameraX, cameraY, cameraZ, r, g, b, a);
-        //?} else if < 26.2 {
+        //?} elif < 26.2 {
         /*ShapeRenderer.renderShape(pose, lines, shape, cameraX, cameraY, cameraZ, color, lineWidth);
          *///?} else {
         /*pose.pushPose();

@@ -1,4 +1,4 @@
-package net.justmili.mcl.v2.lib.util;
+package net.justmili.mcl.v1.lib.util;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.Collection;
 import java.util.Optional;
 
+@SuppressWarnings("unused")
 public class Platform {
     public static final String PLATFORM = "fabric";
     public static final String GAME_VERSION = SharedConstants.getCurrentVersion().getId();

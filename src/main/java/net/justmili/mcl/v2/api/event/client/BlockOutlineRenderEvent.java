@@ -1,4 +1,4 @@
-package net.justmili.mcl.v1.api.event.client;
+package net.justmili.mcl.v2.api.event.client;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 /*import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
 import net.minecraft.client.renderer.state.level.BlockOutlineRenderState;
-*///?} else if >= 1.21.11 {
+*///?} elif >= 1.21.11 {
 /*import net.fabricmc.fabric.api.client.rendering.v1.world.WorldExtractionContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.renderer.state.BlockOutlineRenderState;

@@ -1,4 +1,4 @@
-package net.justmili.mcl.v2.lib.util.common
+package net.justmili.mcl.v1.lib.util.common
 
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
@@ -61,7 +61,7 @@ object Text {
      */
     @JvmStatic
     fun safeTranslate(string: String, vararg args: Any?): MutableComponent = Component.translatableEscape(string, *args)
-    *///?}
+     *///?}
 
     /**
      * Creates a translatable text component that uses [fallback] if the key has no translation.

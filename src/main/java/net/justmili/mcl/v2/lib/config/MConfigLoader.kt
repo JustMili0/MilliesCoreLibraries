@@ -1,6 +1,6 @@
 package net.justmili.mcl.v2.lib.config
 
-import net.justmili.mcl.v2.lib.util.Platform
+import net.justmili.mcl.v1.lib.util.Platform
 import net.justmili.mcl.v2.api.event.common.MConfigEvents
 import net.justmili.mcl.v2.lib.config.converter.OldConfigLoader
 import net.justmili.mcl.v2.lib.config.items.CategoryItem

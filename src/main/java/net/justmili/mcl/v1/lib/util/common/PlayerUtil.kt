@@ -7,14 +7,21 @@ import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.*
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
+import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.phys.Vec3
 import java.util.function.Predicate
 
 //? if >= 26.3 {
-/*import net.minecraft.util.Prediction*/
-//?}
+/*import net.minecraft.util.Prediction
+ *///?}
+//? if >= 1.21.2 {
+/*import net.minecraft.world.level.portal.TeleportTransition as Transition
+ *///?} elif >= 1.21 {
+/*import net.minecraft.world.level.portal.DimensionTransition as Transition
+ *///?}
 
 /**
  * Shorthand helpers for players.
@@ -27,9 +34,26 @@ object PlayerUtil {
         player.inventory.placeItemBackInInventory(stack/*? if >= 26.3 {*//*, Prediction.PREDICTED*//*?}*/)
     }
 
+    /**
+     * Removes one item from the first stack in a player's inventory that matches [itemTest].
+     *
+     * Searches the hotbar and main inventory first, then armor and offhand.
+     *
+     * @param player   target player
+     * @param itemTest [ItemStack] match predicate
+     *
+     * @return `true` if an item was removed, `false` if no stack matched
+     */
     @JvmStatic
-    fun removeFirst(player: ServerPlayer, itemTest: Predicate<ItemStack>) {
-        // TODO: Implement - Removes first matching item
+    fun removeFirst(player: ServerPlayer, itemTest: Predicate<ItemStack>): Boolean {
+        val inventory = player.inventory
+        for (slot in 0 until inventory.containerSize) {
+            val stack = inventory.getItem(slot)
+            if (stack.isEmpty || !itemTest.test(stack)) continue
+            inventory.removeItem(slot, 1)
+            return true
+        }
+        return false
     }
 
     /**
@@ -66,8 +90,8 @@ object PlayerUtil {
     }
 
     /**
-     * Teleports a player to their respawn point, even if the bed or respawn anchor there is gone.
-     * Goes to the world spawn if the player never set a respawn point.
+     * Teleports a player to their respawn point.
+     * Goes to the world spawn if the player never set a respawn point or their respawn block isn't present.
      *
      * Does nothing if the dimension of their respawn point is not loaded.
      *
@@ -75,31 +99,26 @@ object PlayerUtil {
      * @param yRot              horizontal view rotation after teleporting. Defaults to the player's current one
      * @param xRot              vertical view rotation after teleporting. Defaults to the player's current one
      * @param dischargeAnchor   whether to use up a charge of a respawn anchor after teleporting. Defaults to `false`
-     * @param resetCameraToBody whether to reset the camera to the body. Only takes effect on 1.21.2+
+     * @param resetCameraToBody whether to reset the camera to the body. Defaults to `true`, only takes effect on 1.21.2+
      */
     @JvmStatic
     @JvmOverloads
     fun teleportToValidSpawn(player: ServerPlayer, yRot: Float = player.yRot, xRot: Float = player.xRot, dischargeAnchor: Boolean = false, resetCameraToBody: Boolean = true) {
-        val respawnDim = player.server.getLevel(player.respawnDimension) ?: return
-        val respawnPos = player.respawnPosition
+        val respawnDim = player.server.getLevel(/*? if >= 1.21.5 {*//*player.respawnConfig?.dimension() ?: Level.OVERWORLD*//*?} else {*/player.respawnDimension/*?}*/) ?: return
 
-        // Teleport if no spawn was ever set
-        if (respawnPos == null) {
-            EntityUtil.teleport(player, respawnDim, respawnDim.sharedSpawnPos, yRot, xRot, resetCameraToBody)
-            return
+        // Find bed, anchor or other respawn block. `null` if the player never set a spawn or the block is gone
+        val respawnBlock: Vec3? = player./*? if >= 1.21.5 {*//*respawnConfig*//*?} else {*/respawnPosition/*?}*/?.let {
+            //? if >= 1.21 {
+            /*val transition = player.findRespawnPositionAndUseSpawnBlock(!dischargeAnchor, Transition.DO_NOTHING)
+            if (transition.missingRespawnBlock()) null else transition./*? if >= 1.21.2 {*//*position*//*?} else {*/pos/*?}*/()
+            *///?} else {
+            Player.findRespawnPositionAndUseSpawnBlock(respawnDim, it, 0f, player.isRespawnForced, !dischargeAnchor).orElse(null)
+            //?}
         }
 
-        // Find bed, anchor or other respawn block
-        // TODO: Adapt for future versions w/ stonecutter
-        val respawnBlock = Player.findRespawnPositionAndUseSpawnBlock(respawnDim, respawnPos, 0f, player.isRespawnForced, !dischargeAnchor)
-        if (respawnBlock.isPresent) {
-            EntityUtil.teleport(player, respawnDim, BlockPos.containing(respawnBlock.get()), yRot, xRot, resetCameraToBody)
-            return
-        }
-
-        // Teleport even when broken
-        // TODO: if respawnPos isn't null then return. Update doc after
-        EntityUtil.teleport(player, respawnDim, respawnPos, yRot, xRot, resetCameraToBody)
+        // Respawn block, otherwise the world spawn
+        val target = if (respawnBlock != null) BlockPos.containing(respawnBlock) else respawnDim.sharedSpawnPos
+        EntityUtil.teleport(player, respawnDim, target, yRot, xRot, resetCameraToBody)
     }
 
     @JvmStatic
@@ -107,9 +126,16 @@ object PlayerUtil {
         // TODO: Implement.
     }
 
+    /**
+     * Selects a random player from a list.
+     */
     @JvmStatic
     fun getRandom(players: List<ServerPlayer>): ServerPlayer? = players.shuffled().randomOrNull()
 
+    /**
+     * Selects a random player from a list.
+     * TODO: finish doc, something like "Runs only if chance of [chance] hits"
+     */
     @JvmStatic
     fun getRandom(players: List<ServerPlayer>, chance: Float): ServerPlayer? = players.shuffled().firstOrNull { Maths.chance(chance) }
 

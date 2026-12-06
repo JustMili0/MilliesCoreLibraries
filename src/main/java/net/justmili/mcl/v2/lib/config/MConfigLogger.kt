@@ -1,7 +1,7 @@
 package net.justmili.mcl.v2.lib.config
 
 import net.justmili.mcl.config.Config
-import net.justmili.mcl.v2.lib.util.Platform
+import net.justmili.mcl.v1.lib.util.Platform
 import net.justmili.mcl.v2.lib.config.options.ConfigOption
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
