@@ -1,246 +1,227 @@
-package net.justmili.mcl.v1.lib.util.common.datagen;
+package net.justmili.mcl.v1.lib.util.common.datagen
 
-import net.justmili.mcl.v1.lib.util.common.IdUtil;
-import net.minecraft.advancements.critereon.*;
-import net.minecraft.data.recipes.*;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.ItemLike;
+import net.justmili.mcl.v1.lib.util.common.IdUtil.parse
+import net.minecraft.advancements.critereon.InventoryChangeTrigger
+import net.minecraft.data.recipes.*
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.tags.TagKey
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.crafting.Ingredient
+import net.minecraft.world.level.ItemLike
+import java.util.function.Consumer
 
-import java.util.Arrays;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
+@Suppress("unused")
+class RecipeDatagen(private val modId: String, private val writer: Consumer<FinishedRecipe>) {
 
-public final class RecipeDatagen {
-    private final Consumer<FinishedRecipe> writer;
-    private final String modId;
-
-    public RecipeDatagen(String modId, Consumer<FinishedRecipe> finishedRecipeConsumer) {
-        this.modId = modId;
-        this.writer = finishedRecipeConsumer;
+    private fun output(item: Item): ResourceLocation {
+        return parse(modId, getItemName(item))
     }
 
-    public static InventoryChangeTrigger.TriggerInstance has(ItemLike itemLike) {
-        return new InventoryChangeTrigger.TriggerInstance(
-            ContextAwarePredicate.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY, MinMaxBounds.Ints.ANY,
-            new ItemPredicate[]{ ItemPredicate.Builder.item().of(itemLike).build() }
-        );
+    private fun outputFrom(input: Item, output: Item): ResourceLocation {
+        return parse(modId, getItemName(output) + "_from_" + getItemName(input))
     }
 
-    public static String hasItem(Item item) {
-        return "has_" + getItemName(item);
+    private fun outputFromProcess(input: Item, output: Item, processType: String): ResourceLocation {
+        return parse(modId, getItemName(output) + "_from_" + getItemName(input) + processType)
     }
 
-    private static String getItemName(Item item) {
-        return RecipeProvider.getItemName(item);
+    fun shapeless(category: RecipeCategory, output: Item, customIdPath: String, outCount: Int, vararg inputs: Item) {
+        shapeless(category, output, parse(modId, customIdPath), outCount, inputs)
     }
 
-    private ResourceLocation output(Item item) {
-        return IdUtil.parse(modId, getItemName(item));
+    fun shapeless(category: RecipeCategory, output: Item, customIdPath: String, vararg inputs: Item) {
+        shapeless(category, output, parse(modId, customIdPath), 1, inputs)
     }
 
-    private ResourceLocation outputFrom(Item input, Item output) {
-        return IdUtil.parse(modId, getItemName(output) + "_from_" + getItemName(input));
+    fun shapeless(category: RecipeCategory, output: Item, outCount: Int, vararg inputs: Item) {
+        val inputNames = inputs.joinToString("_and_") { getItemName(it) }
+        shapeless(category, output, parse(modId, getItemName(output) + "_from_" + inputNames), outCount, inputs)
     }
 
-    private ResourceLocation outputFromProcess(Item input, Item output, String processType) {
-        return IdUtil.parse(modId, getItemName(output) + "_from_" + getItemName(input) + processType);
+    fun shapeless(category: RecipeCategory, output: Item, vararg inputs: Item) {
+        shapeless(category, output, 1, *inputs)
     }
 
-    public void shapeless(RecipeCategory category, Item output, int outCount, Item... inputs) {
-        var builder = ShapelessRecipeBuilder.shapeless(category, output, outCount);
-        for (var input : inputs) {
-            builder.requires(input);
-        }
-        var inputNames = Arrays.stream(inputs).map(RecipeProvider::getItemName).collect(Collectors.joining("_and_"));
-        builder.unlockedBy(hasItem(inputs[0]), has(inputs[0])).save(writer, IdUtil.parse(modId, getItemName(output) + "_from_" + inputNames));
+    private fun shapeless(category: RecipeCategory, output: Item, id: ResourceLocation, outCount: Int, inputs: Array<out Item>) {
+        val builder = ShapelessRecipeBuilder.shapeless(category, output, outCount)
+        for (input in inputs) builder.requires(input)
+        builder.unlockedBy(hasItem(inputs[0]), has(inputs[0])).save(writer, id)
     }
 
-    public void shapeless(RecipeCategory category, Item output, Item... inputs) {
-        shapeless(category, output, 1, inputs);
-    }
-
-    public void shaped2x2(RecipeCategory category, Item material, Item output, int outCount) {
+    fun shaped2x2(category: RecipeCategory, material: Item, output: Item, outCount: Int) {
         ShapedRecipeBuilder.shaped(category, output, outCount)
             .define('#', material)
             .pattern("##")
             .pattern("##")
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, IdUtil.parse(modId, getItemName(output)));
+            .save(writer, parse(modId, getItemName(output)))
     }
 
-    public void shaped3x3(RecipeCategory category, Item material, Item output, int outCount) {
+    fun shaped3x3(category: RecipeCategory, material: Item, output: Item, outCount: Int) {
         ShapedRecipeBuilder.shaped(category, output, outCount)
             .define('#', material)
             .pattern("###")
             .pattern("###")
             .pattern("###")
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, IdUtil.parse(modId, getItemName(output)));
+            .save(writer, parse(modId, getItemName(output)))
     }
 
-    public void planks(Item log, Item planks) {
+    fun planks(log: Item, planks: Item) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, planks, 4)
             .requires(log)
             .unlockedBy(hasItem(log), has(log))
-            .save(writer, IdUtil.parse(modId, getItemName(planks)));
+            .save(writer, parse(modId, getItemName(planks)))
     }
 
-    public void planksFromLogs(Item log, Item planks) {
+    fun planksFromLogs(log: Item, planks: Item) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, planks, 4)
             .requires(log)
             .unlockedBy(hasItem(log), has(log))
-            .save(writer, outputFrom(log, planks));
+            .save(writer, outputFrom(log, planks))
     }
 
-    public void planksFromWood(Item wood, Item planks) {
+    fun planksFromWood(wood: Item, planks: Item) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, planks, 4)
             .requires(wood)
             .unlockedBy(hasItem(wood), has(wood))
-            .save(writer, outputFrom(wood, planks));
+            .save(writer, outputFrom(wood, planks))
     }
 
-    public void stairs(Item material, Item stairs) {
+    fun stairs(material: Item, stairs: Item) {
         RecipeProvider.stairBuilder(stairs, Ingredient.of(material))
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, output(stairs));
+            .save(writer, output(stairs))
     }
 
-    public void slab(Item material, Item slab) {
+    fun slab(material: Item, slab: Item) {
         RecipeProvider.slabBuilder(RecipeCategory.BUILDING_BLOCKS, slab, Ingredient.of(material))
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, output(slab));
+            .save(writer, output(slab))
     }
 
-    public void fence(Item material, Item fence) {
+    fun fence(material: Item, fence: Item) {
         RecipeProvider.fenceBuilder(fence, Ingredient.of(material))
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, output(fence));
+            .save(writer, output(fence))
     }
 
-    public void fenceGate(Item material, Item fenceGate) {
+    fun fenceGate(material: Item, fenceGate: Item) {
         RecipeProvider.fenceGateBuilder(fenceGate, Ingredient.of(material))
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, output(fenceGate));
+            .save(writer, output(fenceGate))
     }
 
-    public void door(Item material, Item door) {
+    fun door(material: Item, door: Item) {
         RecipeProvider.doorBuilder(door, Ingredient.of(material))
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, output(door));
+            .save(writer, output(door))
     }
 
-    public void trapdoor(Item material, Item trapdoor) {
+    fun trapdoor(material: Item, trapdoor: Item) {
         RecipeProvider.trapdoorBuilder(trapdoor, Ingredient.of(material))
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, output(trapdoor));
+            .save(writer, output(trapdoor))
     }
 
-    public void wall(Item material, Item wall) {
+    fun wall(material: Item, wall: Item) {
         RecipeProvider.wallBuilder(RecipeCategory.BUILDING_BLOCKS, wall, Ingredient.of(material))
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, output(wall));
+            .save(writer, output(wall))
     }
 
-    public void bars(Item material, Item bars) {
+    fun bars(material: Item, bars: Item) {
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, bars, 16)
             .define('#', material)
             .pattern("###")
             .pattern("###")
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, output(bars));
+            .save(writer, output(bars))
     }
 
-    public void pressurePlate(Item material, Item pressurePlate) {
+    fun pressurePlate(material: Item, pressurePlate: Item) {
         RecipeProvider.pressurePlateBuilder(RecipeCategory.REDSTONE, pressurePlate, Ingredient.of(material))
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, output(pressurePlate));
+            .save(writer, output(pressurePlate))
     }
 
-    public void button(Item material, Item button) {
+    fun button(material: Item, button: Item) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, button)
             .requires(material)
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, output(button));
+            .save(writer, output(button))
     }
 
-    public void carpet(Item material, Item carpet) {
+    fun carpet(material: Item, carpet: Item) {
         ShapedRecipeBuilder.shaped(RecipeCategory.DECORATIONS, carpet, 3)
             .define('#', material)
             .pattern("##")
             .unlockedBy(hasItem(material), has(material))
-            .save(writer, output(carpet));
+            .save(writer, output(carpet))
     }
 
-    public void dyeItem(Item item, Item dye, Item dyed) {
+    fun dyeItem(item: Item, dye: Item, dyed: Item) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, dyed)
             .requires(item).requires(dye)
             .unlockedBy(hasItem(dye), has(dye))
-            .save(writer, IdUtil.parse(modId, getItemName(dyed) + "_from_dying"));
+            .save(writer, parse(modId, getItemName(dyed) + "_from_dying"))
     }
 
-    public void dyeItem(TagKey<Item> items, Item dye, Item dyed) {
+    fun dyeItem(items: TagKey<Item>, dye: Item, dyed: Item) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, dyed)
             .requires(items).requires(dye)
             .unlockedBy(hasItem(dye), has(dye))
-            .save(writer, IdUtil.parse(modId, getItemName(dyed) + "_from_dying"));
+            .save(writer, parse(modId, getItemName(dyed) + "_from_dying"))
     }
 
-    public void smelt(Item input, Item output, float exp, int cookingTime) {
+    @JvmOverloads
+    fun smelt(input: Item, output: Item, exp: Float, cookingTime: Int = 200) {
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(input), RecipeCategory.MISC, output, exp, cookingTime)
             .unlockedBy(hasItem(input), has(input))
-            .save(writer, outputFromProcess(input, output, "_smelting"));
+            .save(writer, outputFromProcess(input, output, "_smelting"))
     }
 
-    public void smelt(Item input, Item output, float exp) {
-        smelt(input, output, exp, 200);
-    }
-
-    public void blast(Item input, Item output, float exp, int cookingTime) {
+    @JvmOverloads
+    fun blast(input: Item, output: Item, exp: Float, cookingTime: Int = 100) {
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(input), RecipeCategory.MISC, output, exp, cookingTime)
             .unlockedBy(hasItem(input), has(input))
-            .save(writer, outputFromProcess(input, output, "_blasting"));
+            .save(writer, outputFromProcess(input, output, "_blasting"))
     }
 
-    public void blast(Item input, Item output, float exp) {
-        blast(input, output, exp, 100);
-    }
-
-    public void smoke(Item input, Item output, float exp, int cookingTime) {
+    @JvmOverloads
+    fun smoke(input: Item, output: Item, exp: Float, cookingTime: Int = 100) {
         SimpleCookingRecipeBuilder.smoking(Ingredient.of(input), RecipeCategory.MISC, output, exp, cookingTime)
             .unlockedBy(hasItem(input), has(input))
-            .save(writer, outputFromProcess(input, output, "_smoking"));
+            .save(writer, outputFromProcess(input, output, "_smoking"))
     }
 
-    public void smoke(Item input, Item output, float exp) {
-        smoke(input, output, exp, 100);
-    }
-
-    public void campfire(Item input, Item output, float exp, int cookingTime) {
+    @JvmOverloads
+    fun campfire(input: Item, output: Item, exp: Float, cookingTime: Int = 600) {
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(input), RecipeCategory.FOOD, output, exp, cookingTime)
             .unlockedBy(hasItem(input), has(input))
-            .save(writer, outputFromProcess(input, output, "_campfire_cooking"));
+            .save(writer, outputFromProcess(input, output, "_campfire_cooking"))
     }
 
-    public void campfire(Item input, Item output, float exp) {
-        campfire(input, output, exp, 600);
-    }
-
-    public void cut(Item input, Item output, int resultCount) {
+    @JvmOverloads
+    fun cut(input: Item, output: Item, resultCount: Int = 1) {
         SingleItemRecipeBuilder.stonecutting(Ingredient.of(input), RecipeCategory.BUILDING_BLOCKS, output, resultCount)
             .unlockedBy(hasItem(input), has(input))
-            .save(writer, outputFromProcess(input, output, "_stonecutting"));
+            .save(writer, outputFromProcess(input, output, "_stonecutting"))
     }
 
-    public void cut(Item input, Item output) {
-        cut(input, output, 1);
-    }
-
-    public void smithing(Item base, Item addition, Item template, RecipeCategory category, Item result) {
+    fun smithing(base: Item, addition: Item, template: Item, category: RecipeCategory, result: Item) {
         SmithingTransformRecipeBuilder.smithing(Ingredient.of(template), Ingredient.of(base), Ingredient.of(addition), category, result)
             .unlocks(hasItem(addition), has(addition))
-            .save(writer, outputFromProcess(result, base, "_smithing"));
+            .save(writer, outputFromProcess(base, result, "_smithing"))
+    }
+
+    companion object {
+        @JvmStatic
+        fun has(itemLike: ItemLike): InventoryChangeTrigger.TriggerInstance = InventoryChangeTrigger.TriggerInstance.hasItems(itemLike)
+
+        @JvmStatic
+        fun hasItem(item: Item): String = "has_" + getItemName(item)
+
+        private fun getItemName(item: Item): String = RecipeProvider.getItemName(item)
     }
 }

@@ -5,9 +5,9 @@ import net.minecraft.advancements.Advancement
 import net.minecraft.advancements.AdvancementProgress
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.*
+import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.server.MinecraftServer
-import net.minecraft.server.level.ServerLevel
 import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
@@ -121,9 +121,17 @@ object PlayerUtil {
         EntityUtil.teleport(player, respawnDim, target, yRot, xRot, resetCameraToBody)
     }
 
+    /**
+     * Resends a player's abilities and active effects to their client.
+     *
+     * Needed after changing either on the server outside of vanilla's own syncing.
+     */
     @JvmStatic
-    fun syncState() {
-        // TODO: Implement.
+    fun syncState(player: ServerPlayer) {
+        player.onUpdateAbilities()
+        for (effect in player.activeEffects) {
+            player.connection.send(ClientboundUpdateMobEffectPacket(player.id, effect/*? if >= 1.21.2 {*//*, false*//*?}*/))
+        }
     }
 
     /**
@@ -133,11 +141,10 @@ object PlayerUtil {
     fun getRandom(players: List<ServerPlayer>): ServerPlayer? = players.shuffled().randomOrNull()
 
     /**
-     * Selects a random player from a list.
-     * TODO: finish doc, something like "Runs only if chance of [chance] hits"
+     * Selects a random player from a list, only if a chance roll succeeds.
      */
     @JvmStatic
-    fun getRandom(players: List<ServerPlayer>, chance: Float): ServerPlayer? = players.shuffled().firstOrNull { Maths.chance(chance) }
+    fun getRandom(players: List<ServerPlayer>, chance: Float): ServerPlayer? = if (Maths.chance(chance)) getRandom(players) else null
 
     /**
      * Sends a message as [player] to everyone on the server.
@@ -171,9 +178,6 @@ object PlayerUtil {
     /**
      * Checks if a player has completed an advancement.
      *
-     * @param player target player
-     * @param id     advancement id
-     *
      * @return `true` if the player has the advancement, `false` if not. Or `false` if the advancement can't be read or doesn't exist
      */
     @JvmStatic
@@ -184,10 +188,8 @@ object PlayerUtil {
 
     /**
      * Completes every remaining criterion of an advancement for a player.
-     * Does nothing if the advancement does not exist or is already completed.
      *
-     * @param player target player
-     * @param id     advancement id
+     * Does nothing if the advancement does not exist or is already completed.
      */
     @JvmStatic
     fun grantAdvancement(player: ServerPlayer, id: ResourceLocation) {
@@ -203,10 +205,8 @@ object PlayerUtil {
 
     /**
      * Revokes every completed criterion of an advancement from a player.
-     * Does nothing if the advancement does not exist or is not completed.
      *
-     * @param player target player
-     * @param id     advancement id
+     * Does nothing if the advancement does not exist or is not completed.
      */
     @JvmStatic
     fun revokeAdvancement(player: ServerPlayer, id: ResourceLocation) {
@@ -221,9 +221,6 @@ object PlayerUtil {
 
     /**
      * Gets player advancement completion progress by advancement id.
-     *
-     * @param player target player
-     * @param id     advancement id
      *
      * @return the progress of the advancement, or an empty progress if the advancement doesn't exist
      */
