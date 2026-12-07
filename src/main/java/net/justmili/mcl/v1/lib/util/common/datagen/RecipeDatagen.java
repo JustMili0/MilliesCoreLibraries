@@ -218,6 +218,16 @@ public final class RecipeDatagen {
         smoke(input, output, exp, 100);
     }
 
+    public void campfire(Item input, Item output, float exp, int cookingTime) {
+        SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(input), RecipeCategory.FOOD, output, exp, cookingTime)
+            .unlockedBy(hasItem(input), has(input))
+            .save(writer, outputFromProcess(input, output, "_campfire_cooking"));
+    }
+
+    public void campfire(Item input, Item output, float exp) {
+        campfire(input, output, exp, 600);
+    }
+
     public void cut(Item input, Item output, int resultCount) {
         SingleItemRecipeBuilder.stonecutting(Ingredient.of(input), RecipeCategory.BUILDING_BLOCKS, output, resultCount)
             .unlockedBy(hasItem(input), has(input))
