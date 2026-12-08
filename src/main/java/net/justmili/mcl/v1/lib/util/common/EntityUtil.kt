@@ -2,7 +2,6 @@ package net.justmili.mcl.v1.lib.util.common
 
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.server.level.ServerPlayer
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.effect.MobEffect
 import net.minecraft.world.effect.MobEffectInstance
@@ -10,6 +9,7 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.item.ItemStack
+import net.minecraft.world.item.ItemUtils
 import net.minecraft.world.level.ItemLike
 import net.minecraft.world.level.Level
 import net.minecraft.world.phys.AABB
@@ -28,43 +28,57 @@ object EntityUtil {
     /**
      * Shrinks the stack the entity is holding.
      *
-     * @param entity        target entity
-     * @param hand          hand in which the entity holds the item
-     * @param count         how many items to remove from the stack. Defaults to `1`
-     * @param useInCreative whether to shrink the held stack for players in creative. Defaults to `false`
+     * Does nothing for players in creative.
+     *
+     * @param entity target entity
+     * @param hand   hand in which the entity holds the item
+     * @param count  how many items to remove from the stack. Defaults to `1`
      */
     @JvmStatic
     @JvmOverloads
-    fun useHeld(entity: LivingEntity, hand: InteractionHand, count: Int = 1, useInCreative: Boolean = false) {
-        if (entity is Player && entity.isCreative && !useInCreative) return
-        entity.getItemInHand(hand).shrink(count)
+    fun useHeld(entity: LivingEntity, hand: InteractionHand, count: Int = 1) {
+        val stack = entity.getItemInHand(hand)
+        //? if >= 1.20.5 {
+        /*stack.consume(count, entity)
+        *///?} else {
+        if (entity is Player && entity.abilities.instabuild) return
+        stack.shrink(count)
+        //?}
     }
 
     /**
-     * Shrinks the stack the entity is holding and gives a result item.
-     * 
-     * Result will either be placed in used slot, and if the entity is a player;
-     * can be placed in next available slot or dropped if player's inventory is full.
+     * Shrinks the stack the entity is holding by one and gives a result item.
      *
-     * @param entity        target entity
-     * @param hand          hand in which the entity holds the item
-     * @param result        result of using the held stack
-     * @param count         how many items to remove from the stack. Defaults to `1`
-     * @param shrink        whether to shrink the held stack at all. Defaults to `true`
-     * @param useInCreative whether to shrink the held stack for players in creative. Defaults to `false`
+     * For players the result is placed in the used slot if it empties,
+     * otherwise in the next available slot or dropped if the inventory is full.
+     * Other entities only receive the result if the used slot empties, unless [dropIfHandOccupied] is set.
+     *
+     * @param entity             target entity
+     * @param hand               hand in which the entity holds the item
+     * @param result             result of using the held stack
+     * @param dropIfHandOccupied whether non-player entities drop the result if the used slot doesn't empty. Defaults to `false`
      */
     @JvmStatic
     @JvmOverloads
-    fun useHeldWithResult(entity: LivingEntity, hand: InteractionHand, result: ItemLike, count: Int = 1, shrink: Boolean = true, useInCreative: Boolean = false) {
-        if (entity.getItemInHand(hand).isEmpty) return
+    fun useHeldWithResult(entity: LivingEntity, hand: InteractionHand, result: ItemLike, dropIfHandOccupied: Boolean = false) {
+        val held = entity.getItemInHand(hand)
+        if (held.isEmpty) return
 
         val stack = ItemStack(result)
-        if (shrink) useHeld(entity, hand, count, useInCreative)
+        if (entity is Player) {
+            entity.setItemInHand(hand, ItemUtils.createFilledResult(held, entity, stack))
+            return
+        }
 
-        if (entity.getItemInHand(hand).isEmpty) {
+        held./*? if >= 1.20.5 {*//*consume(1, entity)*//*?} else {*/shrink(1)/*?}*/
+        if (held.isEmpty) {
             entity.setItemInHand(hand, stack)
-        } else if (entity is ServerPlayer) {
-            PlayerUtil.give(entity, stack)
+        } else if (dropIfHandOccupied) {
+            //? if >= 1.21.2 {
+            /*(entity.level() as? ServerLevel)?.let { entity.spawnAtLocation(it, stack) }
+            *///?} else {
+            entity.spawnAtLocation(stack)
+            //?}
         }
     }
 

@@ -26,7 +26,7 @@
       "net.justmili.mcl.client.FabricClient"
     ],
     "modmenu": [
-      "net.justmili.mcl.client.config.ModMenuEntrypoint"
+      "net.justmili.mcl.core.entrypoints.ModMenuEntrypoint"
     ]
   },
   "mixins": [
