@@ -1,28 +1,24 @@
-package net.justmili.mcl.v1.lib.items;
+package net.justmili.mcl.v1.lib.items
 
-import net.justmili.mcl.v1.lib.util.common.EntityUtil;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.level.block.Block;
+import net.justmili.mcl.v1.lib.util.common.ItemUtil
+import net.minecraft.world.InteractionResult
+import net.minecraft.world.item.BlockItem
+import net.minecraft.world.item.Items
+import net.minecraft.world.item.context.UseOnContext
+import net.minecraft.world.level.block.Block
 
-public class BottleBlockItem extends BlockItem {
+@Suppress("unused")
+class BottleBlockItem(block: Block?, properties: Properties) : BlockItem(block, properties.craftRemainder(Items.GLASS_BOTTLE).stacksTo(16)) {
 
-    public BottleBlockItem(Block block, Properties properties) {
-        super(block, properties.craftRemainder(Items.GLASS_BOTTLE).stacksTo(16));
-    }
+    override fun useOn(context: UseOnContext): InteractionResult {
+        val result = super.useOn(context)
+        if (!result.consumesAction()) return result
 
-    @Override
-    public InteractionResult useOn(UseOnContext context) {
-        var result = super.useOn(context);
-        if (!result.consumesAction()) return result;
+        val player = context.player
+        if (player == null || player.abilities.instabuild) return result
 
-        var player = context.getPlayer();
-        if (player == null || player.getAbilities().instabuild) return result;
+        ItemUtil.useHeldWithResult(player, context.hand, Items.GLASS_BOTTLE)
 
-        EntityUtil.useHeldWithResult(player, context.getHand(), Items.GLASS_BOTTLE);
-
-        return result;
+        return result
     }
 }

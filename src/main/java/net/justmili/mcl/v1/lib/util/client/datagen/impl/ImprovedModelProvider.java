@@ -20,6 +20,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.function.*;
 
 // this is just Minecraft code but with the Fabric API patches on top of it, because Forge doesn't have a similar system, unfortunately.
+@SuppressWarnings({"Deprecation", "unused"})
 public abstract class ImprovedModelProvider implements DataProvider {
     private final PackOutput.PathProvider blockStatePathProvider;
     private final PackOutput.PathProvider modelPathProvider;
