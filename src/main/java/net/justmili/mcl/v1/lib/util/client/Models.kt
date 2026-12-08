@@ -19,11 +19,13 @@ object Models {
 
     @JvmStatic @JvmOverloads fun toModelId(namespace: String, path: String, variant: String = ""): ModelResourceLocation = ModelResourceLocation(namespace, path, variant)
     @JvmStatic @JvmOverloads fun toModelId(id: ResourceLocation, variant: String = ""): ModelResourceLocation = ModelResourceLocation(id, variant)
+
     @JvmStatic @JvmOverloads fun getModelById(id: ModelResourceLocation, fallback: BakedModel? = null): BakedModel? {
-        val manager = GameUtil.getModelManager()
+        val manager = GameUtil.modelManager
         val model = manager.getModel(id)
         return if (model === manager.missingModel) fallback else model
     }
+
     @JvmStatic fun getId(block: Block): ResourceLocation = ModelLocationUtils.getModelLocation(block)
     @JvmStatic fun getId(block: Block, suffix: String): ResourceLocation = ModelLocationUtils.getModelLocation(block, suffix)
     @JvmStatic fun getId(item: Item): ResourceLocation = ModelLocationUtils.getModelLocation(item)

@@ -17,7 +17,7 @@ import java.util.function.Function
 import net.minecraft.network.RegistryFriendlyByteBuf
 import net.minecraft.network.codec.StreamCodec
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload
- *///?} else {
+*///?} else {
 import io.netty.buffer.Unpooled
 //?}
 
@@ -84,7 +84,7 @@ object NetUtil {
         //? if >= 1.20.5 {
         /*@JvmField val type = CustomPacketPayload.Type<T>(id)
         private val codec: StreamCodec<RegistryFriendlyByteBuf, T> = CustomPacketPayload.codec({ payload, buf -> payload.write(buf) }, { buf -> reader.apply(buf) })
-          *///?}
+        *///?}
 
         internal fun read(buf: FriendlyByteBuf): T = reader.apply(buf)
 
@@ -114,7 +114,7 @@ object NetUtil {
             /*ServerPlayNetworking.registerGlobalReceiver(type) { payload, context ->
                 context.server().execute { handler.accept(context.player(), payload) }
             }
-             *///?} else {
+            *///?} else {
             ServerPlayNetworking.registerGlobalReceiver(id) { server, player, _, buf, _ ->
                 val payload = reader.apply(buf)
                 server.execute { handler.accept(player, payload) }
@@ -158,7 +158,7 @@ object NetUtil {
         fun <T : Payload> initClientboundPlayReceiver(channel: Channel<T>, handler: Consumer<T>) {
             //? if >= 1.20.5 {
             /*ClientPlayNetworking.registerGlobalReceiver(channel.type) { payload, _ -> handler.accept(payload) }
-             *///?} else {
+            *///?} else {
             ClientPlayNetworking.registerGlobalReceiver(channel.id) { client, _, buf, _ ->
                 val payload = channel.read(buf)
                 client.execute { handler.accept(payload) }

@@ -1,146 +1,124 @@
-package net.justmili.mcl.v1.lib.util.client;
+package net.justmili.mcl.v1.lib.util.client
 
-import com.mojang.blaze3d.platform.Window;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.Camera;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.Gui;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
-import net.minecraft.client.renderer.entity.ItemRenderer;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.client.resources.model.ModelManager;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
+import com.mojang.blaze3d.platform.Window
+import net.fabricmc.api.EnvType
+import net.fabricmc.api.Environment
+import net.minecraft.client.Camera
+import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.Font
+import net.minecraft.client.gui.Gui
+import net.minecraft.client.multiplayer.ClientLevel
+import net.minecraft.client.player.LocalPlayer
+import net.minecraft.client.renderer.GameRenderer
+import net.minecraft.client.renderer.block.BlockRenderDispatcher
+import net.minecraft.client.renderer.entity.ItemRenderer
+import net.minecraft.client.resources.model.BakedModel
+import net.minecraft.client.resources.model.ModelManager
+import net.minecraft.resources.ResourceKey
+import net.minecraft.sounds.SoundEvent
+import net.minecraft.world.entity.LivingEntity
+import net.minecraft.world.entity.player.Player
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.state.BlockState
 
-@SuppressWarnings("unused")
+@Suppress("unused")
 @Environment(EnvType.CLIENT)
-public class GameUtil {
-    public static final Minecraft CLIENT = Minecraft.getInstance();
-    public static final GameRenderer GAME_RENDERER = CLIENT.gameRenderer;
+object GameUtil {
+    val CLIENT: Minecraft = Minecraft.getInstance()
+    val GAME_RENDERER: GameRenderer = CLIENT.gameRenderer
 
-    public static Window getWindow() {
-        return CLIENT.getWindow();
-    }
+    @JvmStatic
+    val window: Window get() = CLIENT.window
 
-    public static int getWidth() {
-        return getWindow().getGuiScaledWidth();
-    }
+    @JvmStatic
+    val width: Int get() = window.guiScaledWidth
 
-    public static int getHeight() {
-        return getWindow().getGuiScaledHeight();
-    }
+    @JvmStatic
+    val height: Int get() = window.guiScaledHeight
 
-    public static Gui getGui() {
-        return CLIENT.gui;
-    }
+    @JvmStatic
+    val gui: Gui get() = CLIENT.gui
 
-    public static boolean shouldHideGui() {
-        return CLIENT.options.hideGui;
-    }
+    @JvmStatic
+    fun shouldHideGui() = CLIENT.options.hideGui
 
-    public static boolean isDebugScreenOn() {
-        return CLIENT.options.renderDebug;
-    }
+    @JvmStatic
+    val isDebugScreenOn get() = CLIENT.options.renderDebug
 
-    public static Font getFont() {
-        return CLIENT.font;
-    }
+    @JvmStatic
+    val font: Font get() = CLIENT.font
 
-    public static Camera getMainCam() {
-        return GAME_RENDERER.getMainCamera();
-    }
+    @JvmStatic
+    val mainCam: Camera get() = GAME_RENDERER.mainCamera
 
-    public static BlockRenderDispatcher getBlockRenderer() {
-        return CLIENT.getBlockRenderer();
-    }
+    @JvmStatic
+    val blockRenderer: BlockRenderDispatcher get() = CLIENT.blockRenderer
 
-    public static BakedModel getBlockModel(BlockState state) {
-        return getBlockRenderer().getBlockModel(state);
-    }
+    @JvmStatic
+    fun getBlockModel(state: BlockState): BakedModel = blockRenderer.getBlockModel(state)
 
-    public static ItemRenderer getItemRenderer() {
-        return CLIENT.getItemRenderer();
-    }
+    @JvmStatic
+    val itemRenderer: ItemRenderer get() = CLIENT.itemRenderer
 
-    public static BakedModel getItemModel(ItemStack stack, Level level, LivingEntity entity, int seed) {
-        return getItemRenderer().getModel(stack, level, entity, seed);
-    }
+    @JvmStatic
+    fun getItemModel(stack: ItemStack, level: Level, entity: LivingEntity, seed: Int): BakedModel = itemRenderer.getModel(stack, level, entity, seed)
 
-    public static BakedModel getItemModel(ItemStack stack) {
-        return getItemRenderer().getModel(stack, null, null, 0);
-    }
+    @JvmStatic
+    fun getItemModel(stack: ItemStack): BakedModel = itemRenderer.getModel(stack, null, null, 0)
 
-    public static ModelManager getModelManager() {
-        return CLIENT.getModelManager();
-    }
+    @JvmStatic
+    val modelManager: ModelManager get() = CLIENT.modelManager
 
-    public static LocalPlayer getPlayer() {
-        return CLIENT.player;
-    }
+    @JvmStatic
+    val player: LocalPlayer? get() = CLIENT.player
 
-    public static ClientLevel getLevel() {
-        return CLIENT.level;
-    }
+    @JvmStatic
+    val level: ClientLevel? get() = CLIENT.level
 
-    public static ResourceKey<Level> getDimension() {
-        if (getPlayer() == null) return Level.OVERWORLD;
-        return getPlayer().level().dimension();
-    }
+    @JvmStatic
+    val dimension: ResourceKey<Level> get() = player?.level()?.dimension() ?: Level.OVERWORLD
 
-    public static boolean isPackLoaded(String pack) {
-        return CLIENT.getResourcePackRepository().isAvailable(pack);
-    }
+    @JvmStatic
+    fun isPackLoaded(pack: String) = CLIENT.resourcePackRepository.isAvailable(pack)
 
-    public static boolean isPackLoaded(String... packs) {
-        for (var pack : packs) {
-            if (isPackLoaded(pack)) return true;
+    @JvmStatic
+    fun isPackLoaded(vararg packs: String): Boolean {
+        for (pack in packs) {
+            if (GameUtil.isPackLoaded(pack)) return true
         }
-        return false;
+        return false
     }
 
-    public static boolean addPackAndTell(String pack) {
-        // Add resource pack and tell if it was loaded or not
-        return CLIENT.getResourcePackRepository().addPack(pack);
+    // Add resource pack and tell if it was loaded or not
+    @JvmStatic
+    fun addPackAndTell(pack: String) = CLIENT.resourcePackRepository.addPack(pack)
+
+    @JvmStatic
+    fun removePack(pack: String) {
+        CLIENT.resourcePackRepository.removePack(pack)
+        reloadPacks()
     }
 
-    public static void removePack(String pack) {
-        CLIENT.getResourcePackRepository().removePack(pack);
-        reloadPacks();
+    @JvmStatic
+    fun reloadPacks() {
+        CLIENT.reloadResourcePacks()
     }
 
-    public static void reloadPacks() {
-        CLIENT.reloadResourcePacks();
-    }
+    @JvmStatic
+    fun isntSurvivalOrHideGui() = !isSurvival || shouldHideGui()
 
-    public static boolean isntSurvivalOrHideGui() {
-        return !isSurvival() || shouldHideGui();
-    }
+    @JvmStatic
+    val isSurvival: Boolean get() = CLIENT.gameMode?.canHurtPlayer() == true && CLIENT.getCameraEntity() is Player
 
-    public static boolean isSurvival() {
-        if (CLIENT.gameMode == null) return false;
-        return CLIENT.gameMode.canHurtPlayer() && CLIENT.getCameraEntity() instanceof Player;
-    }
+    @JvmStatic
+    val isCreative: Boolean get() = player?.isCreative == true
 
-    public static boolean isCreative() {
-        return getPlayer() != null && getPlayer().isCreative();
-    }
+    @JvmStatic
+    val isSpectator: Boolean get() = player?.isSpectator == true
 
-    public static boolean isSpectator() {
-        return getPlayer() != null && getPlayer().isSpectator();
-    }
-
-    public static void playSound(SoundEvent sound, float volume, float pitch) {
-        if (getPlayer() == null) return;
-        getPlayer().playSound(sound, volume, pitch);
+    @JvmStatic
+    fun playSound(sound: SoundEvent, volume: Float, pitch: Float) {
+        player?.playSound(sound, volume, pitch)
     }
 }

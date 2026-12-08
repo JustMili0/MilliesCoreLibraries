@@ -5,7 +5,7 @@ plugins {
     id("dev.kikugie.loom-back-compat")
     id("dslprops-props")
     alias(libs.plugins.publish)
-    kotlin("jvm") version "2.4.21"
+    kotlin("jvm") version "2.5.0"
 }
 
 // DO NOT set group = ...!

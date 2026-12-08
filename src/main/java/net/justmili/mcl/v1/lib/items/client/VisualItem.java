@@ -1,46 +1,63 @@
 package net.justmili.mcl.v1.lib.items.client;
 
+import net.justmili.mcl.v1.lib.util.common.ItemUtil;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.function.Consumer;
+
 //? if >= 26.1.2 {
 /*import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemStackTemplate;
- *///?}
+*///?} else {
+import net.minecraft.client.gui.GuiGraphics;
+//?}
 
 /**
- * A more version-compatible {@link ItemStackTemplate} for rendering item sprites.
+ * A more version-compatible {@code ItemStackTemplate} for rendering item sprites.
  */
+@SuppressWarnings("unused")
 public final class VisualItem {
-    //? if >= 26.1.2 {
-    /*private final ResourceLocation id;
-    private final DataComponentPatch patch;
+    private final ResourceLocation id;
     private final int seed;
     private final int count;
+    private final Consumer<ItemUtil.CustomDataBuilder> data;
     private ItemStack stack = null;
 
     public VisualItem(ResourceLocation id) {
-        this(id, DataComponentPatch.EMPTY, 0, 1);
+        this(id, 0, 1, null);
     }
 
-    public VisualItem(ResourceLocation id, DataComponentPatch patch, int seed, int count) {
+    public VisualItem(ResourceLocation id, int seed, int count) {
+        this(id, seed, count, null);
+    }
+
+    /**
+     * @param data edits the rendered stack's data once when it is created. Can be {@code null}
+     */
+    public VisualItem(ResourceLocation id, int seed, int count, Consumer<ItemUtil.CustomDataBuilder> data) {
         this.id = id;
-        this.patch = patch;
         this.seed = seed;
         this.count = count;
+        this.data = data;
     }
 
-    public void render(GuiGraphicsExtractor graphics, int x, int y) {
-        graphics.item(createItemStack(), x, y, this.seed);
+    public void render(/*? if >= 26.1.2 {*//*GuiGraphicsExtractor*//*?} else {*/GuiGraphics/*?}*/ graphics, int x, int y) {
+        //? if >= 26.1.2 {
+        /*graphics.item(createItemStack(), x, y, this.seed);
+         *///?} else {
+        graphics.renderItem(createItemStack(), x, y, this.seed);
+        //?}
     }
 
     private ItemStack createItemStack() {
         if (this.stack == null) {
-            this.stack = new ItemStack(Holder.direct(
+            //? if >= 26.1.2 {
+            /*this.stack = new ItemStack(Holder.direct(
                 BuiltInRegistries.ITEM.getValue(this.id),
                 DataComponentMap.builder()
                     .set(DataComponents.MAX_STACK_SIZE, 64)
@@ -48,8 +65,13 @@ public final class VisualItem {
                     .build()
             ),
                 this.count,
-                this.patch
+                DataComponentPatch.EMPTY
             );
+            *///?} else {
+            this.stack = new ItemStack(BuiltInRegistries.ITEM./*? if >= 1.21.2 {*//*getValue*//*?} else {*/get/*?}*/(this.id), this.count);
+            //?}
+
+            if (this.data != null) this.data.accept(ItemUtil.customDataOf(this.stack));
         }
 
         return this.stack;
@@ -58,5 +80,4 @@ public final class VisualItem {
     public ResourceLocation id() {
         return this.id;
     }
-     *///?}
 }

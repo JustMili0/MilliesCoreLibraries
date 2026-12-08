@@ -2,85 +2,23 @@ package net.justmili.mcl.v1.lib.util.common
 
 import net.minecraft.core.BlockPos
 import net.minecraft.server.level.ServerLevel
-import net.minecraft.world.InteractionHand
 import net.minecraft.world.effect.MobEffect
 import net.minecraft.world.effect.MobEffectInstance
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.LivingEntity
-import net.minecraft.world.entity.player.Player
-import net.minecraft.world.item.ItemStack
-import net.minecraft.world.item.ItemUtils
-import net.minecraft.world.level.ItemLike
 import net.minecraft.world.level.Level
 import net.minecraft.world.phys.AABB
 import java.util.function.Predicate
 
 //? if >= 1.20.5 {
 /*import net.minecraft.core.Holder
- *///?}
+*///?}
 
 /**
  * Shorthand helpers for entities.
  */
 @Suppress("UNUSED")
 object EntityUtil {
-
-    /**
-     * Shrinks the stack the entity is holding.
-     *
-     * Does nothing for players in creative.
-     *
-     * @param entity target entity
-     * @param hand   hand in which the entity holds the item
-     * @param count  how many items to remove from the stack. Defaults to `1`
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun useHeld(entity: LivingEntity, hand: InteractionHand, count: Int = 1) {
-        val stack = entity.getItemInHand(hand)
-        //? if >= 1.20.5 {
-        /*stack.consume(count, entity)
-        *///?} else {
-        if (entity is Player && entity.abilities.instabuild) return
-        stack.shrink(count)
-        //?}
-    }
-
-    /**
-     * Shrinks the stack the entity is holding by one and gives a result item.
-     *
-     * For players the result is placed in the used slot if it empties,
-     * otherwise in the next available slot or dropped if the inventory is full.
-     * Other entities only receive the result if the used slot empties, unless [dropIfHandOccupied] is set.
-     *
-     * @param entity             target entity
-     * @param hand               hand in which the entity holds the item
-     * @param result             result of using the held stack
-     * @param dropIfHandOccupied whether non-player entities drop the result if the used slot doesn't empty. Defaults to `false`
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun useHeldWithResult(entity: LivingEntity, hand: InteractionHand, result: ItemLike, dropIfHandOccupied: Boolean = false) {
-        val held = entity.getItemInHand(hand)
-        if (held.isEmpty) return
-
-        val stack = ItemStack(result)
-        if (entity is Player) {
-            entity.setItemInHand(hand, ItemUtils.createFilledResult(held, entity, stack))
-            return
-        }
-
-        held./*? if >= 1.20.5 {*//*consume(1, entity)*//*?} else {*/shrink(1)/*?}*/
-        if (held.isEmpty) {
-            entity.setItemInHand(hand, stack)
-        } else if (dropIfHandOccupied) {
-            //? if >= 1.21.2 {
-            /*(entity.level() as? ServerLevel)?.let { entity.spawnAtLocation(it, stack) }
-            *///?} else {
-            entity.spawnAtLocation(stack)
-            //?}
-        }
-    }
 
     /**
      * Applies an effect to the target entity.
@@ -119,7 +57,7 @@ object EntityUtil {
         if (level !is ServerLevel) return
         //? if >= 1.21.2 {
         /*entity.teleportTo(level, x + 0.5, y, z + 0.5, emptySet(), yRot, xRot, resetCameraToBody)
-           */ //?} else {
+        *///?} else {
         entity.teleportTo(level, x + 0.5, y, z + 0.5, emptySet(), yRot, xRot)
         //?}
     }
@@ -133,6 +71,22 @@ object EntityUtil {
     @JvmOverloads
     fun teleport(entity: LivingEntity, level: Level, pos: BlockPos, yRot: Float = entity.yRot, xRot: Float = entity.xRot, resetCameraToBody: Boolean = true) {
         teleport(entity, level, pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble(), yRot, xRot, resetCameraToBody)
+    }
+
+    /**
+     * Checks if a block would collide with [boundingBox] after moving it.
+     *
+     * The offsets are fractions of the box's size on that axis, not blocks.
+     *
+     * @param entity      the entity the collisions are checked for
+     * @param boundingBox the box to check
+     * @param offsetX     the offset along X, as a fraction of the box's width
+     * @param offsetY     the offset along Y, as a fraction of the box's height
+     * @param offsetZ     the offset along Z, as a fraction of the box's depth
+     */
+    @JvmStatic
+    fun hasBlockCollision(entity: Entity, boundingBox: AABB, offsetX: Double, offsetY: Double, offsetZ: Double): Boolean {
+        return entity.level().getBlockCollisions(entity, boundingBox.move(offsetX * boundingBox.xsize, offsetY * boundingBox.ysize, offsetZ * boundingBox.zsize)).iterator().hasNext()
     }
 
     /**
@@ -151,22 +105,6 @@ object EntityUtil {
     @JvmStatic
     fun isTouchingCeiling(entity: Entity): Boolean {
         return hasBlockCollision(entity, entity.boundingBox, 0.0, 0.01, 0.0)
-    }
-
-    /**
-     * Checks if a block would collide with [boundingBox] after moving it.
-     *
-     * The offsets are fractions of the box's size on that axis, not blocks.
-     *
-     * @param entity      the entity the collisions are checked for
-     * @param boundingBox the box to check
-     * @param offsetX     the offset along X, as a fraction of the box's width
-     * @param offsetY     the offset along Y, as a fraction of the box's height
-     * @param offsetZ     the offset along Z, as a fraction of the box's depth
-     */
-    @JvmStatic
-    fun hasBlockCollision(entity: Entity, boundingBox: AABB, offsetX: Double, offsetY: Double, offsetZ: Double): Boolean {
-        return entity.level().getBlockCollisions(entity, boundingBox.move(offsetX * boundingBox.xsize, offsetY * boundingBox.ysize, offsetZ * boundingBox.zsize)).iterator().hasNext()
     }
 
     /**

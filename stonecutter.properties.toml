@@ -3,14 +3,14 @@ mod.id = "corelibs"
 mod.name = "Millie's Core Libraries"
 mod.archives_base_name = "CoreLibs"
 mod.group = "net.justmili.corelibs"
-mod.version = "0.3.42b"
+mod.version = "0.3.43b"
 mod.description = "Core elements of JustMili's and Lumynity Stuios' mods"
 mod.license = "MIT"
 mod.authors = "JustMili"
 
 loomx.loom_version = "1.18-SNAPSHOT"
 deps.fabric_loader = "0.20.1"
-deps.kotlin = "1.14.2+kotlin.2.4.21"
+deps.kotlin = "1.14.4+kotlin.2.5.0"
 
 ["1.20.1"]
 mod.mc_compat = "1.20.1"
