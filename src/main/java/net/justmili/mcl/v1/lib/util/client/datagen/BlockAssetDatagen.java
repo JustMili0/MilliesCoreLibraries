@@ -524,6 +524,18 @@ public class BlockAssetDatagen {
     Dropper
     Composter
     Bell
+    Decorated Pot
+    Hanging Sign
+    Heavy Core
+    Sculk Sensor
+    Straw Bed
+    Lightning Rod
+    Shelf Mushroom
+    Turtle Egg
+    Sniffer Egg
+    Pale Moss Carpet
+    Torches
+    Copper Chains (?
 
     And more O/-<
      */
