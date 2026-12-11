@@ -536,6 +536,7 @@ public class BlockAssetDatagen {
     Pale Moss Carpet
     Torches
     Copper Chains (?
+    Shelves
 
     And more O/-<
      */
