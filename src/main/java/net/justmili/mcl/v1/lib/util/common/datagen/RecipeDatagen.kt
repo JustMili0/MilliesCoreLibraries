@@ -1,6 +1,6 @@
 package net.justmili.mcl.v1.lib.util.common.datagen
 
-import net.justmili.mcl.v1.lib.util.common.IdUtil.parse
+import net.justmili.mcl.v1.lib.util.common.IdUtil
 import net.minecraft.advancements.critereon.InventoryChangeTrigger
 import net.minecraft.data.recipes.*
 import net.minecraft.resources.ResourceLocation
@@ -14,59 +14,48 @@ import java.util.function.Consumer
 class RecipeDatagen(private val modId: String, private val consumer: Consumer<FinishedRecipe>) {
 
     // Helpers
-    private fun output(item: Item): ResourceLocation {
-        return parse(modId, getItemName(item))
-    }
+    private fun asId(path: String): ResourceLocation = IdUtil.parse(modId, path)
 
-    private fun outputFrom(input: Item, output: Item): ResourceLocation {
-        return parse(modId, getItemName(output) + "_from_" + getItemName(input))
-    }
+    private fun output(item: ItemLike): ResourceLocation = asId(getItemName(item))
 
-    private fun outputFromProcess(input: Item, output: Item, processType: String): ResourceLocation {
-        return parse(modId, getItemName(output) + "_from_" + getItemName(input) + processType)
-    }
+    private fun outputFrom(input: Item, output: ItemLike): ResourceLocation = asId(getItemName(output) + "_from_" + getItemName(input))
+
+    private fun outputFromProcess(input: Item, output: ItemLike, processType: String): ResourceLocation = asId(getItemName(output) + "_from_" + getItemName(input) + processType)
 
     // Utils
-    fun shapeless(category: RecipeCategory, output: Item, customIdPath: String?, vararg inputs: Item) {
+    fun shapeless(category: RecipeCategory, output: ItemLike, customIdPath: String?, vararg inputs: Item) {
         shapeless(category, output, customIdPath, 1, *inputs)
     }
 
-    fun shapeless(category: RecipeCategory, output: Item, customIdPath: String?, outCount: Int, vararg inputs: Item) {
+    fun shapeless(category: RecipeCategory, output: ItemLike, customIdPath: String?, outCount: Int, vararg inputs: Item) {
         val itemName = getItemName(output)
         val path = customIdPath ?: if (inputs.size == 1) itemName else "${itemName}_from_${inputs.joinToString("_and_") { getItemName(it) }}"
-        shapeless(category, output, parse(modId, path), outCount, inputs)
+        shapeless(category, output, asId(path), outCount, inputs)
     }
 
-    private fun shapeless(category: RecipeCategory, output: Item, id: ResourceLocation, outCount: Int, inputs: Array<out Item>) {
+    private fun shapeless(category: RecipeCategory, output: ItemLike, id: ResourceLocation, outCount: Int, inputs: Array<out Item>) {
         val builder = ShapelessRecipeBuilder.shapeless(category, output, outCount)
         for (input in inputs) builder.requires(input)
         builder.unlockedBy(hasItem(inputs[0]), has(inputs[0])).save(consumer, id)
     }
 
-    fun shaped2x2(category: RecipeCategory, material: Item, output: Item, outCount: Int) {
+    fun shaped2x2(category: RecipeCategory, material: Item, output: ItemLike, outCount: Int) {
         ShapedRecipeBuilder.shaped(category, output, outCount)
             .define('#', material)
             .pattern("##")
             .pattern("##")
             .unlockedBy(hasItem(material), has(material))
-            .save(consumer, parse(modId, getItemName(output)))
+            .save(consumer, asId(getItemName(output)))
     }
 
-    fun shaped3x3(category: RecipeCategory, material: Item, output: Item, outCount: Int) {
+    fun shaped3x3(category: RecipeCategory, material: ItemLike, output: ItemLike, outCount: Int) {
         ShapedRecipeBuilder.shaped(category, output, outCount)
             .define('#', material)
             .pattern("###")
             .pattern("###")
             .pattern("###")
             .unlockedBy(hasItem(material), has(material))
-            .save(consumer, parse(modId, getItemName(output)))
-    }
-
-    fun planks(log: Item, planks: Item) {
-        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, planks, 4)
-            .requires(log)
-            .unlockedBy(hasItem(log), has(log))
-            .save(consumer, parse(modId, getItemName(planks)))
+            .save(consumer, asId(getItemName(output)))
     }
 
     fun planksFromLogs(log: Item, planks: Item) {
@@ -76,11 +65,18 @@ class RecipeDatagen(private val modId: String, private val consumer: Consumer<Fi
             .save(consumer, outputFrom(log, planks))
     }
 
-    fun planksFromWood(wood: Item, planks: Item) {
+    fun woodFromLogs(log: Item, wood: Item) {
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, wood, 3)
+            .requires(log)
+            .unlockedBy(hasItem(log), has(log))
+            .save(consumer, outputFrom(log, wood))
+    }
+
+    fun planks(log: Item, planks: Item) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.BUILDING_BLOCKS, planks, 4)
-            .requires(wood)
-            .unlockedBy(hasItem(wood), has(wood))
-            .save(consumer, outputFrom(wood, planks))
+            .requires(log)
+            .unlockedBy(hasItem(log), has(log))
+            .save(consumer, asId(getItemName(planks)))
     }
 
     fun stairs(material: Item, stairs: Item) {
@@ -159,64 +155,66 @@ class RecipeDatagen(private val modId: String, private val consumer: Consumer<Fi
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, dyed)
             .requires(item).requires(dye)
             .unlockedBy(hasItem(dye), has(dye))
-            .save(consumer, parse(modId, getItemName(dyed) + "_from_dying"))
+            .save(consumer, asId(getItemName(dyed) + "_from_dying"))
     }
 
     fun dyeItem(items: TagKey<Item>, dye: Item, dyed: Item) {
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, dyed)
             .requires(items).requires(dye)
             .unlockedBy(hasItem(dye), has(dye))
-            .save(consumer, parse(modId, getItemName(dyed) + "_from_dying"))
+            .save(consumer, asId(getItemName(dyed) + "_from_dying"))
     }
 
+    // TODO: Add "customIdPath: String?" overrides to Processing recipes
     @JvmOverloads
-    fun smelt(input: Item, output: Item, exp: Float, cookingTime: Int = 200) {
-        SimpleCookingRecipeBuilder.smelting(Ingredient.of(input), RecipeCategory.MISC, output, exp, cookingTime)
+    fun smelt(category: RecipeCategory, input: Item, output: ItemLike, exp: Float, cookingTime: Int = 200) {
+        SimpleCookingRecipeBuilder.smelting(Ingredient.of(input), category, output, exp, cookingTime)
             .unlockedBy(hasItem(input), has(input))
             .save(consumer, outputFromProcess(input, output, "_smelting"))
     }
 
     @JvmOverloads
-    fun blast(input: Item, output: Item, exp: Float, cookingTime: Int = 100) {
+    fun blast(input: Item, output: ItemLike, exp: Float, cookingTime: Int = 100) {
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(input), RecipeCategory.MISC, output, exp, cookingTime)
             .unlockedBy(hasItem(input), has(input))
             .save(consumer, outputFromProcess(input, output, "_blasting"))
     }
 
     @JvmOverloads
-    fun smoke(input: Item, output: Item, exp: Float, cookingTime: Int = 100) {
-        SimpleCookingRecipeBuilder.smoking(Ingredient.of(input), RecipeCategory.MISC, output, exp, cookingTime)
+    fun smoke(input: Item, output: ItemLike, exp: Float, cookingTime: Int = 100) {
+        SimpleCookingRecipeBuilder.smoking(Ingredient.of(input), RecipeCategory.FOOD, output, exp, cookingTime)
             .unlockedBy(hasItem(input), has(input))
             .save(consumer, outputFromProcess(input, output, "_smoking"))
     }
 
     @JvmOverloads
-    fun campfire(input: Item, output: Item, exp: Float, cookingTime: Int = 600) {
+    fun campfire(input: Item, output: ItemLike, exp: Float, cookingTime: Int = 600) {
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(input), RecipeCategory.FOOD, output, exp, cookingTime)
             .unlockedBy(hasItem(input), has(input))
             .save(consumer, outputFromProcess(input, output, "_campfire_cooking"))
     }
 
     @JvmOverloads
-    fun cut(input: Item, output: Item, resultCount: Int = 1) {
+    fun cut(input: Item, output: ItemLike, resultCount: Int = 1) {
         SingleItemRecipeBuilder.stonecutting(Ingredient.of(input), RecipeCategory.BUILDING_BLOCKS, output, resultCount)
             .unlockedBy(hasItem(input), has(input))
             .save(consumer, outputFromProcess(input, output, "_stonecutting"))
     }
 
-    fun smithing(base: Item, addition: Item, template: Item, category: RecipeCategory, result: Item) {
+    fun smithing(category: RecipeCategory, base: Item, addition: Item, template: Item, result: Item) {
         SmithingTransformRecipeBuilder.smithing(Ingredient.of(template), Ingredient.of(base), Ingredient.of(addition), category, result)
             .unlocks(hasItem(addition), has(addition))
             .save(consumer, outputFromProcess(base, result, "_smithing"))
     }
 
     companion object {
+
         @JvmStatic
         fun has(itemLike: ItemLike): InventoryChangeTrigger.TriggerInstance = InventoryChangeTrigger.TriggerInstance.hasItems(itemLike)
 
         @JvmStatic
-        fun hasItem(item: Item): String = "has_" + getItemName(item)
+        fun hasItem(itemLike: ItemLike): String = "has_" + getItemName(itemLike)
 
-        private fun getItemName(item: Item): String = RecipeProvider.getItemName(item)
+        private fun getItemName(itemLike: ItemLike): String = RecipeProvider.getItemName(itemLike)
     }
 }

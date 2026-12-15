@@ -1,4 +1,4 @@
-package net.justmili.mcl.v1.lib.configscreen;
+package net.justmili.mcl.v1.lib.config.screen;
 
 /// Use MScreenBuilder instead
 @Deprecated(since = "corelibs:0.0.1b")

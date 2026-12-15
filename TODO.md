@@ -8,26 +8,25 @@
 - Rewrite config from `v1.config` to `v2.config`
   - [APPELS, WIP] Add full TOML support (including for old file conversion)
 - [EVERYONE] Finish all the events
-- [MILLIE] Finish reworking data generation utils
-- [EVERYONE] Port everything to all versions
+- [MILLIE, VIVI] Finish reworking data generation utils
+- [EVERYONE] Adapt all code with stonecutter to run on all versions
   - Additionally exclude some files from being included in some jars at all
 
 # TODO (EARLY BETA)
-- Add custom feature builder (Mostly for Under The Stars)
-- Add DFU id/namespace porter(?)
-- Rework most util classes, attempt optimizations, add a bit more functionality to all
-- Add Javadocs, proper comments, write documentation
-- ADD AN ICON
+- [MILLIE] Implement/intergrate BluSpring's DataFixerAPI when told it's done
+- [MILLIE, WIP] Rework most util classes, attempt optimizations, add a bit more functionality to all
+- [EVERYONE, WIP] Write Javadocs, KDocs and comments to better document the code
+- [POLLO] ADD AN ICON
 
 # TODO (RELEASE ALPHA)
-- Add Terrain Adapter util (read comment in `v2.terrain.TerrainAdapter`)
+- [APPELS] Add Terrain Adapter util (read comment in `v1.lib.util.common.TerrainAdapter`)
 - Add a Screen lib for easy screen creation 
   - Easy enabling/disabling and adding screen elements
   - Similar builder layout to Config Lib
 - [REQUIRES CONFIG AND SCREEN LIB FINISHED] Add a proper config screen for Core Libs for our config
 
 # TODO (RELEASE BETA)
-- Complete utils by adding as much functionality as possible by turning repetitive code from across multiple projects into utils
+- Add own version of terrablender because fuck you I want fewer dependencies
 
 # TODO (FULL RELEASE)
-- Finish `docs.lumynitystudios.net` for more documentation
+- Create `docs.lumynitystudios.net` for proper documentation

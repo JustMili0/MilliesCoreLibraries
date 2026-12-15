@@ -1,4 +1,4 @@
-package net.justmili.mcl.v2.lib.terrain
+package net.justmili.mcl.v1.lib.util.common
 
 class TerrainAdapter {
     // TODO: Implement.

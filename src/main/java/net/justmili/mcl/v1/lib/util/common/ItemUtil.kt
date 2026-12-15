@@ -16,37 +16,32 @@ import java.util.function.Predicate
 
 //? if >= 26.3 {
 /*import net.minecraft.util.Prediction
-*/ //?}
+*///?}
 //? if >= 1.21.2 {
 /*import net.minecraft.server.level.ServerLevel
-*/ //?}
+*///?}
 //? if >= 1.20.5 {
 /*import net.minecraft.core.component.DataComponentType
 import net.minecraft.core.component.DataComponents
 import net.minecraft.world.item.component.CustomData
-*/ //?}
+*///?}
 
 @Suppress("UNUSED")
 object ItemUtil {
 
     @JvmStatic
-    fun give(player: ServerPlayer, stack: ItemStack) {
-        player.inventory.placeItemBackInInventory(stack/*? if >= 26.3 {*//*, Prediction.PREDICTED*//*?}*/)
+    fun ServerPlayer.give(stack: ItemStack) {
+        this.inventory.placeItemBackInInventory(stack/*? if >= 26.3 {*//*, Prediction.PREDICTED*//*?}*/)
     }
 
     /**
      * Removes one item from the first stack in a player's inventory that matches [itemTest].
      *
-     * Searches the hotbar and main inventory first, then armor and offhand.
-     *
-     * @param player   target player
-     * @param itemTest [ItemStack] match predicate
-     *
      * @return `true` if an item was removed, `false` if no stack matched
      */
     @JvmStatic
-    fun removeFirst(player: ServerPlayer, itemTest: Predicate<ItemStack>): Boolean {
-        val inventory = player.inventory
+    fun ServerPlayer.removeFirst(itemTest: Predicate<ItemStack>): Boolean {
+        val inventory = this.inventory
         for (slot in 0 until inventory.containerSize) {
             val stack = inventory.getItem(slot)
             if (stack.isEmpty || !itemTest.test(stack)) continue
