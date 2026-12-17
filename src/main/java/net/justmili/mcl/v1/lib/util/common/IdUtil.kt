@@ -1,6 +1,7 @@
 package net.justmili.mcl.v1.lib.util.common
 
 import com.mojang.datafixers.util.Either
+import net.justmili.mcl.v0.common.util.dfu.Either3
 import net.minecraft.core.Holder
 import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation
@@ -46,13 +47,17 @@ object IdUtil {
      * Creates a holder predicate that matches [idOrTagOrTest] from provided [ResourceLocation], [TagKey] or holder [Predicate].
      */
     @JvmStatic
-    fun <T> isIdOrTagOrTest(idOrTagOrTest: Either<Either<ResourceLocation, TagKey<T>>, Predicate<Holder<T>>>): Predicate<Holder<T>> = idOrTagOrTest.map<Predicate<Holder<T>>>({ isIdOrTag(it) }, { it })
+    fun <T> isIdOrTagOrTest(idOrTagOrTest: Either3<ResourceLocation, TagKey<T>, Predicate<Holder<T>>>): Predicate<Holder<T>> {
+        return idOrTagOrTest.map<Predicate<Holder<T>>>( { id -> Predicate<Holder<T>> { it.`is`(id) } }, { tag -> Predicate<Holder<T>> { it.`is`(tag) } }, { it })
+    }
 
     /**
      * Creates a holder predicate that matches [keyOrTagOrTest] from provided [ResourceKey], [TagKey] or holder [Predicate].
      */
     @JvmStatic
-    fun <T> isKeyOrTagOrTest(keyOrTagOrTest: Either<Either<ResourceKey<T>, TagKey<T>>, Predicate<Holder<T>>>): Predicate<Holder<T>> = keyOrTagOrTest.map<Predicate<Holder<T>>>({ isKeyOrTag(it) }, { it })
+    fun <T> isKeyOrTagOrTest(keyOrTagOrTest: Either3<ResourceKey<T>, TagKey<T>, Predicate<Holder<T>>>): Predicate<Holder<T>> {
+        return keyOrTagOrTest.map<Predicate<Holder<T>>>({ key -> Predicate<Holder<T>> { it.`is`(key) } }, { tag -> Predicate<Holder<T>> { it.`is`(tag) } }, { it })
+    }
 
     /**
      * Creates an id from a namespace and a path.

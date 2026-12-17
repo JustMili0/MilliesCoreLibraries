@@ -1,7 +1,7 @@
 package net.justmili.mcl.v1.lib.util.common
 
-import com.mojang.datafixers.util.Either
 import com.mojang.datafixers.util.Pair
+import net.justmili.mcl.v0.common.util.dfu.Either3
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Holder
 import net.minecraft.resources.ResourceKey
@@ -30,7 +30,7 @@ object LevelUtil {
      */
     @JvmStatic
     @JvmOverloads
-    fun getClosestBiome(level: ServerLevel, origin: BlockPos, idOrTagOrBiomeTest: Either<Either<ResourceKey<Biome>, TagKey<Biome>>, Predicate<Holder<Biome>>>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? {
+    fun getClosestBiome(level: ServerLevel, origin: BlockPos, idOrTagOrBiomeTest: Either3<ResourceKey<Biome>, TagKey<Biome>, Predicate<Holder<Biome>>>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? {
         return level.findClosestBiome3d(IdUtil.isKeyOrTagOrTest(idOrTagOrBiomeTest), origin, radius, horizontalStep, verticalStep)
     }
 }
