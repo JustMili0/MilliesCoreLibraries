@@ -1,9 +1,11 @@
 package net.justmili.mcl.v1.lib.util.server;
 
+import com.mojang.datafixers.util.Either;
+import net.justmili.mcl.v1.lib.util.common.Text;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.*;
 import net.minecraft.server.bossevents.CustomBossEvents;
@@ -76,8 +78,8 @@ public class Servers {
         return getPlayerList(player.server).isOp(player.getGameProfile());
     }
 
-    public static void broadcast(MinecraftServer server, Component component, boolean overlayAboveHud) {
-        getPlayerList(server).broadcastSystemMessage(component, overlayAboveHud);
+    public static void broadcast(MinecraftServer server, Either<MutableComponent, String> message, boolean overlayAboveHud) {
+        getPlayerList(server).broadcastSystemMessage(Text.toLiteral(message), overlayAboveHud);
     }
 
     public static void kickUnwhitelisted(MinecraftServer server) {

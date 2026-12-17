@@ -11,6 +11,8 @@ import net.minecraft.server.MinecraftServer
 import net.minecraft.server.level.ServerPlayer
 import java.util.function.*
 import java.util.function.Function
+import kotlin.Boolean
+import kotlin.Suppress
 
 //? if >= 1.20.5 {
 /*import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry

@@ -1,5 +1,6 @@
 package net.justmili.mcl.v1.lib.util.common
 
+import com.mojang.datafixers.util.Either
 import net.justmili.mcl.v2.lib.util.common.Maths
 import net.minecraft.advancements.Advancement
 import net.minecraft.advancements.AdvancementProgress
@@ -119,29 +120,15 @@ object PlayerUtil {
      * Sends a message as [player] to everyone on the server.
      *
      * @param player        source player
-     * @param component     message component
+     * @param message       message to send
      * @param boundChatType how the message is formatted and named, see [ChatType.bind]. Defaults to normal chat, named after [player]
      * @param filter        decides per receiving player whether they get the filtered version of the message. Defaults to vanilla's rule, which is text filtering enabled
      */
     @JvmStatic
     @JvmOverloads
-    fun sendChatMessage(player: ServerPlayer, component: Component, boundChatType: ChatType.Bound = ChatType.bind(ChatType.CHAT, player), filter: Predicate<ServerPlayer> = Predicate { player.shouldFilterMessageTo(it) }) {
-        val chatMessage = PlayerChatMessage.unsigned(player.uuid, component.string).withUnsignedContent(component)
+    fun sendChatMessage(player: ServerPlayer, message: Either<MutableComponent, String>, boundChatType: ChatType.Bound = ChatType.bind(ChatType.CHAT, player), filter: Predicate<ServerPlayer> = Predicate { player.shouldFilterMessageTo(it) }) {
+        val chatMessage = PlayerChatMessage.unsigned(player.uuid, Text.toString(message)).withUnsignedContent(Text.toLiteral(message))
         player.server.playerList.broadcastChatMessage(chatMessage, filter, player, boundChatType)
-    }
-
-    /**
-     * Sends a plain text message as [player] to everyone on the server.
-     *
-     * @param player        source player
-     * @param string        message string
-     * @param boundChatType how the message is formatted and named, see [ChatType.bind]. Defaults to normal chat, named after [player]
-     * @param filter        decides per receiving player whether they get the filtered version of the message. Defaults to vanilla's rule, which is text filtering enabled
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun sendChatMessage(player: ServerPlayer, string: String, boundChatType: ChatType.Bound = ChatType.bind(ChatType.CHAT, player), filter: Predicate<ServerPlayer> = Predicate { player.shouldFilterMessageTo(it) }) {
-        sendChatMessage(player, Component.literal(string), boundChatType, filter)
     }
 
     /**

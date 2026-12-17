@@ -1,9 +1,11 @@
 package net.justmili.mcl.v1.lib.util.common
 
+import com.mojang.datafixers.util.Either
 import net.justmili.mcl.v1.lib.util.server.Servers
 import net.justmili.mcl.v2.lib.util.common.Maths
+import net.minecraft.ChatFormatting
 import net.minecraft.commands.CommandSourceStack
-import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.MutableComponent
 import net.minecraft.server.MinecraftServer
 
 //? if >= 1.21.11 {
@@ -32,72 +34,36 @@ object CommandUtil {
      * Sends a message to the command source.
      *
      * @param source       target command source
-     * @param component    message component
+     * @param message      message to send
      * @param allowLogging whether the message is also sent to server operators and logs. Defaults to `true`
      */
     @JvmStatic
     @JvmOverloads
-    fun sendOk(source: CommandSourceStack, component: Component, allowLogging: Boolean = true) {
-        source.sendSuccess({ component }, allowLogging)
-    }
-
-    /**
-     * Sends a plain text message to the command source.
-     *
-     * @param source       target command source
-     * @param string       message string
-     * @param allowLogging whether the message is also sent to server operators and logs. Defaults to `true`
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun sendOk(source: CommandSourceStack, string: String, allowLogging: Boolean = true) {
-        sendOk(source, Component.literal(string), allowLogging)
+    fun sendOk(source: CommandSourceStack, message: Either<MutableComponent, String>, allowLogging: Boolean = true) {
+        source.sendSuccess({ Text.toLiteral(message) }, allowLogging)
     }
 
     /**
      * Sends a failure message to the command source.
      *
-     * @param source    target command source
-     * @param component message component
+     * @param source  target command source
+     * @param message message to send
      */
     @JvmStatic
-    fun sendFail(source: CommandSourceStack, component: Component) {
-        source.sendFailure(component)
-    }
-
-    /**
-     * Sends a plain text failure message to the command source.
-     *
-     * @param source target command source
-     * @param string message string
-     */
-    @JvmStatic
-    fun sendFail(source: CommandSourceStack, string: String) {
-        sendFail(source, Component.literal(string))
+    fun sendFail(source: CommandSourceStack, message: Either<MutableComponent, String>) {
+        source.sendFailure(Text.toLiteral(message).withStyle(ChatFormatting.RED))
     }
 
     /**
      * Sends a system message to everyone on the server.
      *
      * @param server          target server
-     * @param component       message component
+     * @param message         message to send
      * @param overlayAboveHud whether the message appears as an overlay above the hotbar
      */
     @JvmStatic
-    fun broadcast(server: MinecraftServer, component: Component, overlayAboveHud: Boolean = false) {
-        Servers.broadcast(server, component, overlayAboveHud)
-    }
-
-    /**
-     * Sends a plain text system message to everyone on the server.
-     *
-     * @param server          target server
-     * @param string          message string
-     * @param overlayAboveHud whether the message appears as an overlay above the hotbar
-     */
-    @JvmStatic
-    fun broadcast(server: MinecraftServer, string: String, overlayAboveHud: Boolean = false) {
-        broadcast(server, Component.literal(string), overlayAboveHud)
+    fun broadcast(server: MinecraftServer, message: Either<MutableComponent, String>, overlayAboveHud: Boolean = false) {
+        Servers.broadcast(server, message, overlayAboveHud)
     }
 
     /**

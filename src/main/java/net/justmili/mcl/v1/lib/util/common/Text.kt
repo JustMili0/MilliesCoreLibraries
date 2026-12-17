@@ -1,5 +1,6 @@
 package net.justmili.mcl.v1.lib.util.common
 
+import com.mojang.datafixers.util.Either
 import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
@@ -9,9 +10,6 @@ import net.minecraft.network.chat.MutableComponent
  */
 @Suppress("UNUSED")
 object Text {
-
-    @JvmStatic
-    fun empty() = ""
 
     /**
      * Creates a literal text component.
@@ -72,6 +70,24 @@ object Text {
      */
     @JvmStatic
     fun translateWithFallback(string: String, fallback: String, vararg args: Any?): MutableComponent = Component.translatableWithFallback(string, fallback, *args)
+
+    /**
+     * Converts [text] to a string if provided a component, otherwise returns the string.
+     */
+    @JvmStatic
+    fun toString(text: Either<MutableComponent, String>): String = text.map({ it.string }, { it })
+
+    /**
+     * Converts [text] to a literal component if provided a string, otherwise returns the component.
+     */
+    @JvmStatic
+    fun toLiteral(text: Either<MutableComponent, String>): MutableComponent = text.map({ it }, { Component.literal(it) })
+
+    /**
+     * Converts [text] to a translatable component if provided a string, otherwise returns the component.
+     */
+    @JvmStatic
+    fun toLang(text: Either<MutableComponent, String>): MutableComponent = text.map({ it }, { Component.translatable(it) })
 
     private fun parseArgs(string: String, vararg args: Any?) = if (args.isEmpty()) string else string.format(*args)
 }

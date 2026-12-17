@@ -66,7 +66,7 @@ object ItemUtil {
         val stack = entity.getItemInHand(hand)
         //? if >= 1.20.5 {
         /*stack.consume(count, entity)
-        */ //?} else {
+        *///?} else {
         if (entity is Player && entity.abilities.instabuild) return
         stack.shrink(count)
         //?}
@@ -102,7 +102,7 @@ object ItemUtil {
         } else if (dropIfHandOccupied) {
             //? if >= 1.21.2 {
             /*(entity.level() as? ServerLevel)?.let { entity.spawnAtLocation(it, stack) }
-            */ //?} else {
+            *///?} else {
             entity.spawnAtLocation(stack)
             //?}
         }
@@ -123,7 +123,7 @@ object ItemUtil {
         fun has(type: DataComponentType<*>): Boolean = stack.has(type)
 
         fun remove(type: DataComponentType<*>) = apply { stack.remove(type) }
-        */ //?} else {
+        *///?} else {
         @Suppress("UNCHECKED_CAST")
         fun <T : Any> get(key: String, fallback: T): T {
             val tag = copy()
@@ -170,7 +170,7 @@ object ItemUtil {
         fun edit(action: Consumer<CompoundTag>) = apply {
             //? if >= 1.20.5 {
             /*CustomData.update(DataComponents.CUSTOM_DATA, stack, action)
-            */ //?} else {
+            *///?} else {
             val tag = stack.tag ?: CompoundTag()
             action.accept(tag)
             stack.tag = if (tag.isEmpty) null else tag

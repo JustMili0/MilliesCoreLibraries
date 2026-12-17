@@ -17,30 +17,20 @@ import java.util.function.Predicate
 object LevelUtil {
 
     /**
-     * Finds the closest biome that matches [biomeTest], searching outward from [origin].
+     * Finds the closest biome that matches [idOrTagOrBiomeTest], searching outward from [origin].
      *
-     * @param level          target level
-     * @param origin         search origin position
-     * @param biomeTest      biome matching predicate
-     * @param radius         max search radius from origin. Defaults to `6400`
-     * @param horizontalStep block distance between sampled horizontal positions. Defaults to `32`
-     * @param verticalStep   block distance between sampled vertical positions. Defaults to `64`
+     * @param level              target level
+     * @param origin             search origin position
+     * @param idOrTagOrBiomeTest biome id, tag or match predicate
+     * @param radius             max search radius from origin. Defaults to `6400`
+     * @param horizontalStep     block distance between sampled horizontal positions. Defaults to `32`
+     * @param verticalStep       block distance between sampled vertical positions. Defaults to `64`
      *
      * @return position and biome of the closest match, `null` if none is found within [radius]
      */
     @JvmStatic
     @JvmOverloads
-    fun getClosestBiome(level: ServerLevel, origin: BlockPos, biomeTest: Predicate<Holder<Biome>>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? {
-        return level.findClosestBiome3d(biomeTest, origin, radius, horizontalStep, verticalStep)
-    }
-
-    /**
-     * Finds the closest biome by [idOrTag], searching outward from [origin]. See [getClosestBiome] with a predicate.
-     */
-    @JvmStatic
-    @JvmOverloads
-    fun getClosestBiome(level: ServerLevel, origin: BlockPos, idOrTag: Either<ResourceKey<Biome>, TagKey<Biome>>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? {
-        val biomeTest = idOrTag.map({ id -> Predicate<Holder<Biome>> { it.`is`(id) } }, { tag -> Predicate<Holder<Biome>> { it.`is`(tag) } })
-        return getClosestBiome(level, origin, biomeTest, radius, horizontalStep, verticalStep)
+    fun getClosestBiome(level: ServerLevel, origin: BlockPos, idOrTagOrBiomeTest: Either<Either<ResourceKey<Biome>, TagKey<Biome>>, Predicate<Holder<Biome>>>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? {
+        return level.findClosestBiome3d(IdUtil.isKeyOrTagOrTest(idOrTagOrBiomeTest), origin, radius, horizontalStep, verticalStep)
     }
 }

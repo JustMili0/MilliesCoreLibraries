@@ -10,6 +10,9 @@ import net.minecraft.world.item.crafting.Ingredient
 import net.minecraft.world.level.ItemLike
 import java.util.function.Consumer
 
+/**
+ * Shorthand helpers for recipe data generation.
+ */
 @Suppress("unused")
 class RecipeDatagen(private val modId: String, private val consumer: Consumer<FinishedRecipe>) {
 

@@ -8,7 +8,10 @@ import net.justmili.mcl.v1.api.datagen.LenientGetter
 import net.minecraft.core.HolderLookup
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.*
+import net.minecraft.data.worldgen.BiomeDefaultFeatures
+import net.minecraft.data.worldgen.Carvers
 import net.minecraft.data.worldgen.biome.OverworldBiomes
+import net.minecraft.data.worldgen.placement.MiscOverworldPlacements
 import net.minecraft.resources.RegistryOps
 import net.minecraft.resources.ResourceKey
 import net.minecraft.sounds.*
@@ -16,7 +19,7 @@ import net.minecraft.world.entity.EntityType
 import net.minecraft.world.entity.MobCategory
 import net.minecraft.world.level.biome.*
 import net.minecraft.world.level.biome.BiomeSpecialEffects.GrassColorModifier
-import org.jetbrains.annotations.ApiStatus
+import net.minecraft.world.level.levelgen.GenerationStep
 import java.util.concurrent.CompletableFuture
 import java.util.function.Consumer
 
@@ -26,7 +29,6 @@ import java.util.function.Consumer
  * Register an instance of the class with `FabricDataGenerator.Pack.addProvider` in a `DataGeneratorEntrypoint`.
  */
 @Suppress("unused")
-@ApiStatus.Experimental
 abstract class FabricBiomeProvider(private val output: FabricDataOutput, private val registries: CompletableFuture<HolderLookup.Provider>) : DataProvider {
 
     /**
@@ -69,19 +71,19 @@ abstract class FabricBiomeProvider(private val output: FabricDataOutput, private
         fun temperature(temperature: Float): BiomeBuilder = apply { state.temperature = temperature }
 
         /**
-         * Sets the humidity of the biome, clamped to `0`-`1f`.
+         * Sets the downfall of the biome, clamped to `0`-`1f`.
          * Controls how lush the grass and foliage are.
          *
          * Can be overridden by [grassColorOverride] and [foliageColorOverride].
          */
-        fun humidity(humidity: Float): BiomeBuilder = apply { state.downfall = humidity }
+        fun humidity(downfall: Float): BiomeBuilder = apply { state.downfall = downfall }
 
         /**
          * Sets whether rain and snow can fall in the biome.
          *
          * Combines with [temperature] - snows below `0.15f` and rains above.
          */
-        fun hasWeatherEvents(hasWeatherEvents: Boolean): BiomeBuilder = apply { state.hasPrecipitation = hasWeatherEvents }
+        fun hasWeatherEvents(hasPrecipitation: Boolean): BiomeBuilder = apply { state.hasPrecipitation = hasPrecipitation }
 
         /**
          * Optionally changes biome temperature by position.
@@ -191,7 +193,21 @@ abstract class FabricBiomeProvider(private val output: FabricDataOutput, private
          *
          * Call it before [generation], like vanilla does.
          */
-        fun overworldGeneration(): BiomeBuilder = apply { OverworldBiomes.globalOverworldGeneration(state.generation) }
+        fun sharedOverworldGeneration(surfaceFreezing: Boolean, lavaLakesSurface: Boolean, lavaLakesUnderground: Boolean, waterSprings: Boolean, lavaSprings: Boolean, canyons: Boolean, caves: Boolean, extraCaves: Boolean, crystalFormations: Boolean, monsterRooms: Boolean, undergroundVariety: Boolean): BiomeBuilder =
+            apply {
+                val gen = state.generation
+                if (caves) gen.addCarver(/*? if < 1.21.2 {*/GenerationStep.Carving.AIR, /*?}*/Carvers.CAVE)
+                if (extraCaves) gen.addCarver(/*? if < 1.21.2 {*/GenerationStep.Carving.AIR, /*?}*/Carvers.CAVE_EXTRA_UNDERGROUND)
+                if (canyons) gen.addCarver(/*? if < 1.21.2 {*/GenerationStep.Carving.AIR, /*?}*/Carvers.CANYON)
+                if (lavaLakesUnderground) gen.addFeature(GenerationStep.Decoration.LAKES, MiscOverworldPlacements.LAKE_LAVA_UNDERGROUND)
+                if (lavaLakesSurface) gen.addFeature(GenerationStep.Decoration.LAKES, MiscOverworldPlacements.LAKE_LAVA_SURFACE)
+                if (crystalFormations) BiomeDefaultFeatures.addDefaultCrystalFormations(gen)
+                if (monsterRooms) BiomeDefaultFeatures.addDefaultMonsterRoom(gen)
+                if (undergroundVariety) BiomeDefaultFeatures.addDefaultUndergroundVariety(gen)
+                if (waterSprings) gen.addFeature(GenerationStep.Decoration.FLUID_SPRINGS, MiscOverworldPlacements.SPRING_WATER)
+                if (lavaSprings) gen.addFeature(GenerationStep.Decoration.FLUID_SPRINGS, MiscOverworldPlacements.SPRING_LAVA)
+                if (surfaceFreezing) BiomeDefaultFeatures.addSurfaceFreezing(gen)
+            }
 
         /**
          * Makes the biome load only when all [conditions] pass.
