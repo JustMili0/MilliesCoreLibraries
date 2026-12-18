@@ -60,6 +60,18 @@ object IdUtil {
     }
 
     /**
+     * Converts any id to have the default `minecraft` namespace.
+     */
+    @JvmStatic
+    fun ensureDefaultNamespace(id: ResourceLocation): ResourceLocation = if (id.namespace != "minecraft") parse(id.path) else id
+
+    /**
+     * Converts any namespaced string or path to have the default `minecraft` namespace.
+     */
+    @JvmStatic
+    fun ensureDefaultNamespace(path: String): ResourceLocation = ensureDefaultNamespace(parse(path))
+
+    /**
      * Creates an id from a namespace and a path.
      */
     @JvmStatic

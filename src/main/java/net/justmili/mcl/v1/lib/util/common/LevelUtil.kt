@@ -1,7 +1,6 @@
 package net.justmili.mcl.v1.lib.util.common
 
 import com.mojang.datafixers.util.Pair
-import net.justmili.mcl.v0.common.util.dfu.Either3
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Holder
 import net.minecraft.resources.ResourceKey
@@ -17,20 +16,35 @@ import java.util.function.Predicate
 object LevelUtil {
 
     /**
-     * Finds the closest biome that matches [idOrTagOrBiomeTest], searching outward from [origin].
+     * Finds the closest biome that matches [biomeTest], searching outward from [origin].
      *
-     * @param level              target level
-     * @param origin             search origin position
-     * @param idOrTagOrBiomeTest biome id, tag or match predicate
-     * @param radius             max search radius from origin. Defaults to `6400`
-     * @param horizontalStep     block distance between sampled horizontal positions. Defaults to `32`
-     * @param verticalStep       block distance between sampled vertical positions. Defaults to `64`
+     * @param level          target level
+     * @param origin         search origin position
+     * @param biomeTest      match predicate for biome to search for
+     * @param radius         max search radius from origin. Defaults to `6400`
+     * @param horizontalStep block distance between sampled horizontal positions. Defaults to `32`
+     * @param verticalStep   block distance between sampled vertical positions. Defaults to `64`
      *
      * @return position and biome of the closest match, `null` if none is found within [radius]
      */
     @JvmStatic
     @JvmOverloads
-    fun getClosestBiome(level: ServerLevel, origin: BlockPos, idOrTagOrBiomeTest: Either3<ResourceKey<Biome>, TagKey<Biome>, Predicate<Holder<Biome>>>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? {
-        return level.findClosestBiome3d(IdUtil.isKeyOrTagOrTest(idOrTagOrBiomeTest), origin, radius, horizontalStep, verticalStep)
-    }
+    fun getClosestBiome(level: ServerLevel, origin: BlockPos, biomeTest: Predicate<Holder<Biome>>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? =
+        level.findClosestBiome3d(biomeTest, origin, radius, horizontalStep, verticalStep)
+
+    /**
+     * Finds the closest biome that matches [key], searching outward from [origin]. See [getClosestBiome] with a predicate.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun getClosestBiome(level: ServerLevel, origin: BlockPos, key: ResourceKey<Biome>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? =
+        getClosestBiome(level, origin, { it.`is`(key) }, radius, horizontalStep, verticalStep)
+
+    /**
+     * Finds the closest biome that matches [tag], searching outward from [origin]. See [getClosestBiome] with a predicate.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun getClosestBiome(level: ServerLevel, origin: BlockPos, tag: TagKey<Biome>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? =
+        getClosestBiome(level, origin, { it.`is`(tag) }, radius, horizontalStep, verticalStep)
 }
