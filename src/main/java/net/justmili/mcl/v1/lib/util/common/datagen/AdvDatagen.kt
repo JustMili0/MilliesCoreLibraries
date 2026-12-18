@@ -22,6 +22,14 @@ object AdvDatagen {
         Advancement.Builder.advancement().parent(parent).display(icon, title, desc, null, frame, true, showInChat, hidden)
 
     /**
+     * Creates an advancement builder that shows a toast when completed. Strings are converted to translatable components.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun create(parent: Advancement, icon: ItemLike, title: String, desc: String, frame: FrameType = FrameType.TASK, showInChat: Boolean = true, hidden: Boolean = false): Advancement.Builder =
+        create(parent, icon, Component.translatable(title), Component.translatable(desc), frame, showInChat, hidden)
+
+    /**
      * Gets a vanilla game advancement by id. Default `minecraft` namespace is ensured.
      */
     @JvmStatic
