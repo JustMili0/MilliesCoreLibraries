@@ -2,6 +2,8 @@ package net.justmili.mcl.v2.lib.util.common
 
 import com.google.gson.JsonParseException
 import net.justmili.mcl.CoreLibs
+import org.slf4j.Logger
+import org.slf4j.LoggerFactory
 import java.io.*
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
@@ -13,6 +15,7 @@ import kotlin.io.path.*
  */
 @Suppress("UNUSED")
 object FileIO {
+    internal val LOGGER: Logger = LoggerFactory.getLogger(FileIO.javaClass)
 
     /**
      * Open options for reading a file. Fails if the file doesn't exist.
@@ -118,6 +121,6 @@ object FileIO {
     fun bufferedWriter(path: Path): BufferedWriter = path.bufferedWriter(options = WRITE_AND_CREATE)
 
     internal fun fail(path: Path, action: String, message: String?) {
-        CoreLibs.LOGGER.error("Could not $action '{}': {}", path, message)
+        LOGGER.error("Could not $action '{}': {}", path, message)
     }
 }

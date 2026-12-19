@@ -3,7 +3,6 @@ package net.justmili.mcl.v2.lib.util.common
 import com.google.gson.*
 import com.mojang.serialization.Codec
 import com.mojang.serialization.JsonOps
-import net.justmili.mcl.CoreLibs
 import java.nio.file.Path
 import java.util.*
 import java.util.function.Consumer
@@ -83,6 +82,6 @@ object JsonSerializer {
     }
 
     internal fun fail(path: Path, action: String, message: String?) {
-        CoreLibs.LOGGER.error("Could not $action '{}': {}", path, message)
+        FileIO.LOGGER.error("Could not $action '{}': {}", path, message)
     }
 }
