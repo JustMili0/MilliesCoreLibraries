@@ -3,12 +3,12 @@ mod.id = "corelibs"
 mod.name = "Millie's Core Libraries"
 mod.archives_base_name = "CoreLibs"
 mod.group = "net.justmili.corelibs"
-mod.version = "0.3.49b"
+mod.version = "0.3.50b"
 mod.description = "Core elements of JustMili's and Lumynity Stuios' mods"
 mod.license = "MIT"
 mod.authors = "JustMili"
 
-loomx.loom_version = "1.18-SNAPSHOT"
+loomx.loom_version = "1.19-SNAPSHOT"
 deps.fabric_loader = "0.20.1"
 deps.kotlin = "1.14.4+kotlin.2.5.0"
 
@@ -48,8 +48,8 @@ mod.mc_releases = ["26.3"]
 deps.fabric_api = "0.169.4+26.3"
 deps.mod_menu = "21.0.3"
 
-["26.4.1"] # Keep an eye on it and keeps deps updated for a few weeks because it's brand new.
+["26.4.1"]
 mod.mc_compat = "26.4.1"
 mod.mc_releases = ["26.4", "26.4.1"]
-deps.fabric_api = "0.169.4+26.4.1" # https://modrinth.com/mod/fabric-api/versions?g=26.4.1
-deps.mod_menu = "22.0.0-beta.2" # https://modrinth.com/mod/modmenu/versions?g=26.4.1
+deps.fabric_api = "0.170.0+26.4.1" # https://modrinth.com/mod/fabric-api/versions?g=26.4.1
+deps.mod_menu = "22.0.0-rc.2" # https://modrinth.com/mod/modmenu/versions?g=26.4.1

@@ -1,6 +1,8 @@
 package net.justmili.mcl.v1.api.datagen.provider
 
 import com.mojang.datafixers.util.Pair
+import net.minecraft.core.Holder
+import net.minecraft.core.HolderSet
 import net.minecraft.core.RegistrySetBuilder
 import net.minecraft.core.registries.Registries
 import net.minecraft.data.worldgen.Pools
@@ -13,10 +15,8 @@ import net.minecraft.world.level.levelgen.structure.*
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement
 import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement
 import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool
-import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList
-import org.jetbrains.annotations.ApiStatus
+import net.minecraft.world.level.levelgen.structure.templatesystem.*
 import java.util.function.Function
-
 import net.minecraft.data.worldgen./*? if < 1.20.5 {*/BootstapContext as /*?}*/BootstrapContext
 
 /**
@@ -27,16 +27,15 @@ import net.minecraft.data.worldgen./*? if < 1.20.5 {*/BootstapContext as /*?}*/B
  * Call [bootstrap] in `buildRegistry` of a `DataGeneratorEntrypoint`. See [FabricStructureProvider] to write the entries to data files.
  */
 @Suppress("unused")
-@ApiStatus.Experimental
 interface StructureBootstrap {
 
     /**
-     * Adds [buildStructures], [buildStructureSets], [buildProcessors] and [buildPools] to [RegistrySetBuilder].
+     * Adds [buildStructures], [buildProcessors], [buildStructureSets] and [buildPools] to [RegistrySetBuilder].
      */
     fun bootstrap(builder: RegistrySetBuilder) {
         builder.add(Registries.STRUCTURE) { buildStructures(it) }
-        builder.add(Registries.STRUCTURE_SET) { buildStructureSets(it) }
         builder.add(Registries.PROCESSOR_LIST) { buildProcessors(it) }
+        builder.add(Registries.STRUCTURE_SET) { buildStructureSets(it) }
         builder.add(Registries.TEMPLATE_POOL) { buildPools(it) }
     }
 
@@ -46,14 +45,14 @@ interface StructureBootstrap {
     fun buildStructures(context: BootstrapContext<Structure>)
 
     /**
-     * Implement this method to register structure sets. See [structureSet].
-     */
-    fun buildStructureSets(context: BootstrapContext<StructureSet>)
-
-    /**
      * Implement this method to register processor lists.
      */
     fun buildProcessors(context: BootstrapContext<StructureProcessorList>)
+
+    /**
+     * Implement this method to register structure sets. See [structureSet].
+     */
+    fun buildStructureSets(context: BootstrapContext<StructureSet>)
 
     /**
      * Implement this method to register template pools. See [pool].
@@ -69,7 +68,7 @@ interface StructureBootstrap {
      * @param projection how the elements adapt to the terrain
      */
     fun pool(context: BootstrapContext<StructureTemplatePool>, key: ResourceKey<StructureTemplatePool>, fallback: ResourceKey<StructureTemplatePool>, projection: StructureTemplatePool.Projection, vararg elements: Pair<Function<StructureTemplatePool.Projection, out StructurePoolElement>, Int>) {
-        context.register(key, StructureTemplatePool(context.lookup(Registries.TEMPLATE_POOL).getOrThrow(fallback), elements.toList(), projection))
+        context.register(key, StructureTemplatePool(getPool(context, fallback), elements.toList(), projection))
     }
 
     /**
@@ -86,13 +85,22 @@ interface StructureBootstrap {
      * @param terrainAdaptation how the terrain around the structure adapts to it
      */
     fun structure(context: BootstrapContext<Structure>, biomes: TagKey<Biome>, spawnOverrides: Map<MobCategory, StructureSpawnOverride>, step: Decoration, terrainAdaptation: TerrainAdjustment): Structure.StructureSettings =
-        Structure.StructureSettings(context.lookup(Registries.BIOME).getOrThrow(biomes), spawnOverrides, step, terrainAdaptation)
+        Structure.StructureSettings(getBiome(context, biomes), spawnOverrides, step, terrainAdaptation)
+
+    /**
+     * Registers a processor list under [key] from [processors].
+     *
+     * The [processors] are applied in order.
+     */
+    fun processors(context: BootstrapContext<StructureProcessorList>, key: ResourceKey<StructureProcessorList>, vararg processors: StructureProcessor) {
+        context.register(key, StructureProcessorList(processors.toList()))
+    }
 
     /**
      * Registers a structure set under [key] that places [structure] with [placement].
      */
     fun structureSet(context: BootstrapContext<StructureSet>, key: ResourceKey<StructureSet>, placement: StructurePlacement, structure: ResourceKey<Structure>) {
-        context.register(key, StructureSet(context.lookup(Registries.STRUCTURE).getOrThrow(structure), placement))
+        context.register(key, StructureSet(getStructure(context, structure), placement))
     }
 
     /**
@@ -108,5 +116,30 @@ interface StructureBootstrap {
      * A higher [weight] makes the entry more likely to be picked compared to the other entries.
      */
     fun structureSetEntry(context: BootstrapContext<StructureSet>, structure: ResourceKey<Structure>, weight: Int): StructureSet.StructureSelectionEntry =
-        StructureSet.entry(context.lookup(Registries.STRUCTURE).getOrThrow(structure), weight)
+        StructureSet.entry(getStructure(context, structure), weight)
+
+    /**
+     * Gets the biome registered under [key].
+     */
+    fun getBiome(context: BootstrapContext<*>, key: ResourceKey<Biome>): Holder.Reference<Biome> = context.lookup(Registries.BIOME).getOrThrow(key)
+
+    /**
+     * Gets the biomes in [tag].
+     */
+    fun getBiome(context: BootstrapContext<*>, tag: TagKey<Biome>): HolderSet.Named<Biome> = context.lookup(Registries.BIOME).getOrThrow(tag)
+
+    /**
+     * Gets the structure registered under [key].
+     */
+    fun getStructure(context: BootstrapContext<*>, key: ResourceKey<Structure>): Holder.Reference<Structure> = context.lookup(Registries.STRUCTURE).getOrThrow(key)
+
+    /**
+     * Gets the processor list registered under [key].
+     */
+    fun getProcessor(context: BootstrapContext<*>, key: ResourceKey<StructureProcessorList>): Holder.Reference<StructureProcessorList> = context.lookup(Registries.PROCESSOR_LIST).getOrThrow(key)
+
+    /**
+     * Gets the template pool registered under [key].
+     */
+    fun getPool(context: BootstrapContext<*>, key: ResourceKey<StructureTemplatePool>): Holder.Reference<StructureTemplatePool> = context.lookup(Registries.TEMPLATE_POOL).getOrThrow(key)
 }

@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.state.BlockState
 @Suppress("unused")
 @Environment(EnvType.CLIENT)
 object GameUtil {
-    val CLIENT: Minecraft = Minecraft.getInstance()
-    val GAME_RENDERER: GameRenderer = CLIENT.gameRenderer
+    @JvmField val CLIENT: Minecraft = Minecraft.getInstance()
+    @JvmField val GAME_RENDERER: GameRenderer = CLIENT.gameRenderer
 
     @JvmStatic
     val window: Window get() = CLIENT.window
