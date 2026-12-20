@@ -1,8 +1,8 @@
 package net.justmili.mcl.config;
 
 import com.mojang.serialization.Codec;
-import net.justmili.mcl.v1.common.config.*;
-import net.justmili.mcl.v1.common.config.options.*;
+import net.justmili.mcl.v1.common.configlib.*;
+import net.justmili.mcl.v1.common.configlib.options.*;
 import net.justmili.mcl.v1.common.datafixer.codec.ColorCodec;
 import net.justmili.mcl.v1.common.datafixer.codec.EnumCodec;
 import net.minecraft.core.registries.BuiltInRegistries;

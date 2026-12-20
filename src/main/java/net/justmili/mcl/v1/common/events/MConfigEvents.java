@@ -2,8 +2,8 @@ package net.justmili.mcl.v1.common.events;
 
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
-import net.justmili.mcl.v1.common.config.MConfigLoader;
-import net.justmili.mcl.v1.common.config.sync.MConfigSync;
+import net.justmili.mcl.v1.common.configlib.MConfigLoader;
+import net.justmili.mcl.v1.common.configlib.sync.MConfigSync;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 

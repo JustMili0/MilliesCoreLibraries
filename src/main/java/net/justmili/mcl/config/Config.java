@@ -1,8 +1,8 @@
 package net.justmili.mcl.config;
 
 import net.justmili.mcl.CoreLibs;
-import net.justmili.mcl.v1.common.config.*;
-import net.justmili.mcl.v1.common.config.options.ConfigOption;
+import net.justmili.mcl.v1.common.configlib.*;
+import net.justmili.mcl.v1.common.configlib.options.ConfigOption;
 
 public class Config {
     public static final MConfigBuilder COMMON = new MConfigBuilder(CoreLibs.ID, null, ConfigTypes.COMMON, FileTypes.JSON5, true);
