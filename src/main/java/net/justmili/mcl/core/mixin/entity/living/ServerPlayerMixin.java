@@ -1,4 +1,4 @@
-package net.justmili.mcl.core.mixin;
+package net.justmili.mcl.core.mixin.entity.living;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.justmili.mcl.v1.common.events.PlayerEvents;

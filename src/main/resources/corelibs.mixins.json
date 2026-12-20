@@ -7,22 +7,22 @@
     "minVersion": "0.5.0"
   },
   "client": [
-    "client.BlockRenderDispatcherMixin",
-    "client.ItemEntityRendererMixin",
-    "client.ItemRendererMixin"
+    "client.renderer.BlockRenderDispatcherMixin",
+    "client.renderer.ItemEntityRendererMixin",
+    "client.renderer.ItemRendererMixin"
   ],
   "mixins": [
-    "AdvancementProgressMixin",
-    "EntityMixin",
-    "FurnaceResultSlotMixin",
-    "ItemEntityMixin",
-    "ItemMixin",
-    "LivingEntityMixin",
-    "PlayerAdvancementsMixin",
-    "ResultSlotMixin",
-    "ServerPlayerGameModeMixin",
-    "ServerPlayerMixin",
-    "SharedSuggestionProviderMixin"
+    "advancement.AdvancementProgressMixin",
+    "advancement.PlayerAdvancementsMixin",
+    "commands.SharedSuggestionProviderMixin",
+    "entity.inanimate.ItemEntityMixin",
+    "entity.living.EntityMixin",
+    "entity.living.LivingEntityMixin",
+    "entity.living.ServerPlayerGameModeMixin",
+    "entity.living.ServerPlayerMixin",
+    "gui.slot.FurnaceResultSlotMixin",
+    "gui.slot.ResultSlotMixin",
+    "item.ItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1

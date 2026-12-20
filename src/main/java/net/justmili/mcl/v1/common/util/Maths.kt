@@ -99,11 +99,14 @@ object Maths {
         val secs = totalSecs % 60
         val mins = (totalSecs / 60) % 60
         val hours = (totalSecs / 3600) % 24
-        val days = totalSecs / 86400
-        // TODO: add months and years
-        val months = totalSecs
+        val totalDays = totalSecs / 86400
+        val days = totalDays % 30
+        val months = (totalDays / 30) % 12
+        val years = totalDays / 360
 
         return when {
+            years > 0 -> "${years}y ${months}m ${days}d ${hours}h ${mins}min ${secs}s"
+            months > 0 -> "${months}m ${days}d ${hours}h ${mins}min ${secs}s"
             days > 0 -> "${days}d ${hours}h ${mins}min ${secs}s"
             hours > 0 -> "${hours}h ${mins}min ${secs}s"
             mins > 0 -> "${mins}min ${secs}s"

@@ -6,7 +6,7 @@ import net.minecraft.advancements.*;
 import net.minecraft.server.ServerAdvancementManager;
 import net.minecraft.server.level.ServerPlayer;
 
-import java.util.Map;
+import /*? if < 1.21.1 {*/java.util.Map/*?} else {*//*java.util.Set*//*?}*/;
 
 public class AdvancementEvents {
 
@@ -47,21 +47,21 @@ public class AdvancementEvents {
 
     @FunctionalInterface
     public interface StartProgress {
-        void onStartProgress(ServerPlayer player, Advancement advancement, AdvancementProgress progress);
+        void onStartProgress(ServerPlayer player, /*? if >= 1.21.1 {*//*AdvancementHolder*//*?} else {*/Advancement/*?}*/ advancement, AdvancementProgress progress);
     }
 
     @FunctionalInterface
     public interface UpdateProgress {
-        void onUpdateProgress(AdvancementProgress progress, Map<String, Criterion> criteria, String[][] requirements);
+        void onUpdateProgress(AdvancementProgress progress, /*? if >= 1.21.1 {*//*Set<String>*//*?} else {*/Map<String, Criterion>/*?}*/ criteria, /*? if >= 1.21.1 {*//*AdvancementRequirements*//*?} else {*/String[][]/*?}*/ requirements);
     }
 
     @FunctionalInterface
     public interface Award {
-        void onAward(ServerPlayer player, Advancement advancement);
+        void onAward(ServerPlayer player, /*? if >= 1.21.1 {*//*AdvancementHolder*//*?} else {*/Advancement/*?}*/ advancement);
     }
 
     @FunctionalInterface
     public interface Revoke {
-        void onRevoke(ServerPlayer player, Advancement advancement);
+        void onRevoke(ServerPlayer player, /*? if >= 1.21.1 {*//*AdvancementHolder*//*?} else {*/Advancement/*?}*/ advancement);
     }
 }

@@ -2,11 +2,22 @@ package net.justmili.mcl.v1.common.world.util
 
 import com.mojang.datafixers.util.Pair
 import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
 import net.minecraft.core.Holder
 import net.minecraft.resources.ResourceKey
 import net.minecraft.server.level.ServerLevel
+import net.minecraft.server.level.ServerPlayer
+import net.minecraft.stats.Stats
 import net.minecraft.tags.TagKey
+import net.minecraft.world.item.ItemStack
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.biome.Biome
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.gameevent.GameEvent
+import net.minecraft.world.level.levelgen.Heightmap
+import java.util.function.Consumer
 import java.util.function.Predicate
 
 /**
@@ -47,4 +58,88 @@ object LevelUtil {
     @JvmOverloads
     fun getClosestBiome(level: ServerLevel, origin: BlockPos, tag: TagKey<Biome>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? =
         getClosestBiome(level, origin, { it.`is`(tag) }, radius, horizontalStep, verticalStep)
+
+    @JvmStatic
+    fun Level.getUnobstructedGround(x: Int, z: Int): BlockPos {
+        if (!dimensionType().hasCeiling()) return BlockPos(x, getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z)
+        val pos = BlockPos.MutableBlockPos(x, 0, z)
+        val bottom = minBuildHeight + 1
+        var y = minBuildHeight + dimensionType().logicalHeight() - 1
+
+        while (y >= bottom) {
+            pos.y = y - 1
+            val floor = getBlockState(pos)
+            if (floor.fluidState.isEmpty && floor.isFaceSturdy(this, pos, Direction.UP)) {
+                pos.y = y
+                val feet = getBlockState(pos)
+                pos.y = y + 1
+                val head = getBlockState(pos)
+                if (feet.getCollisionShape(this, pos.setY(y)).isEmpty && feet.fluidState.isEmpty
+                    && head.getCollisionShape(this, pos.setY(y + 1)).isEmpty && head.fluidState.isEmpty) return BlockPos(x, y, z)
+            }
+            y--
+        }
+
+        return BlockPos(x, getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z)
+    }
+
+    @JvmStatic
+    fun ServerPlayer.getUnobstructedGround(x: Int, z: Int): BlockPos = level().getUnobstructedGround(x, z)
+
+    /**
+     * Breaks block at [pos] with configurable loot table, experience, particles/sound effects, tool damage and correct tool requirement.
+     *
+     * @param player             player breaking the block. Use `null` for no one or to skips stats and tool wear
+     * @param tool               tool used to break the block. Defaults to an empty stack
+     * @param state              block to destroy
+     * @param nextState          what [state] is replaced with after breaking. Defaults to the destroyed block's fluid or air
+     * @param drops              what to do with the drops instead of just dropping them where the block was
+     * @param updateFlags        neighbor update flags for placing [nextState], see [Block.UPDATE_ALL]
+     * @param requireCorrectTool whether [tool] needs to be a correct tool for drops of the block
+     * @param destroyUnbreakable whether to allow destroying unbreakable blocks
+     * @param damageTool         whether to damage [tool]. Ignored without a [player]
+     * @param breakEffects       whether to play the block's break sound and show break particles
+     * @param experience         whether the block should drop experience if it can
+     *
+     * @return `true` if the block was broken
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun breakBlock(level: ServerLevel, player: ServerPlayer? = null, tool: ItemStack = ItemStack.EMPTY, state: BlockState, nextState: BlockState = state.fluidState.createLegacyBlock(), pos: BlockPos, drops: Consumer<List<ItemStack>>? = null, updateFlags: Int = Block.UPDATE_ALL, requireCorrectTool: Boolean = false, destroyUnbreakable: Boolean = false, damageTool: Boolean = true, breakEffects: Boolean = true, experience: Boolean = true): Boolean {
+        // Check states and tool stuff
+        if (state.isAir || (!destroyUnbreakable && state.getDestroySpeed(level, pos) < 0)) return false
+        if (requireCorrectTool && state.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(state)) return false
+
+        // Set block and award stats
+        level.setBlock(pos, nextState, updateFlags)
+        if (player != null) {
+            if (damageTool) tool.mineBlock(level, state, pos, player) else player.awardStat(Stats.ITEM_USED.get(tool.item))
+            player.awardStat(Stats.BLOCK_MINED.get(state.block))
+        }
+        level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(player, state))
+
+        // Drop resources, exp, sounds, particles
+        val blockEntity = level.getBlockEntity(pos)
+        if (drops == null) {
+            Block.dropResources(state, level, pos, blockEntity, player, tool)
+        } else {
+            drops.accept(Block.getDrops(state, level, pos, blockEntity, player, tool))
+        }
+        state.spawnAfterBreak(level, pos, tool, experience)
+        if (breakEffects) level.levelEvent(2001, pos, Block.getId(state))
+
+        return true
+    }
+
+    @JvmStatic
+    @JvmOverloads
+    fun setAir(level: Level, x: Double, y: Double, z: Double, updateFlags: Int = Block.UPDATE_ALL) {
+        level.setBlock(BlockPos.containing(x, y, z), Blocks.AIR.defaultBlockState(), updateFlags)
+    }
+
+    @JvmStatic
+    @JvmOverloads
+    fun setAir(level: Level, pos: BlockPos, updateFlags: Int = Block.UPDATE_ALL) {
+        level.setBlock(pos, Blocks.AIR.defaultBlockState(), updateFlags)
+    }
 }

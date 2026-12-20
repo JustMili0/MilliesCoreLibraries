@@ -1,4 +1,4 @@
-package net.justmili.mcl.core.mixin;
+package net.justmili.mcl.core.mixin.gui.slot;
 
 import net.justmili.mcl.v1.common.events.PlayerEvents;
 import net.minecraft.world.entity.player.Player;

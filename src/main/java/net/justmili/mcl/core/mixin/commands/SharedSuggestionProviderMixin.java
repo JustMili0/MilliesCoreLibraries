@@ -1,4 +1,4 @@
-package net.justmili.mcl.core.mixin;
+package net.justmili.mcl.core.mixin.commands;
 
 import net.minecraft.commands.SharedSuggestionProvider;
 import org.spongepowered.asm.mixin.Mixin;

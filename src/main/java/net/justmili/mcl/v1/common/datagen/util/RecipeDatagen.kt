@@ -17,13 +17,20 @@ import java.util.function.Consumer
 class RecipeDatagen(private val modId: String, private val consumer: Consumer<FinishedRecipe>) {
 
     // Helpers
-    private fun asId(path: String): ResourceLocation = IdUtil.parse(modId, path)
+    private fun asId(path: String) = IdUtil.parse(modId, path)
 
-    private fun output(item: ItemLike): ResourceLocation = asId(getItemName(item))
+    private fun output(item: ItemLike) = asId(getItemName(item))
 
-    private fun outputFrom(input: Item, output: ItemLike): ResourceLocation = asId(getItemName(output) + "_from_" + getItemName(input))
+    private fun outputFrom(input: Item, output: ItemLike) = asId(getItemName(output) + "_from_" + getItemName(input))
 
-    private fun outputFromProcess(input: Item, output: ItemLike, processType: String): ResourceLocation = asId(getItemName(output) + "_from_" + getItemName(input) + processType)
+    private fun customOutputFrom(output: ItemLike, customIdPath: String?, vararg inputs: Item): ResourceLocation {
+        val itemName = getItemName(output)
+        return asId(customIdPath ?: if (inputs.size == 1) itemName else "${itemName}_from_${inputs.joinToString("_and_") { getItemName(it) }}")
+    }
+
+    private fun outputFromProcess(input: Item, output: ItemLike, processType: String) = asId(getItemName(output) + "_from_" + getItemName(input) + processType)
+
+    private fun customOutputFromProcess(input: Item, output: ItemLike, suffix: String, customIdPath: String?) = if (customIdPath != null) asId(customIdPath) else outputFromProcess(input, output, suffix)
 
     // Utils
     fun shapeless(category: RecipeCategory, output: ItemLike, customIdPath: String?, vararg inputs: Item) {
@@ -31,9 +38,7 @@ class RecipeDatagen(private val modId: String, private val consumer: Consumer<Fi
     }
 
     fun shapeless(category: RecipeCategory, output: ItemLike, customIdPath: String?, outCount: Int, vararg inputs: Item) {
-        val itemName = getItemName(output)
-        val path = customIdPath ?: if (inputs.size == 1) itemName else "${itemName}_from_${inputs.joinToString("_and_") { getItemName(it) }}"
-        shapeless(category, output, asId(path), outCount, inputs)
+        shapeless(category, output, customOutputFrom(output, customIdPath, *inputs), outCount, inputs)
     }
 
     private fun shapeless(category: RecipeCategory, output: ItemLike, id: ResourceLocation, outCount: Int, inputs: Array<out Item>) {
@@ -168,46 +173,46 @@ class RecipeDatagen(private val modId: String, private val consumer: Consumer<Fi
             .save(consumer, asId(getItemName(dyed) + "_from_dying"))
     }
 
-    // TODO: Add "customIdPath: String?" overrides to Processing recipes
     @JvmOverloads
-    fun smelt(category: RecipeCategory, input: Item, output: ItemLike, exp: Float, cookingTime: Int = 200) {
+    fun smelt(category: RecipeCategory, input: Item, output: ItemLike, customIdPath: String? = null, exp: Float, cookingTime: Int = 200) {
         SimpleCookingRecipeBuilder.smelting(Ingredient.of(input), category, output, exp, cookingTime)
             .unlockedBy(hasItem(input), has(input))
-            .save(consumer, outputFromProcess(input, output, "_smelting"))
+            .save(consumer, customOutputFromProcess(input, output, "_smelting", customIdPath))
     }
 
     @JvmOverloads
-    fun blast(input: Item, output: ItemLike, exp: Float, cookingTime: Int = 100) {
+    fun blast(input: Item, output: ItemLike, customIdPath: String? = null, exp: Float, cookingTime: Int = 100) {
         SimpleCookingRecipeBuilder.blasting(Ingredient.of(input), RecipeCategory.MISC, output, exp, cookingTime)
             .unlockedBy(hasItem(input), has(input))
-            .save(consumer, outputFromProcess(input, output, "_blasting"))
+            .save(consumer, customOutputFromProcess(input, output, "_blasting", customIdPath))
     }
 
     @JvmOverloads
-    fun smoke(input: Item, output: ItemLike, exp: Float, cookingTime: Int = 100) {
+    fun smoke(input: Item, output: ItemLike, customIdPath: String? = null, exp: Float, cookingTime: Int = 100) {
         SimpleCookingRecipeBuilder.smoking(Ingredient.of(input), RecipeCategory.FOOD, output, exp, cookingTime)
             .unlockedBy(hasItem(input), has(input))
-            .save(consumer, outputFromProcess(input, output, "_smoking"))
+            .save(consumer, customOutputFromProcess(input, output, "_smoking", customIdPath))
     }
 
     @JvmOverloads
-    fun campfire(input: Item, output: ItemLike, exp: Float, cookingTime: Int = 600) {
+    fun campfire(input: Item, output: ItemLike, customIdPath: String? = null, exp: Float, cookingTime: Int = 600) {
         SimpleCookingRecipeBuilder.campfireCooking(Ingredient.of(input), RecipeCategory.FOOD, output, exp, cookingTime)
             .unlockedBy(hasItem(input), has(input))
-            .save(consumer, outputFromProcess(input, output, "_campfire_cooking"))
+            .save(consumer, customOutputFromProcess(input, output, "_campfire_cooking", customIdPath))
     }
 
     @JvmOverloads
-    fun cut(input: Item, output: ItemLike, resultCount: Int = 1) {
+    fun cut(input: Item, output: ItemLike, customIdPath: String? = null, resultCount: Int = 1) {
         SingleItemRecipeBuilder.stonecutting(Ingredient.of(input), RecipeCategory.BUILDING_BLOCKS, output, resultCount)
             .unlockedBy(hasItem(input), has(input))
-            .save(consumer, outputFromProcess(input, output, "_stonecutting"))
+            .save(consumer, customOutputFromProcess(input, output, "_stonecutting", customIdPath))
     }
 
-    fun smithing(category: RecipeCategory, base: Item, addition: Item, template: Item, result: Item) {
+    @JvmOverloads
+    fun smithing(category: RecipeCategory, base: Item, addition: Item, template: Item, result: Item, customIdPath: String? = null) {
         SmithingTransformRecipeBuilder.smithing(Ingredient.of(template), Ingredient.of(base), Ingredient.of(addition), category, result)
             .unlocks(hasItem(addition), has(addition))
-            .save(consumer, outputFromProcess(base, result, "_smithing"))
+            .save(consumer, customOutputFromProcess(base, result, "_smithing", customIdPath))
     }
 
     companion object {

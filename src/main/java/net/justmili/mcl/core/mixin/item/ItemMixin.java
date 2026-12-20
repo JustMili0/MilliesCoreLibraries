@@ -1,4 +1,4 @@
-package net.justmili.mcl.core.mixin;
+package net.justmili.mcl.core.mixin.item;
 
 import net.justmili.mcl.v1.common.events.UseEvents;
 import net.minecraft.world.*;

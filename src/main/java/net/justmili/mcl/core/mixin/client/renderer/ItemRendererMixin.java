@@ -1,4 +1,4 @@
-package net.justmili.mcl.core.mixin.client;
+package net.justmili.mcl.core.mixin.client.renderer;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.blaze3d.vertex.PoseStack;
