@@ -1,10 +1,10 @@
 package net.justmili.mcl.config;
 
 import com.mojang.serialization.Codec;
-import net.justmili.mcl.v2.lib.codec.ColorCodec;
-import net.justmili.mcl.v2.lib.codec.EnumCodec;
-import net.justmili.mcl.v2.lib.config.*;
-import net.justmili.mcl.v2.lib.config.options.*;
+import net.justmili.mcl.v1.common.config.*;
+import net.justmili.mcl.v1.common.config.options.*;
+import net.justmili.mcl.v1.common.datafixer.codec.ColorCodec;
+import net.justmili.mcl.v1.common.datafixer.codec.EnumCodec;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.tags.*;
 import net.minecraft.world.entity.EntityType;
@@ -44,20 +44,6 @@ public class ExampleConfig {
             if (type == FileTypes.TOML) continue; // TOML isn't finished
             buildWith(builderOfType(type));
         }
-
-        // Log options for debug
-        /* for (var option : new ConfigOption<?>[]{
-            bool4, string4, stringLimited4,
-            int4, intRanged4, intRangedNeg4,
-            long4, longRanged4, longRangedNeg4,
-            float4, floatRanged4, floatRangedNeg4,
-            double4, doubleRanged4, doubleRangedNeg4,
-            enum4, rgb4, argb4,
-            stringList4, intList4, longList4, floatList4, doubleList4, enumList4, rgbList4,
-            blockSet4, itemSet4, entitySet4
-        }) {
-            CoreLibs.LOGGER.info("{}", option);
-        }*/
     }
 
     // Functions made only for purpose of this example

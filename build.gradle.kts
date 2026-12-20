@@ -5,7 +5,7 @@ plugins {
     id("dev.kikugie.loom-back-compat")
     id("dslprops-props")
     alias(libs.plugins.publish)
-    kotlin("jvm") version "2.5.0"
+    alias(libs.plugins.kotlin.jvm)
 }
 
 // DO NOT set group = ...!
@@ -49,13 +49,12 @@ repositories {
 
 dependencies {
     minecraft("com.mojang:minecraft:$mcVersion")
-    // Applies Mojang Mappings on obfuscated versions
-    loomx.applyMojangMappings()
+    loomx.applyMojangMappings() // Applies Mojang Mappings on obfuscated versions
 
     // Use `mod{dependency type}` even on 26.1+ - loom-back-compat converts them
     modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
 
-    // Fabric dependencies go here
+    // Mod dependencies go here
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
     modImplementation("net.fabricmc:fabric-language-kotlin:${property("deps.kotlin")}") // Mostly only for utils and whatnot
 

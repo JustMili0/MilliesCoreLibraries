@@ -15,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(SharedSuggestionProvider.class)
 public interface SharedSuggestionProviderMixin {
 
-    // CORELIBS: Mojang mainlined the fix in 1.21.11
     //? if >= 1.21.11 {
     /*@Definition(id = "resourceLocation", local = @Local(type = ResourceLocation.class))
     @Definition(id = "getNamespace", method = "Lnet/minecraft/resources/ResourceLocation;getNamespace()Ljava/lang/String;")

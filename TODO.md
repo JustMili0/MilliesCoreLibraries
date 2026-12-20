@@ -5,8 +5,8 @@
 - A lot of classes such as utils etc. can be copied from JustMili's other projects
 
 # FIRST-PRIORITY TODO (EARLY BETA)
-- Rewrite config from `v1.config` to `v2.config`
-  - [APPELS, WIP] Add full TOML support (including for old file conversion)
+- [APPELS, WIP] Add full TOML support (including for old file conversion) to the config library
+  - NOTE: Appels, please move ttomle to `v1.common`
 - [EVERYONE] Finish all the events
 - [MILLIE, VIVI] Finish reworking data generation utils
 - [EVERYONE] Adapt all code with stonecutter to run on all versions

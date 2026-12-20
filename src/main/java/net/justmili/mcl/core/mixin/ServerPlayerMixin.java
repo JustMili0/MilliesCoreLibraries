@@ -1,8 +1,8 @@
 package net.justmili.mcl.core.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.justmili.mcl.v1.api.event.common.PlayerEvents;
-import net.justmili.mcl.v1.api.event.server.TickEvents;
+import net.justmili.mcl.v1.common.events.PlayerEvents;
+import net.justmili.mcl.v1.common.events.TickEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.item.ItemEntity;
 import org.spongepowered.asm.mixin.Mixin;
