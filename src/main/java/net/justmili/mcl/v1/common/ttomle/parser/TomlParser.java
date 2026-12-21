@@ -2,8 +2,6 @@ package net.justmili.mcl.v1.common.ttomle.parser;
 
 import net.justmili.mcl.v1.common.ttomle.data.*;
 import net.justmili.mcl.v1.common.ttomle.elements.*;
-import net.justmili.mcl.v2.lib.ttomle.data.*;
-import net.justmili.mcl.v2.lib.ttomle.elements.*;
 import net.justmili.mcl.v1.common.ttomle.util.TomlNumberUtils;
 import net.justmili.mcl.v1.common.ttomle.util.TomlStringUtils;
 
