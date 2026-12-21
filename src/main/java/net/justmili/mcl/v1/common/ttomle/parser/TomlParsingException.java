@@ -1,4 +1,4 @@
-package net.justmili.mcl.v2.lib.ttomle.parser;
+package net.justmili.mcl.v1.common.ttomle.parser;
 
 public class TomlParsingException extends Exception {
 

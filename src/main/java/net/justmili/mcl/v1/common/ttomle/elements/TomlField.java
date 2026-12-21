@@ -1,6 +1,6 @@
-package net.justmili.mcl.v2.lib.ttomle.elements;
+package net.justmili.mcl.v1.common.ttomle.elements;
 
-import net.justmili.mcl.v2.lib.ttomle.data.TomlVariable;
+import net.justmili.mcl.v1.common.ttomle.data.TomlVariable;
 
 public class TomlField extends TomlElement {
 

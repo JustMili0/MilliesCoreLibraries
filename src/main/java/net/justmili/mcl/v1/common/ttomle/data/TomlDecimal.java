@@ -1,9 +1,9 @@
-package net.justmili.mcl.v2.lib.ttomle.data;
+package net.justmili.mcl.v1.common.ttomle.data;
 
-import net.justmili.mcl.v2.lib.ttomle.builder.TomlBuildingException;
-import net.justmili.mcl.v2.lib.ttomle.util.TomlNumberUtils;
+import net.justmili.mcl.v1.common.ttomle.builder.TomlBuildingException;
+import net.justmili.mcl.v1.common.ttomle.util.TomlNumberUtils;
 
-public class TomlDecimal extends TomlVariable implements TomlNumber{
+public class TomlDecimal extends TomlVariable implements TomlNumber {
 
     public double value;
     public TomlInteger exponent;

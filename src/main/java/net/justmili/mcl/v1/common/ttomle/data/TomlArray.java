@@ -1,6 +1,6 @@
-package net.justmili.mcl.v2.lib.ttomle.data;
+package net.justmili.mcl.v1.common.ttomle.data;
 
-import net.justmili.mcl.v2.lib.ttomle.builder.TomlBuildingException;
+import net.justmili.mcl.v1.common.ttomle.builder.TomlBuildingException;
 
 import java.util.List;
 

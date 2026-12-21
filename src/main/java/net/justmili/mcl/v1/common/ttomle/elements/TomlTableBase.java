@@ -1,4 +1,4 @@
-package net.justmili.mcl.v2.lib.ttomle.elements;
+package net.justmili.mcl.v1.common.ttomle.elements;
 
 public abstract class TomlTableBase extends TomlElement {
 

@@ -1,8 +1,8 @@
-package net.justmili.mcl.v2.lib.ttomle.builder;
+package net.justmili.mcl.v1.common.ttomle.builder;
 
+import net.justmili.mcl.v1.common.ttomle.elements.*;
 import net.justmili.mcl.v2.lib.ttomle.elements.*;
-import net.justmili.mcl.v2.lib.ttomle.elements.TomlField;
-import net.justmili.mcl.v2.lib.ttomle.parser.TomlParsingException;
+import net.justmili.mcl.v1.common.ttomle.parser.TomlParsingException;
 
 import java.util.*;
 

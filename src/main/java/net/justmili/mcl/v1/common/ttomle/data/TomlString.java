@@ -1,6 +1,6 @@
-package net.justmili.mcl.v2.lib.ttomle.data;
+package net.justmili.mcl.v1.common.ttomle.data;
 
-import net.justmili.mcl.v2.lib.ttomle.util.TomlStringUtils;
+import net.justmili.mcl.v1.common.ttomle.util.TomlStringUtils;
 
 public class TomlString extends TomlVariable {
 

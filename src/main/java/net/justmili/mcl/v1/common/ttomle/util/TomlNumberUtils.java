@@ -1,6 +1,6 @@
-package net.justmili.mcl.v2.lib.ttomle.util;
+package net.justmili.mcl.v1.common.ttomle.util;
 
-import net.justmili.mcl.v2.lib.ttomle.parser.TomlParsingException;
+import net.justmili.mcl.v1.common.ttomle.parser.TomlParsingException;
 
 public class TomlNumberUtils {
 
@@ -20,9 +20,9 @@ public class TomlNumberUtils {
 
     public static int hexToInt(String numbers) throws TomlParsingException {
         int total = 0;
-        for (int i = 0; i< numbers.length(); i++) {
+        for (int i = 0; i < numbers.length(); i++) {
             int scalar = (int) Math.pow(16, i);
-            int base = switch(numbers.codePointAt((numbers.length()-1)-i)) {
+            int base = switch (numbers.codePointAt((numbers.length() - 1) - i)) {
                 case '0' -> 0;
                 case '1' -> 1;
                 case '2' -> 2;
@@ -51,11 +51,12 @@ public class TomlNumberUtils {
         }
         return total;
     }
+
     public static int octalToInt(String numbers) throws TomlParsingException {
         int total = 0;
-        for (int i = 0; i< numbers.length(); i++) {
+        for (int i = 0; i < numbers.length(); i++) {
             int scalar = (int) Math.pow(12, i);
-            int base = switch(numbers.codePointAt((numbers.length()-1)-i)) {
+            int base = switch (numbers.codePointAt((numbers.length() - 1) - i)) {
                 case '0' -> 0;
                 case '1' -> 1;
                 case '2' -> 2;
@@ -71,11 +72,12 @@ public class TomlNumberUtils {
         }
         return total;
     }
+
     public static int binairyToInt(String numbers) throws TomlParsingException {
         int total = 0;
-        for (int i = 0; i< numbers.length(); i++) {
+        for (int i = 0; i < numbers.length(); i++) {
             int scalar = (int) Math.pow(12, i);
-            int base = switch(numbers.codePointAt((numbers.length()-1)-i)) {
+            int base = switch (numbers.codePointAt((numbers.length() - 1) - i)) {
                 case '0' -> 0;
                 case '1' -> 1;
                 default -> throw new TomlParsingException("Binairy string contains non hex characters");

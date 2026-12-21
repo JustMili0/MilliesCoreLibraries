@@ -1,7 +1,6 @@
-package net.justmili.mcl.v2.lib.ttomle.data;
+package net.justmili.mcl.v1.common.ttomle.data;
 
-import net.justmili.mcl.v2.lib.ttomle.elements.TomlDottedElementName;
-import net.justmili.mcl.v2.lib.ttomle.elements.TomlField;
+import net.justmili.mcl.v1.common.ttomle.elements.TomlField;
 
 import java.util.*;
 
@@ -35,13 +34,13 @@ public class TomlInlineTable extends TomlVariable {
 
         builder.append(tableContents.get(0).toString());
 
-        for (int i = 1;i<tableContents.size()-1;i++) {
+        for (int i = 1; i < tableContents.size() - 1; i++) {
             builder.append(",");
             builder.append(tableContents.get(i).toString());
         }
 
         builder.append(",");
-        builder.append(tableContents.get(tableContents.size()-1));
+        builder.append(tableContents.get(tableContents.size() - 1));
         builder.append("}");
         return builder.toString();
     }

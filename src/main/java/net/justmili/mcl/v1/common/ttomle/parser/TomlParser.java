@@ -1,9 +1,11 @@
-package net.justmili.mcl.v2.lib.ttomle.parser;
+package net.justmili.mcl.v1.common.ttomle.parser;
 
+import net.justmili.mcl.v1.common.ttomle.data.*;
+import net.justmili.mcl.v1.common.ttomle.elements.*;
 import net.justmili.mcl.v2.lib.ttomle.data.*;
 import net.justmili.mcl.v2.lib.ttomle.elements.*;
-import net.justmili.mcl.v2.lib.ttomle.util.TomlNumberUtils;
-import net.justmili.mcl.v2.lib.ttomle.util.TomlStringUtils;
+import net.justmili.mcl.v1.common.ttomle.util.TomlNumberUtils;
+import net.justmili.mcl.v1.common.ttomle.util.TomlStringUtils;
 
 import java.io.*;
 import java.nio.file.Files;
@@ -285,7 +287,7 @@ public class TomlParser {
         if (content.current() == '{') {
             return getInlineTable();
         }
-        throw new TomlParsingException("No variable found at this point",content);
+        throw new TomlParsingException("No variable found at this point", content);
     }
 
     private TomlDottedElementName getDotSeparatedStringASCIElement() throws TomlParsingException {
@@ -676,7 +678,7 @@ public class TomlParser {
 
         StringBuilder numberString = new StringBuilder();
 
-        while(!content.isAtFileEndOrLineBreak()) {
+        while (!content.isAtFileEndOrLineBreak()) {
 
             if (TomlStringUtils.isCharInHex(content.current())) {
                 numberString.append(Character.toString(content.current()));
@@ -696,6 +698,7 @@ public class TomlParser {
         return new TomlInteger(TomlNumberUtils.hexToInt(numberString.toString()), TomlNumberType.HEXADECIMAL);
 
     }
+
     private TomlInteger getBinary() throws TomlParsingException {
 
         if (content.current() != '0' || content.next() != 'b') {
@@ -705,7 +708,7 @@ public class TomlParser {
 
         StringBuilder numberString = new StringBuilder();
 
-        while(!content.isAtFileEndOrLineBreak()) {
+        while (!content.isAtFileEndOrLineBreak()) {
 
             if (content.current() == '0' || content.current() == '1') {
                 numberString.append(Character.toString(content.current()));

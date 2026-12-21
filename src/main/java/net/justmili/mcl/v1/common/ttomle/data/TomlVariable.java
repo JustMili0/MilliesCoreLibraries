@@ -1,4 +1,4 @@
-package net.justmili.mcl.v2.lib.ttomle.data;
+package net.justmili.mcl.v1.common.ttomle.data;
 
 public class TomlVariable {
 }

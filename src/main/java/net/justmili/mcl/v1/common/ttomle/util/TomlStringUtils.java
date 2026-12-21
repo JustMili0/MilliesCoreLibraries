@@ -1,6 +1,6 @@
-package net.justmili.mcl.v2.lib.ttomle.util;
+package net.justmili.mcl.v1.common.ttomle.util;
 
-import net.justmili.mcl.v2.lib.ttomle.data.TomlStringType;
+import net.justmili.mcl.v1.common.ttomle.data.TomlStringType;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
