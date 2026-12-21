@@ -12,7 +12,7 @@ import java.util.concurrent.CompletableFuture
  * Register an instance of the class with `FabricDataGenerator.Pack.addProvider` in the same `DataGeneratorEntrypoint`.
  */
 @Suppress("unused")
-abstract class FabricFeatureProvider(output: FabricDataOutput, registries: CompletableFuture<HolderLookup.Provider>) : FabricDynamicRegistryProvider(output, registries) {
+abstract class MFeatureProvider(output: FabricDataOutput, registries: CompletableFuture<HolderLookup.Provider>) : FabricDynamicRegistryProvider(output, registries) {
 
     override fun configure(registries: HolderLookup.Provider, entries: Entries) {
         entries.addAll(registries.lookupOrThrow(Registries.CONFIGURED_FEATURE))

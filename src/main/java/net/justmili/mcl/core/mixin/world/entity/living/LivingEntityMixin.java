@@ -1,4 +1,4 @@
-package net.justmili.mcl.core.mixin.entity.living;
+package net.justmili.mcl.core.mixin.world.entity.living;
 
 import net.justmili.mcl.v1.common.events.TickEvents;
 import net.minecraft.world.entity.LivingEntity;

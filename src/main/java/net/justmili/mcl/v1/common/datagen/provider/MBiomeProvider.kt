@@ -29,7 +29,7 @@ import java.util.function.Consumer
  * Register an instance of the class with `FabricDataGenerator.Pack.addProvider` in a `DataGeneratorEntrypoint`.
  */
 @Suppress("unused")
-abstract class FabricBiomeProvider(private val output: FabricDataOutput, private val registries: CompletableFuture<HolderLookup.Provider>) : DataProvider {
+abstract class MBiomeProvider(private val output: FabricDataOutput, private val registries: CompletableFuture<HolderLookup.Provider>) : DataProvider {
 
     /**
      * Implement this method to register biomes to generate.

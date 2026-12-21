@@ -18,7 +18,7 @@ import net.minecraft.data.worldgen./*? if < 1.20.5 {*/BootstapContext as /*?}*/B
  *
  * Implement it in a class with a constructor without parameters.
  *
- * Call [bootstrap] in `buildRegistry` of a `DataGeneratorEntrypoint`. See [FabricFeatureProvider] to write the entries to data files.
+ * Call [bootstrap] in `buildRegistry` of a `DataGeneratorEntrypoint`. See [MFeatureProvider] to write the entries to data files.
  */
 @Suppress("unused")
 interface FeatureBootstrap {

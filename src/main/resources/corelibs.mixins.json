@@ -17,14 +17,15 @@
     "advancement.AdvancementProgressMixin",
     "advancement.PlayerAdvancementsMixin",
     "commands.SharedSuggestionProviderMixin",
-    "entity.inanimate.ItemEntityMixin",
-    "entity.living.EntityMixin",
-    "entity.living.LivingEntityMixin",
-    "entity.living.ServerPlayerGameModeMixin",
-    "entity.living.ServerPlayerMixin",
     "gui.slot.FurnaceResultSlotMixin",
     "gui.slot.ResultSlotMixin",
-    "item.ItemMixin"
+    "world.PlainBuilderMixin",
+    "world.entity.inanimate.ItemEntityMixin",
+    "world.entity.living.EntityMixin",
+    "world.entity.living.LivingEntityMixin",
+    "world.entity.living.ServerPlayerGameModeMixin",
+    "world.entity.living.ServerPlayerMixin",
+    "world.item.ItemMixin"
   ],
   "injectors": {
     "defaultRequire": 1

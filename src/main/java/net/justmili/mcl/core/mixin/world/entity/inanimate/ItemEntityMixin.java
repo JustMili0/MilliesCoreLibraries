@@ -1,4 +1,4 @@
-package net.justmili.mcl.core.mixin.entity.inanimate;
+package net.justmili.mcl.core.mixin.world.entity.inanimate;
 
 import net.justmili.mcl.v1.common.events.PlayerEvents;
 import net.minecraft.world.entity.item.ItemEntity;

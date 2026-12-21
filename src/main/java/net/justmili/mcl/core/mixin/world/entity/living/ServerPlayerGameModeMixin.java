@@ -1,4 +1,4 @@
-package net.justmili.mcl.core.mixin.entity.living;
+package net.justmili.mcl.core.mixin.world.entity.living;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
