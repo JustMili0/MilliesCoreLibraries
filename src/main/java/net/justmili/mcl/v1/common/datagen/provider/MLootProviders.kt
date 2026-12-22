@@ -13,6 +13,11 @@ import java.util.stream.Stream
 @Suppress("unused")
 abstract class MLootProviders {
 
+    interface KnownBlocksLootProvider {
+        val knownBlocks: Iterable<Block>
+            get() = emptyList()
+    }
+
     abstract class MLootProvider(packOutput: PackOutput, registries: CompletableFuture<HolderLookup.Provider>, list: List<SubProviderEntry>) : LootTableProvider(packOutput, emptySet(), list/*? if >= 1.20.5 {*//*, registries*//*?}*/) {
 
         companion object {
@@ -20,10 +25,10 @@ abstract class MLootProviders {
         }
     }
 
-    abstract class BlockLoot protected constructor(lookup: HolderLookup.Provider) : BlockLootSubProvider(emptySet(), FeatureFlags.DEFAULT_FLAGS/*? if >= 1.21 {*//*, lookup*//*?}*/) {
+    abstract class BlockLoot protected constructor(lookup: HolderLookup.Provider) : BlockLootSubProvider(emptySet(), FeatureFlags.DEFAULT_FLAGS/*? if >= 1.21 {*//*, lookup*//*?}*/), KnownBlocksLootProvider {
 
         // Replicates Forge patch so it doesn't generate vanilla loot tables on Forge/Neo port
-        val knownBlocks: Iterable<Block>
+        override val knownBlocks: Iterable<Block>
             get() = emptyList()
 
         companion object {
@@ -65,4 +70,6 @@ abstract class MLootProviders {
             @JvmField val PARAM_SET: LootContextParamSet = LootContextParamSets.PIGLIN_BARTER
         }
     }
+
+    // TODO: shearing loot
 }

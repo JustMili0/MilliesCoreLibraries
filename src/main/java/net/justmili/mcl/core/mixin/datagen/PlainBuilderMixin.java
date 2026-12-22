@@ -1,4 +1,4 @@
-package net.justmili.mcl.core.mixin.world;
+package net.justmili.mcl.core.mixin.datagen;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;

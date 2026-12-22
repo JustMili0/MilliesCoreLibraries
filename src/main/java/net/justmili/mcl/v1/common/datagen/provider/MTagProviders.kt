@@ -1,0 +1,70 @@
+package net.justmili.mcl.v1.common.datagen.provider
+
+import net.minecraft.core.*
+import net.minecraft.core.registries.BuiltInRegistries
+import net.minecraft.core.registries.Registries
+import net.minecraft.data.PackOutput
+import net.minecraft.data.tags.IntrinsicHolderTagsProvider
+import net.minecraft.resources.ResourceKey
+import net.minecraft.tags.TagKey
+import net.minecraft.world.entity.EntityType
+import net.minecraft.world.entity.ai.village.poi.PoiType
+import net.minecraft.world.item.Item
+import net.minecraft.world.item.enchantment.Enchantment
+import net.minecraft.world.level.biome.Biome
+import net.minecraft.world.level.block.Block
+import net.minecraft.world.level.levelgen.presets.WorldPreset
+import net.minecraft.world.level.levelgen.structure.Structure
+import net.minecraft.world.level.material.Fluid
+import java.util.concurrent.CompletableFuture
+
+import /*? if < 26.2 {*/net.justmili.mcl.v1.common/*?} else {*//*net.minecraft*//*?}*/.reference.BlockItemId
+import net.minecraft.data.tags./*? if < 1.21.6 || >= 26.2 {*/TagsProvider/*?} else {*//*KeyTagProvider*//*?}*/ as BaseTagsProvider
+
+@Suppress("unused")
+abstract class MTagProviders {
+
+    abstract class TagsProvider<T : Any> protected constructor(output: PackOutput, key: ResourceKey<out Registry<T>>, registries: CompletableFuture<HolderLookup.Provider>, registry: DefaultedRegistry<T>) : IntrinsicHolderTagsProvider<T>(output, key, registries, { registry.getResourceKey(it).orElseThrow() }) {
+
+        protected fun add(id: ResourceKey<T>, vararg tags: TagKey<T>) {
+            for (tag in tags) this.tag(tag).add(id)
+        }
+    }
+
+    abstract class BlockTags protected constructor(output: PackOutput, registries: CompletableFuture<HolderLookup.Provider>) : TagsProvider<Block>(output, Registries.BLOCK, registries, BuiltInRegistries.BLOCK) {
+
+        protected fun add(id: BlockItemId, vararg tags: TagKey<Block>) {
+            for (tag in tags) this.tag(tag).add(id.block())
+        }
+    }
+
+    abstract class FluidTags protected constructor(output: PackOutput, registries: CompletableFuture<HolderLookup.Provider>) : TagsProvider<Fluid>(output, Registries.FLUID, registries, BuiltInRegistries.FLUID)
+
+    // TODO: Painting Variant tags
+
+    abstract class ItemTags protected constructor(output: PackOutput, registries: CompletableFuture<HolderLookup.Provider>) : TagsProvider<Item>(output, Registries.ITEM, registries, BuiltInRegistries.ITEM)
+    // TODO: block/item tag bullshittery from across versions. Some block-item stuff
+
+    // TODO: Instrument tags
+
+    // Enchantment tags only for 1.21+!
+    abstract class EnchantmentTags protected constructor(output: PackOutput, registries: CompletableFuture<HolderLookup.Provider>) : BaseTagsProvider<Enchantment>(output, Registries.ENCHANTMENT, registries)
+
+    abstract class EntityTypeTags protected constructor(output: PackOutput, registries: CompletableFuture<HolderLookup.Provider>) : TagsProvider<EntityType<*>>(output, Registries.ENTITY_TYPE, registries, BuiltInRegistries.ENTITY_TYPE)
+
+    // TODO: Cat Variant tags
+
+    abstract class WorldPresetTags protected constructor(output: PackOutput, registries: CompletableFuture<HolderLookup.Provider>) : BaseTagsProvider<WorldPreset>(output, Registries.WORLD_PRESET, registries)
+
+    // TODO: Flat Level Generator Preset tags
+
+    abstract class BiomeTags protected constructor(output: PackOutput, registries: CompletableFuture<HolderLookup.Provider>) : BaseTagsProvider<Biome>(output, Registries.BIOME, registries)
+
+    abstract class StructureTags protected constructor(output: PackOutput, registries: CompletableFuture<HolderLookup.Provider>) : BaseTagsProvider<Structure>(output, Registries.STRUCTURE, registries)
+
+    abstract class PoiTypeTags protected constructor(output: PackOutput, registries: CompletableFuture<HolderLookup.Provider>) : BaseTagsProvider<PoiType>(output, Registries.POINT_OF_INTEREST_TYPE, registries)
+
+    // TODO: Damage Type tags
+
+    // TODO: Game Event tags
+}
