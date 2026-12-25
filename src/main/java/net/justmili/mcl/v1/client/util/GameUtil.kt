@@ -22,6 +22,8 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.state.BlockState
 
+/*? if >= 1.21 {*//*import net.minecraft.client.DeltaTracker*//*?}*/
+
 @Suppress("unused")
 @Environment(EnvType.CLIENT)
 object GameUtil {
@@ -44,7 +46,10 @@ object GameUtil {
     fun shouldHideGui() = CLIENT.options.hideGui
 
     @JvmStatic
-    val isDebugScreenOn get() = CLIENT.options.renderDebug
+    val isDebugScreenOn get() = CLIENT./*? if < 1.20.2 {*/options.renderDebug/*?} else {*//*gui.debugOverlay.showDebugScreen()*//*?}*/
+
+    @JvmStatic
+    val partialTicks: /*? if < 1.21 {*/Float/*?} else {*//*DeltaTracker*//*?}*/ get() = CLIENT./*? if < 1.21 {*/frameTime/*?} else {*//*timer*//*?}*/
 
     @JvmStatic
     val font: Font get() = CLIENT.font
@@ -106,16 +111,19 @@ object GameUtil {
     }
 
     @JvmStatic
-    fun isntSurvivalOrHideGui() = !isSurvival || shouldHideGui()
+    val gameMode get() = CLIENT.gameMode
 
     @JvmStatic
-    val isSurvival: Boolean get() = CLIENT.gameMode?.canHurtPlayer() == true && CLIENT.getCameraEntity() is Player
+    fun isSurvival(): Boolean = gameMode?.canHurtPlayer() == true && CLIENT.getCameraEntity() is Player
 
     @JvmStatic
-    val isCreative: Boolean get() = player?.isCreative == true
+    fun isCreative(): Boolean = player?.isCreative == true
 
     @JvmStatic
-    val isSpectator: Boolean get() = player?.isSpectator == true
+    fun isSpectator(): Boolean = player?.isSpectator == true
+
+    @JvmStatic
+    fun nonSurvivalOrHideGui() = !isSurvival() || shouldHideGui()
 
     @JvmStatic
     fun playSound(sound: SoundEvent, volume: Float, pitch: Float) {
