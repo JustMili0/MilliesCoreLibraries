@@ -15,9 +15,9 @@ import net.minecraft.world.level.block.Block
 data class BlockItemId(val block: ResourceKey<Block>, val item: ResourceKey<Item>) {
 
     companion object {
-        fun create(blockId: ResourceLocation, itemId: ResourceLocation): BlockItemId = BlockItemId(ResourceKey.create(Registries.BLOCK, blockId), ResourceKey.create(Registries.ITEM, itemId))
-        fun create(blockName: String, itemName: String): BlockItemId = create(parse(blockName), parse(itemName))
-        fun create(name: String): BlockItemId {
+        @JvmStatic fun create(blockId: ResourceLocation, itemId: ResourceLocation): BlockItemId = BlockItemId(ResourceKey.create(Registries.BLOCK, blockId), ResourceKey.create(Registries.ITEM, itemId))
+        @JvmStatic fun create(blockName: String, itemName: String): BlockItemId = create(parse(blockName), parse(itemName))
+        @JvmStatic fun create(name: String): BlockItemId {
             val id = parse(name)
             return create(id, id)
         }

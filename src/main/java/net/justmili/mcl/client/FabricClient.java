@@ -9,7 +9,7 @@ public class FabricClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        ClientEventsBridge.init();
+        ClientEventsBridge.INSTANCE.init();
         TickUtil.INSTANCE.initClientQueue$Core_Libraries_CoreLibs();
         MConfigSync.initClientboundReceiver();
     }

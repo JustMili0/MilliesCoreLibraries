@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.rendering.v1./*? if >= 26.1 {*//*level.Lev
 
 object ClientEventsBridge {
 
-    @JvmStatic
     fun init() {
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register { context, outline -> BlockOutlineRenderEvent.RENDER_PRE.invoker().onStartRender(context, outline) }
         //? if >= 1.21.11 {

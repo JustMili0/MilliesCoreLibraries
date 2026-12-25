@@ -1,25 +1,17 @@
-package net.justmili.mcl.v1.common.search;
+package net.justmili.mcl.v1.common.search
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.core.BlockPos
+import net.minecraft.world.level.Level
+import net.minecraft.world.level.block.state.BlockState
+import java.util.function.Predicate
 
-import java.util.List;
-import java.util.function.Predicate;
+enum class SearchAlgorithms(private val algorithm: SearchAlgorithm) {
+    BREADTH_FIRST_SEARCH(BreadthFirstSearch()),
+    DEPTH_FIRST_SEARCH(DepthFirstSearch()),
+    SPREAD_SEARCH(SpreadSearch()),
+    CUBE_SEARCH(CubeSearch());
 
-public enum SearchAlgorithms {
-    BREADTH_FIRST_SEARCH(new BreadthFirstSearch()),
-    DEPTH_FIRST_SEARCH(new DepthFirstSearch()),
-    SPREAD_SEARCH(new SpreadSearch()),
-    CUBE_SEARCH(new CubeSearch());
-
-    private final SearchAlgorithm algorithm;
-
-    SearchAlgorithms(SearchAlgorithm algorithm) {
-        this.algorithm = algorithm;
-    }
-
-    public List<BlockPos> search(Level level, BlockPos origin, Predicate<BlockState> stateMatch, int maxRadius, int maxSize) {
-        return algorithm.search(level, origin, stateMatch, maxRadius, maxSize);
+    fun search(level: Level, origin: BlockPos, stateMatch: Predicate<BlockState>, maxRadius: Int, maxSize: Int): MutableList<BlockPos> {
+        return algorithm.search(level, origin, stateMatch, maxRadius, maxSize)
     }
 }

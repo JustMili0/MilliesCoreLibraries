@@ -18,34 +18,34 @@ object TickUtil {
 
     @Environment(EnvType.CLIENT)
     internal fun initClientQueue() {
-        ClientTickEvents.END_CLIENT_TICK.register(ClientTickEvents.EndTick {
-            clientQueue.removeIf { item: WorkItem ->
-                if (--item.waitTicks <= 0) {
-                    item.task.run()
+        ClientTickEvents.END_CLIENT_TICK.register {
+            clientQueue.removeIf {
+                if (--it.waitTicks <= 0) {
+                    it.task.run()
                     return@removeIf true
                 }
                 false
             }
-        })
+        }
     }
 
     internal fun initServerQueue() {
-        ServerTickEvents.END_SERVER_TICK.register(ServerTickEvents.EndTick {
-            serverQueue.removeIf { item: WorkItem ->
-                if (--item.waitTicks <= 0) {
-                    item.task.run()
+        ServerTickEvents.END_SERVER_TICK.register {
+            serverQueue.removeIf {
+                if (--it.waitTicks <= 0) {
+                    it.task.run()
                     return@removeIf true
                 }
                 false
             }
-        })
+        }
     }
 
     /**
      * Allows running code on the client after a certain amount of ticks.
      *
-     * @param ticks  ticks to wait
-     * @param task runnable code
+     * @param ticks ticks to wait
+     * @param task  runnable code
      */
     @JvmStatic
     @Environment(EnvType.CLIENT)
@@ -56,8 +56,8 @@ object TickUtil {
     /**
      * Allows running code on the server after a certain amount of ticks.
      *
-     * @param ticks  ticks to wait
-     * @param task runnable code
+     * @param ticks ticks to wait
+     * @param task  runnable code
      */
     @JvmStatic
     fun runAfterServerTicks(ticks: Int, task: Runnable) {
