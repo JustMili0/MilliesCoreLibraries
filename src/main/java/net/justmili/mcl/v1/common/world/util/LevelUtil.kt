@@ -59,6 +59,9 @@ object LevelUtil {
     fun getClosestBiome(level: ServerLevel, origin: BlockPos, tag: TagKey<Biome>, radius: Int = 6400, horizontalStep: Int = 32, verticalStep: Int = 64): Pair<BlockPos, Holder<Biome>>? =
         getClosestBiome(level, origin, { it.`is`(tag) }, radius, horizontalStep, verticalStep)
 
+    /**
+     * Finds the first Y coordinate that is unobstructed with enough space for a player.
+     */
     @JvmStatic
     fun Level.getUnobstructedGround(x: Int, z: Int): BlockPos {
         if (!dimensionType().hasCeiling()) return BlockPos(x, getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z)
@@ -105,41 +108,42 @@ object LevelUtil {
      */
     @JvmStatic
     @JvmOverloads
-    fun breakBlock(level: ServerLevel, player: ServerPlayer? = null, tool: ItemStack = ItemStack.EMPTY, state: BlockState, nextState: BlockState = state.fluidState.createLegacyBlock(), pos: BlockPos, drops: Consumer<List<ItemStack>>? = null, updateFlags: Int = Block.UPDATE_ALL, requireCorrectTool: Boolean = false, destroyUnbreakable: Boolean = false, damageTool: Boolean = true, breakEffects: Boolean = true, experience: Boolean = true): Boolean {
+    fun ServerLevel.breakBlock(player: ServerPlayer? = null, tool: ItemStack = ItemStack.EMPTY, state: BlockState, nextState: BlockState = state.fluidState.createLegacyBlock(), pos: BlockPos, drops: Consumer<List<ItemStack>>? = null,
+                    updateFlags: Int = Block.UPDATE_ALL, requireCorrectTool: Boolean = false, destroyUnbreakable: Boolean = false, damageTool: Boolean = true, breakEffects: Boolean = true, experience: Boolean = true): Boolean {
         // Check states and tool stuff
-        if (state.isAir || (!destroyUnbreakable && state.getDestroySpeed(level, pos) < 0)) return false
+        if (state.isAir || (!destroyUnbreakable && state.getDestroySpeed(this, pos) < 0)) return false
         if (requireCorrectTool && state.requiresCorrectToolForDrops() && !tool.isCorrectToolForDrops(state)) return false
 
         // Set block and award stats
-        level.setBlock(pos, nextState, updateFlags)
+        this.setBlock(pos, nextState, updateFlags)
         if (player != null) {
-            if (damageTool) tool.mineBlock(level, state, pos, player) else player.awardStat(Stats.ITEM_USED.get(tool.item))
+            if (damageTool) tool.mineBlock(this, state, pos, player) else player.awardStat(Stats.ITEM_USED.get(tool.item))
             player.awardStat(Stats.BLOCK_MINED.get(state.block))
         }
-        level.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(player, state))
+        this.gameEvent(GameEvent.BLOCK_DESTROY, pos, GameEvent.Context.of(player, state))
 
         // Drop resources, exp, sounds, particles
-        val blockEntity = level.getBlockEntity(pos)
+        val blockEntity = this.getBlockEntity(pos)
         if (drops == null) {
-            Block.dropResources(state, level, pos, blockEntity, player, tool)
+            Block.dropResources(state, this, pos, blockEntity, player, tool)
         } else {
-            drops.accept(Block.getDrops(state, level, pos, blockEntity, player, tool))
+            drops.accept(Block.getDrops(state, this, pos, blockEntity, player, tool))
         }
-        state.spawnAfterBreak(level, pos, tool, experience)
-        if (breakEffects) level.levelEvent(2001, pos, Block.getId(state))
+        state.spawnAfterBreak(this, pos, tool, experience)
+        if (breakEffects) this.levelEvent(2001, pos, Block.getId(state))
 
         return true
     }
 
     @JvmStatic
     @JvmOverloads
-    fun setAir(level: Level, x: Double, y: Double, z: Double, updateFlags: Int = Block.UPDATE_ALL) {
-        level.setBlock(BlockPos.containing(x, y, z), Blocks.AIR.defaultBlockState(), updateFlags)
+    fun Level.setAir(x: Double, y: Double, z: Double, updateFlags: Int = Block.UPDATE_ALL) {
+        this.setBlock(BlockPos.containing(x, y, z), Blocks.AIR.defaultBlockState(), updateFlags)
     }
 
     @JvmStatic
     @JvmOverloads
-    fun setAir(level: Level, pos: BlockPos, updateFlags: Int = Block.UPDATE_ALL) {
-        level.setBlock(pos, Blocks.AIR.defaultBlockState(), updateFlags)
+    fun Level.setAir(pos: BlockPos, updateFlags: Int = Block.UPDATE_ALL) {
+        this.setBlock(pos, Blocks.AIR.defaultBlockState(), updateFlags)
     }
 }
