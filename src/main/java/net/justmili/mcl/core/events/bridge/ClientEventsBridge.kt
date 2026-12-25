@@ -1,27 +1,19 @@
-package net.justmili.mcl.core.events.bridge;
+package net.justmili.mcl.core.events.bridge
 
-import net.justmili.mcl.v1.client.events.BlockOutlineRenderEvent;
+import net.justmili.mcl.v1.client.events.BlockOutlineRenderEvent
 
-//? if >= 26.2 {
-/*import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
- *///?} elif >= 26.1 {
-/*import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
- *///?} elif >= 1.21.11 {
-/*import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-*///?} else {
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
- //?}
+import net.fabricmc.fabric.api.client.rendering.v1./*? if >= 26.1 {*//*level.LevelRenderEvents*//*?} elif >= 1.21.11 {*//*world.*//*?}*//*? if < 26.1 {*/WorldRenderEvents as LevelRenderEvents/*?}*/
+/*? if >= 26.2 {*//*import net.fabricmc.fabric.api.client.rendering.v1.level.LevelExtractionEvents*//*?}*/
 
-public class ClientEventsBridge {
+object ClientEventsBridge {
 
-    public static void init() {
+    @JvmStatic
+    fun init() {
+        LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register { context, outline -> BlockOutlineRenderEvent.RENDER_PRE.invoker().onStartRender(context, outline) }
         //? if >= 1.21.11 {
-        /*/^? if >=26.1 {^//^LevelRenderEvents^//^?} else {^/WorldRenderEvents/^?}^/.BEFORE_BLOCK_OUTLINE.register((context, outline) -> BlockOutlineRenderEvent.RENDER_PRE.invoker().onStartRender(context, outline));
-        /^? if >=26.2 {^//^LevelExtractionEvents^//^?} else if >=26.1 {^//^LevelRenderEvents^//^?} else {^/WorldRenderEvents/^?}^/.AFTER_BLOCK_OUTLINE_EXTRACTION.register((context, hitResult) -> BlockOutlineRenderEvent.EXTRACTION_POST.invoker().onEndExtraction(context, hitResult));
+        /*/*? if >= 26.2 {*//*LevelExtractionEvents*//*?} else {*/LevelRenderEvents/*?}*/.AFTER_BLOCK_OUTLINE_EXTRACTION.register { context, hitResult -> BlockOutlineRenderEvent.EXTRACTION_POST.invoker().onEndExtraction(context, hitResult) }
         *///?} else {
-        WorldRenderEvents.BEFORE_BLOCK_OUTLINE.register((context, hitResult) -> BlockOutlineRenderEvent.RENDER_PRE.invoker().onStartRender(context, hitResult));
-        WorldRenderEvents.BLOCK_OUTLINE.register((context, outline) -> BlockOutlineRenderEvent.RENDER_POST.invoker().onEndRender(context, outline));
+        LevelRenderEvents.BLOCK_OUTLINE.register { context, outline -> BlockOutlineRenderEvent.RENDER_POST.invoker().onEndRender(context, outline) }
         //?}
     }
 }

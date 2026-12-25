@@ -1,26 +1,26 @@
 //? if < 26.2 {
-package net.justmili.mcl.v1.common.reference;
+package net.justmili.mcl.v1.common.reference
 
-import net.justmili.mcl.v1.common.resources.util.IdUtil;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.level.block.Block;
+import net.justmili.mcl.v1.common.resources.util.IdUtil.parse
+import net.minecraft.core.registries.Registries
+import net.minecraft.resources.ResourceKey
+import net.minecraft.resources.ResourceLocation
+import net.minecraft.world.item.Item
+import net.minecraft.world.level.block.Block
 
-public record BlockItemId(ResourceKey<Block> block, ResourceKey<Item> item) {
-    // Copy of Minecraft 26.2 class BlockItemId for earlier Minecraft versions
-    public static BlockItemId create(final ResourceLocation blockId, final ResourceLocation itemId) {
-        return new BlockItemId(ResourceKey.create(Registries.BLOCK, blockId), ResourceKey.create(Registries.ITEM, itemId));
-    }
+/**
+ * Backport of 26.2's `BlockItemId` record class. Replaced with the original in 26.2 and later.
+ */
+@JvmRecord
+data class BlockItemId(val block: ResourceKey<Block>, val item: ResourceKey<Item>) {
 
-    public static BlockItemId create(final String blockName, final String itemName) {
-        return create(IdUtil.parse(blockName), IdUtil.parse(itemName));
-    }
-
-    public static BlockItemId create(final String name) {
-        var id = IdUtil.parse(name);
-        return create(id, id);
+    companion object {
+        fun create(blockId: ResourceLocation, itemId: ResourceLocation): BlockItemId = BlockItemId(ResourceKey.create(Registries.BLOCK, blockId), ResourceKey.create(Registries.ITEM, itemId))
+        fun create(blockName: String, itemName: String): BlockItemId = create(parse(blockName), parse(itemName))
+        fun create(name: String): BlockItemId {
+            val id = parse(name)
+            return create(id, id)
+        }
     }
 }
 //?}

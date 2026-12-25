@@ -3,7 +3,7 @@ mod.id = "corelibs"
 mod.name = "Millie's Core Libraries"
 mod.archives_base_name = "CoreLibs"
 mod.group = "net.justmili.corelibs"
-mod.version = "1.0.6b"
+mod.version = "1.0.7b"
 mod.description = "Core elements of JustMili's and Lumynity Stuios' mods"
 mod.license = "MIT"
 mod.authors = "JustMili"
@@ -51,5 +51,5 @@ deps.mod_menu = "21.0.3"
 ["26.4.1"]
 mod.mc_compat = "26.4.1"
 mod.mc_releases = ["26.4", "26.4.1"]
-deps.fabric_api = "0.170.0+26.4.1" # https://modrinth.com/mod/fabric-api/versions?g=26.4.1
-deps.mod_menu = "22.0.0-rc.2" # https://modrinth.com/mod/modmenu/versions?g=26.4.1
+deps.fabric_api = "0.170.1+26.4.1" # https://modrinth.com/mod/fabric-api/versions?g=26.4.1
+deps.mod_menu = "22.0.0-rc.3" # https://modrinth.com/mod/modmenu/versions?g=26.4.1

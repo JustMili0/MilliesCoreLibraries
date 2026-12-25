@@ -10,12 +10,11 @@ import net.minecraft.server.MinecraftServer
 import java.nio.file.Path
 import java.util.function.Consumer
 
+@Suppress("unused")
 class MConfigBuilder @JvmOverloads constructor(val modId: String, val customFileName: String? = null, val configType: ConfigTypes, val fileType: FileTypes, val createSubDirectory: Boolean = false) {
     private val loader = MConfigLoader(modId, customFileName, configType, fileType, createSubDirectory)
 
     fun get() = this
-
-    override fun toString() = "MConfigBuilder[$modId:${customFileName ?: configType.type}/${fileType.name.lowercase()}]"
 
     fun create() = ConfigBuilder(loader, loader.root)
 

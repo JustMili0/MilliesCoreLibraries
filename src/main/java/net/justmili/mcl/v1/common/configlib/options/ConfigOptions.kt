@@ -14,6 +14,7 @@ import net.minecraft.util.ExtraCodecs.TagOrElementLocation
 import java.nio.file.Path
 import java.util.*
 
+@Suppress("unused")
 open class ConfigOption<O : Any>(val key: String, val default: O, val codec: Codec<O>, val limit: OptionBounds<O>?, val flagId: Int, private val isText: Boolean, private val loader: MConfigLoader) : ConfigItem {
     @Volatile protected var defaultValue: O = default
     @Volatile protected var syncedValue: O? = null
@@ -94,11 +95,9 @@ open class ConfigOption<O : Any>(val key: String, val default: O, val codec: Cod
             JsonPrimitive(raw)
         }
     }
-
-    // Boolean, String with no limit, numbers with no set range and other just print their value, the rest get their limit info from their bounds
-    override fun toString() = "ConfigOption<$codec>($key)[value=${toText()}${limit?.info(defaultValue)?.let { ", $it" } ?: ""}]"
 }
 
+@Suppress("unused")
 open class ListConfigOption<E : Any>(key: String, default: List<E>, codec: Codec<List<E>>, limit: OptionBounds<List<E>>?, flagId: Int, loader: MConfigLoader, val collapse: Boolean) :
     ConfigOption<@JvmSuppressWildcards List<E>>(key, default, codec, limit, flagId, false, loader) {
     override fun set(value: List<E>, sync: Boolean) = super.set(ListCodec.normalize(value, collapse), sync)
@@ -114,16 +113,13 @@ open class ListConfigOption<E : Any>(key: String, default: List<E>, codec: Codec
             set(defaultValue - elements.toSet())
         }
     }
-
-    override fun toString() = "${javaClass.simpleName}<$codec>($key)[collapse=$collapse, value=$defaultValue]"
 }
 
+@Suppress("unused")
 class HolderSetConfigOption<E : Any>(key: String, default: List<TagOrElementLocation>, codec: Codec<List<TagOrElementLocation>>, limit: OptionBounds<List<TagOrElementLocation>>?, flagId: Int, loader: MConfigLoader, private val registry: Registry<E>) :
     ListConfigOption<TagOrElementLocation>(key, default, codec, limit, flagId, loader, true) {
     fun contains(value: E) = contains(registry.wrapAsHolder(value))
-    fun contains(holder: Holder<E>): Boolean {
-        return get().any { entry -> if (entry.tag()) holder.`is`(TagKey.create(registry.key(), entry.id())) else holder.`is`(entry.id()) }
-    }
+    fun contains(holder: Holder<E>): Boolean = get().any { entry -> if (entry.tag()) holder.`is`(TagKey.create(registry.key(), entry.id())) else holder.`is`(entry.id()) }
 
     /**
      * Gets the values covered by this option as a [HolderSet].
