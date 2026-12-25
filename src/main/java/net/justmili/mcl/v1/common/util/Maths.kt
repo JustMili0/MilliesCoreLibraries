@@ -378,7 +378,11 @@ object Maths {
 
     @JvmStatic fun toRadians(degrees: Double): Double = degrees * DEG_TO_RAD
 
+    @JvmStatic fun toRadians(degrees: Float): Float = (degrees * DEG_TO_RAD).toFloat()
+
     @JvmStatic fun toDegrees(radians: Double): Double = radians * RAD_TO_DEG
+
+    @JvmStatic fun toDegrees(radians: Float): Float = (radians * RAD_TO_DEG).toFloat()
 
     @JvmStatic fun wrapDegrees(degrees: Int): Int = Mth.wrapDegrees(degrees)
 
