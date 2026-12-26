@@ -41,7 +41,7 @@ object ItemRenderEvents {
     }
 
     fun interface ModifyResolvedModel {
-        fun onModifyResolvedModel(level: Level, entity: LivingEntity, stack: ItemStack, originalModel: BakedModel): BakedModel
+        fun onModifyResolvedModel(level: Level?, entity: LivingEntity?, stack: ItemStack, originalModel: BakedModel): BakedModel
     }
 
     fun interface ModifyModel {
