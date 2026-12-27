@@ -28,7 +28,7 @@ class MConfigLoader(val modId: String, val customFileName: String?, val configTy
         if (!CLAIMED_PATHS.add(path)) MConfigLogger.pathInUse(path)
 
         // The id is the same on both sides as long as both have the same mod and file name
-        this.sync = if (configType == ConfigTypes.COMMON_SERVER_PRIORITY) MConfigSync("$modId:${path.nameWithoutExtension}", root, path) else null
+        this.sync = if (configType == ConfigTypes.SERVER_PRIORITY_COMMON) MConfigSync("$modId:${path.nameWithoutExtension}", root, path) else null
     }
 
     internal fun addForConversion(oldPath: Path, deleteOldFile: Boolean) {

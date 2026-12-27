@@ -51,9 +51,9 @@ enum class ConfigTypes(val type: String) {
      * Clients with the mod use their own values, separate from the server's.
      * Clients without it use the server's values instead.
      *
-     * File name ends in `common-client`.
+     * File name ends in `client-priority-common`.
      */
-    COMMON_CLIENT_PRIORITY("common-client"),
+    CLIENT_PRIORITY_COMMON("client-priority-common"),
 
     /**
      * Common configuration where the server's values take priority.
@@ -64,7 +64,7 @@ enum class ConfigTypes(val type: String) {
      *
      * Synchronized values only replace the client's in memory. The client's file is never modified.
      *
-     * File name ends in `common-server`.
+     * File name ends in `server-priority-common`.
      */
-    COMMON_SERVER_PRIORITY("common-server");
+    SERVER_PRIORITY_COMMON("server-priority-common");
 }

@@ -15,7 +15,7 @@ import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket
 //?}
 
 /**
- * Sends the values of one [ConfigTypes.COMMON_SERVER_PRIORITY] config from the server to a client, as a JSON string.
+ * Sends the values of one [ConfigTypes.SERVER_PRIORITY_COMMON] config from the server to a client, as a JSON string.
  *
  * @param config the sync id of the config
  * @param json   the values of the config

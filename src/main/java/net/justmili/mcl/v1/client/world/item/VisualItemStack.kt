@@ -7,7 +7,7 @@ import net.minecraft.world.item.ItemStack
 import java.util.function.Consumer
 
 import net.minecraft.client.gui./*? if < 26.1 {*/GuiGraphics/*?} else {*//*GuiGraphicsExtractor as GuiGraphics*//*?}*/
-//? if >= 26.1.2 {
+//? if >= 26.1 {
 /*import net.minecraft.core.Holder
 import net.minecraft.core.component.DataComponentMap
 import net.minecraft.core.component.DataComponentPatch
@@ -27,7 +27,7 @@ class VisualItemStack @JvmOverloads constructor(@get:JvmName("id") val id: Resou
         stack?.let { return it }
 
         val item = BuiltInRegistries.ITEM./*? if >= 1.21.2 {*//*getValue*//*?} else {*/get/*?}*/(id)
-        val created = ItemStack(/*? if >= 26.1 {*//*Holder.direct(item, DataComponentMap.builder().set(DataComponents.MAX_STACK_SIZE, 64).set(DataComponents.ITEM_MODEL, id).build())*//*?} else {*/item/*?}*/, count/*? if >= 26.1.2 {*//*, DataComponentPatch.EMPTY*//*?}*/)
+        val created = ItemStack(/*? if >= 26.1 {*//*Holder.direct(item, DataComponentMap.builder().set(DataComponents.MAX_STACK_SIZE, 64).set(DataComponents.ITEM_MODEL, id).build())*//*?} else {*/item/*?}*/, count/*? if >= 26.1 {*//*, DataComponentPatch.EMPTY*//*?}*/)
 
         data?.accept(ItemUtil.customDataOf(created))
         stack = created
