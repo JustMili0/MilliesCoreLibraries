@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.tags.TagKey
 import net.minecraft.util.ExtraCodecs.TagOrElementLocation
+import java.awt.Color
 import java.nio.file.Path
 import java.util.*
 
@@ -95,6 +96,15 @@ open class ConfigOption<O : Any>(val key: String, val default: O, val codec: Cod
             JsonPrimitive(raw)
         }
     }
+}
+
+@Suppress("unused")
+class ColorConfigOption(key: String, default: Color, codec: Codec<Color>, limit: OptionBounds<Color>?, flagId: Int, loader: MConfigLoader) :
+    ConfigOption<Color>(key, default, codec, limit, flagId, true, loader) {
+    fun getAlpha() = get().alpha / 255f
+    fun getRed() = get().red / 255f
+    fun getGreen() = get().green / 255f
+    fun getBlue() = get().blue / 255f
 }
 
 @Suppress("unused")

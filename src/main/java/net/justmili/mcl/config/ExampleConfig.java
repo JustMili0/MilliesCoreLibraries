@@ -23,7 +23,7 @@ public class ExampleConfig {
     public static ConfigOption<Float> float1, float2, float3, float4, floatRanged1, floatRanged2, floatRanged3, floatRanged4, floatRangedNeg1, floatRangedNeg2, floatRangedNeg3, floatRangedNeg4;
     public static ConfigOption<Double> double1, double2, double3, double4, doubleRanged1, doubleRanged2, doubleRanged3, doubleRanged4, doubleRangedNeg1, doubleRangedNeg2, doubleRangedNeg3, doubleRangedNeg4;
     public static ConfigOption<TestConfigEnum> enum1, enum2, enum3, enum4;
-    public static ConfigOption<Color> rgb1, rgb2, rgb3, rgb4, argb1, argb2, argb3, argb4;
+    public static ColorConfigOption rgb1, rgb2, rgb3, rgb4, argb1, argb2, argb3, argb4;
     public static ListConfigOption<String> stringList1, stringList2, stringList3, stringList4;
     public static ListConfigOption<Integer> intList1, intList2, intList3, intList4;
     public static ListConfigOption<Long> longList1, longList2, longList3, longList4;

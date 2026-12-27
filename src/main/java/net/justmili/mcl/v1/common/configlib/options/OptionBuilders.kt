@@ -138,6 +138,8 @@ class EnumOptionBuilder<E : Enum<E>>(loader: MConfigLoader, cat: CategoryItem, k
 abstract class ColorOptionBuilder<B : ColorOptionBuilder<B>>(loader: MConfigLoader, cat: CategoryItem, key: String, private val hasAlpha: Boolean) : OptionBuilder<Color, B>(loader, cat, key, if (hasAlpha) ColorCodec.ARGB_HEX else ColorCodec.RGB_HEX) {
     override fun isText() = true
     override fun getLimit() = if (hasAlpha) ArgbBounds else RgbBounds
+    override fun create(value: Color, limit: OptionBounds<Color>?) = ColorConfigOption(key, value, codec, limit, flagId, loader)
+    override fun buildOption() = super.buildOption() as ColorConfigOption
     protected fun setColor(color: Color) = setDefaultValue(color)
     protected fun parseHex(hex: String) = Colors.hexToColor(hex, hasAlpha)
 }
