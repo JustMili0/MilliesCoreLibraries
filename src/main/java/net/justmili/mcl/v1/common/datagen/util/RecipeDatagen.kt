@@ -17,7 +17,7 @@ import java.util.function.Consumer
 class RecipeDatagen(private val modId: String, private val consumer: Consumer<FinishedRecipe>) {
 
     // Helpers
-    private fun asId(path: String) = IdUtil.parse(modId, path)
+    private fun asId(path: String) = IdUtil.asIdOf(modId, path)
 
     private fun output(item: ItemLike) = asId(getItemName(item))
 

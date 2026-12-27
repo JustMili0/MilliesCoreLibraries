@@ -287,6 +287,8 @@ object Maths {
 
     @JvmStatic fun isMultipleOf(value: Int, divisor: Int): Boolean = value % divisor == 0
 
+    @JvmStatic fun isMultipleOf(value: Float, divisor: Float): Boolean = value % divisor == 0f
+
     @JvmStatic fun sign(value: Float): Float = if (value < 0) -1f else 1f
 
     @JvmStatic fun sign(value: Double): Double = if (value < 0) -1.0 else 1.0

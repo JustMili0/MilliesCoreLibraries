@@ -2,7 +2,7 @@ package net.justmili.mcl.v1.client.resources.util
 
 import net.fabricmc.api.EnvType
 import net.fabricmc.api.Environment
-import net.justmili.mcl.v1.common.resources.util.IdUtil.parse
+import net.justmili.mcl.v1.common.resources.util.IdUtil.asIdOf
 import net.minecraft.data.models.model.TextureMapping
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.item.Item
@@ -70,6 +70,6 @@ object Textures {
     @JvmStatic fun getBackLeft(block: Block): ResourceLocation = get(block, BACK_LEFT_SUFFIX)
     @JvmStatic fun getFrontLit(block: Block): ResourceLocation = get(block, FRONT_ON_SUFFIX)
 
-    @JvmStatic fun getBlockPath(namespace: String, path: String): ResourceLocation = parse(namespace, "block/$path")
-    @JvmStatic fun getItemPath(namespace: String, path: String): ResourceLocation = parse(namespace, "item/$path")
+    @JvmStatic fun getBlockPath(namespace: String, path: String): ResourceLocation = asIdOf(namespace, "block/$path")
+    @JvmStatic fun getItemPath(namespace: String, path: String): ResourceLocation = asIdOf(namespace, "item/$path")
 }

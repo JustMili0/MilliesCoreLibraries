@@ -1,4 +1,4 @@
-package net.justmili.mcl.v1.common.network.util
+package net.justmili.mcl.v1.common.components.util
 
 import com.mojang.datafixers.util.Either
 import net.minecraft.ChatFormatting

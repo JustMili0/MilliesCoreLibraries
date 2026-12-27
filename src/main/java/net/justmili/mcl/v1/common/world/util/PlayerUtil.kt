@@ -1,7 +1,7 @@
 package net.justmili.mcl.v1.common.world.util
 
 import com.mojang.datafixers.util.Either
-import net.justmili.mcl.v1.common.network.util.Text
+import net.justmili.mcl.v1.common.components.util.Text
 import net.justmili.mcl.v1.common.util.Maths
 import net.minecraft.advancements.Advancement
 import net.minecraft.advancements.AdvancementProgress
@@ -15,11 +15,8 @@ import net.minecraft.world.entity.player.Player
 import net.minecraft.world.phys.Vec3
 import java.util.function.Predicate
 
-//? if >= 1.21.2 {
-/*import net.minecraft.world.level.portal.TeleportTransition as Transition
-*///?} elif >= 1.21 {
-/*import net.minecraft.world.level.portal.DimensionTransition as Transition
-*///?}
+
+/*? if >= 1.21 {*//*import net.minecraft.world.level.portal./^? if < 1.21.2 {^/DimensionTransition/^?} else {^//^TeleportTransition^//^?}^/ as Transition*//*?}*/
 
 /**
  * Shorthand helpers for players.

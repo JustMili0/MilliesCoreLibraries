@@ -75,7 +75,7 @@ object IdUtil {
      * Creates an id from a namespace and a path.
      */
     @JvmStatic
-    fun parse(modId: String, path: String) = /*? if >= 1.21.1 {*//*ResourceLocation.fromNamespaceAndPath*//*?} else {*/ResourceLocation/*?}*/(modId, path)
+    fun asIdOf(modId: String, path: String) = /*? if >= 1.21.1 {*//*ResourceLocation.fromNamespaceAndPath*//*?} else {*/ResourceLocation/*?}*/(modId, path)
 
     /**
      * Creates an id from a namespaced string. Uses default `minecraft` namespace if string isn't namespaced.
@@ -87,29 +87,29 @@ object IdUtil {
      * Creates an id in the `c` (conventional) namespace from [path].
      */
     @JvmStatic
-    fun asConv(path: String) = parse("c", path)
+    fun asConv(path: String) = asIdOf("c", path)
 
     /**
      * Creates an id in the `fabric` namespace from [path].
      */
     @JvmStatic
-    fun asFabric(path: String) = parse("fabric", path)
+    fun asFabric(path: String) = asIdOf("fabric", path)
 
     /**
      * Creates an id in the `quilt` namespace from [path].
      */
     @JvmStatic
-    fun asQuilt(path: String) = parse("quilt", path)
+    fun asQuilt(path: String) = asIdOf("quilt", path)
 
     /**
      * Creates an id in the `forge` namespace from [path].
      */
     @JvmStatic
-    fun asForge(path: String) = parse("forge", path)
+    fun asForge(path: String) = asIdOf("forge", path)
 
     /**
      * Creates an id in the `neoforge` namespace from [path].
      */
     @JvmStatic
-    fun asNeoForge(path: String) = parse("neoforge", path)
+    fun asNeoForge(path: String) = asIdOf("neoforge", path)
 }
