@@ -15,20 +15,17 @@ object HumanoidPoseEvents {
 
     @JvmField
     val POSE_ARM: Event<PoseArm> = EventFactory.createArrayBacked(PoseArm::class.java) { callbacks -> { model, state, armModel, arm ->
-            for (event in callbacks) event.onPoseArm(model, state, armModel, arm)
-        }
+        callbacks.forEach { it.onPoseArm(model, state, armModel, arm) } }
     }
 
     @JvmField
     val POSE_HELD_ITEM: Event<PoseItem> = EventFactory.createArrayBacked(PoseItem::class.java) { callbacks -> { pose, entity, stack, arm ->
-            for (event in callbacks) event.onPoseItem(pose, entity, stack, arm)
-        }
+        callbacks.forEach { it.onPoseItem(pose, entity, stack, arm) } }
     }
 
     //? if < 1.21.2 {
     @JvmStatic
-    fun ArmState.getItemHeldByArm(arm: HumanoidArm): ItemStack =
-        if (this.mainArm == arm) this.mainHandItem else this.offhandItem
+    fun ArmState.getItemHeldByArm(arm: HumanoidArm): ItemStack = if (this.mainArm == arm) this.mainHandItem else this.offhandItem
     //?}
 
     fun interface PoseArm {

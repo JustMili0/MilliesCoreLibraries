@@ -1,23 +1,21 @@
-package net.justmili.mcl.v1.client.events;
+package net.justmili.mcl.v1.client.events
 
-import net.fabricmc.fabric.api.event.Event;
-import net.fabricmc.fabric.api.event.EventFactory;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
-import net.minecraft.world.level.block.state.BlockState;
+import net.fabricmc.fabric.api.event.Event
+import net.fabricmc.fabric.api.event.EventFactory
+import net.minecraft.client.resources.model.BakedModel
+import net.minecraft.core.BlockPos
+import net.minecraft.world.level.BlockAndTintGetter
+import net.minecraft.world.level.block.state.BlockState
+import java.util.function.Function
 
-public class BlockRenderEvents {
+object BlockRenderEvents {
 
-    public static final Event<ModifyBatchedModel> MODIFY_BATCHED_MODEL = EventFactory.createArrayBacked(ModifyBatchedModel.class, callbacks -> (blockGetter, state, pos, originalModel) -> {
-        for (var event : callbacks) {
-            originalModel = event.onModifyBatchedModel(blockGetter, state, pos, originalModel);
-        }
-        return originalModel;
-    });
+    @JvmField
+    val MODIFY_BATCHED_MODEL: Event<ModifyBatchedModel> = EventFactory.createArrayBacked(ModifyBatchedModel::class.java) { callbacks -> { blockGetter, state, pos, originalModel ->
+        callbacks.fold(originalModel) { model, event -> event.onModifyBatchedModel(blockGetter, state, pos, model) } }
+    }
 
-    @FunctionalInterface
-    public interface ModifyBatchedModel {
-        BakedModel onModifyBatchedModel(BlockAndTintGetter blockGetter, BlockState state, BlockPos pos, BakedModel originalModel);
+    fun interface ModifyBatchedModel {
+        fun onModifyBatchedModel(blockGetter: BlockAndTintGetter, state: BlockState, pos: BlockPos, originalModel: BakedModel): BakedModel
     }
 }
