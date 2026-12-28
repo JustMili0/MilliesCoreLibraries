@@ -48,6 +48,12 @@ public class MConfigEvents {
         }
     });
 
+    public static final Event<SyncReceived> SYNC_RECEIVED = EventFactory.createArrayBacked(SyncReceived.class, callbacks -> synchronizer -> {
+        for (var event : callbacks) {
+            event.onReceived(synchronizer);
+        }
+    });
+
     @FunctionalInterface
     public interface Read {
         void onRead(MConfigLoader loader, boolean success);
@@ -76,5 +82,10 @@ public class MConfigEvents {
     @FunctionalInterface
     public interface SyncAll {
         void onSync(MConfigSync synchronizer, MinecraftServer server);
+    }
+
+    @FunctionalInterface
+    public interface SyncReceived {
+        void onReceived(MConfigSync synchronizer);
     }
 }

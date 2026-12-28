@@ -6,16 +6,17 @@
 
 # FIRST-PRIORITY TODO (EARLY BETA)
 - [APPELS, WIP] Add full TOML support (including for old file conversion) to the config library
-- [EVERYONE] Finish all the events
+  - Note: Appels for the love of god stick to current code style and .editorconfig
+- [MILLIE] Clean up and compact existing Stonecutter syntax
+- [APPELS, VIVI] Finish hooking up and clean up events
 - [MILLIE, VIVI] Finish reworking data generation utils
 - [EVERYONE] Adapt all code with stonecutter to run on all versions
   - Additionally exclude some files from being included in some jars at all
 
 # TODO (EARLY BETA)
 - [MILLIE] Implement/intergrate BluSpring's DataFixerAPI when told it's done
-- [MILLIE, WIP] Rework most util classes, attempt optimizations, add a bit more functionality to all
-- [EVERYONE, WIP] Write Javadocs, KDocs and comments to better document the code
-- [POLLO] ADD AN ICON
+- [EVERYONE] Write Javadocs, KDocs and comments to better document the code
+- [POLLO] Create an icon for the mod
 
 # TODO (RELEASE ALPHA)
 - [APPELS] Add Terrain Adapter util (read comment in `v1.lib.util.common.TerrainAdapter`)

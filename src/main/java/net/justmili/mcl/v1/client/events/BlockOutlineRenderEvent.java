@@ -15,7 +15,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.minecraft.client.renderer.state.BlockOutlineRenderState;
 *///?} else {
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
- //?}
+//?}
 
 public class BlockOutlineRenderEvent {
 
