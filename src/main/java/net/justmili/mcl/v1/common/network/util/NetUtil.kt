@@ -57,10 +57,22 @@ object NetUtil {
     }
 
     /**
-     * Sends a packet to everyone on the server.
+     * Sends [payload] to every player on the server.
      */
     @JvmStatic
     fun sendToAll(server: MinecraftServer, payload: ModdedPayload) {
+        TickUtil.runNextServerTick(server) {
+            for (player in Servers.getPlayers(server)) {
+                send(player, payload)
+            }
+        }
+    }
+
+    /**
+     * Sends [payload] to every player on the server if they can receive it.
+     */
+    @JvmStatic
+    fun trySendToAll(server: MinecraftServer, payload: ModdedPayload) {
         TickUtil.runNextServerTick(server) {
             for (player in Servers.getPlayers(server)) {
                 trySend(player, payload)

@@ -17,10 +17,10 @@ import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket
 /**
  * Sends the values of one [ConfigTypes.SERVER_PRIORITY_COMMON] config from the server to a client, as a JSON string.
  *
- * @param config the sync id of the config
- * @param json   the values of the config
+ * @param id      the sync id of the config
+ * @param content the values of the config
  */
-data class ConfigSyncPacket(val config: String, val json: String) : ModdedPayload {
+data class ConfigSyncPacket(val id: ResourceLocation, val content: String) : ModdedPayload {
 
     //? if >= 1.20.5 {
     /*override fun type(): CustomPacketPayload.Type<ConfigSyncPacket> = CHANNEL.type
@@ -29,14 +29,14 @@ data class ConfigSyncPacket(val config: String, val json: String) : ModdedPayloa
     override fun id(): ResourceLocation = CHANNEL.id
 
     override fun write(buf: FriendlyByteBuf) {
-        buf.writeUtf(config, MConfigSync.MAX_ID_LENGTH)
-        buf.writeUtf(json, ClientboundCustomPayloadPacket.MAX_PAYLOAD_SIZE)
+        buf.writeResourceLocation(id)
+        buf.writeUtf(content, ClientboundCustomPayloadPacket.MAX_PAYLOAD_SIZE)
     }
 
     companion object {
 
-        @JvmField val CHANNEL = NetUtil.Channel(CoreLibs.asId("sync_priority_config")) { buf: FriendlyByteBuf ->
-            ConfigSyncPacket(buf.readUtf(MConfigSync.MAX_ID_LENGTH), buf.readUtf(ClientboundCustomPayloadPacket.MAX_PAYLOAD_SIZE))
+        @JvmField val CHANNEL = NetUtil.Channel(CoreLibs.asId("config_sync")) {
+            ConfigSyncPacket(it.readResourceLocation(), it.readUtf(ClientboundCustomPayloadPacket.MAX_PAYLOAD_SIZE))
         }
     }
 }
