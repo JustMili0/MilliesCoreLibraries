@@ -16,7 +16,7 @@ import net.minecraft.world.phys.Vec3
 import java.util.function.Predicate
 
 
-/*? if >= 1.21 {*//*import net.minecraft.world.level.portal./^? if < 1.21.2 {^/DimensionTransition/^?} else {^//^TeleportTransition^//^?}^/ as Transition*//*?}*/
+/*? if >= 1.21 {*//*import net.minecraft.world.level.portal./*? if < 1.21.2 {*/DimensionTransition/*?} else {*//*TeleportTransition*//*?}*/ as Transition*//*?}*/
 
 /**
  * Shorthand helpers for players.
