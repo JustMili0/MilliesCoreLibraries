@@ -5,6 +5,7 @@
 - A lot of classes such as utils etc. can be copied from JustMili's other projects
 
 # FIRST-PRIORITY TODO (EARLY BETA)
+- [MILLIE] Fix BlockGroupOutlineRenderer on 26.4.x
 - [APPELS, WIP] Add full TOML support (including for old file conversion) to the config library
   - Note: Appels for the love of god stick to current code style and .editorconfig
 - [MILLIE] Clean up and compact existing Stonecutter syntax

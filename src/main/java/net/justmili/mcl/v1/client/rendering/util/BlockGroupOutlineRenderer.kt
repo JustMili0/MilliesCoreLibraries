@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.shapes.*
 import java.util.function.Predicate
 
-import net.fabricmc.fabric.api.client.rendering.v1./*? if >= 26.1 {*//*level.LevelRenderContext*//*?} elif >= 1.21.11 {*//*world.*//*?}*//*? if < 26.1 {*/WorldRenderContext as LevelRenderContext/*?}*/
+import net.fabricmc.fabric.api.client.rendering.v1./*? if >= 26.1 {*//*level./*? if >= 26.4 {*//*LevelExtractionContext*//*?} else {*/LevelRenderContext/*?}*/*//*?} elif >= 1.21.11 {*//*world.*//*?}*//*? if < 26.1 {*/WorldRenderContext/*?}*/ as RenderContext
 import /*? if < 1.21.11 {*/net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext.BlockOutlineContext as /*?} else {*//*net.minecraft.client.renderer.state.*//*?}*//*? if >= 26.1 {*//*level.*//*?}*/BlockOutlineRenderState
 import /*? if >= 26.2 {*//*net.minecraft.client.renderer.rendertype.RenderType*//*?} else {*/com.mojang.blaze3d.vertex.VertexConsumer/*?}*/
 import net.minecraft.client.renderer./*? if < 1.21.11 {*/LevelRenderer as ShapeRenderer/*?} elif < 26.2 {*//*ShapeRenderer*//*?} else {*//*SubmitNodeCollector*//*?}*/
@@ -43,7 +43,7 @@ class BlockGroupOutlineRenderer(private var stateTest: Predicate<BlockState>, pr
      *
      * @return `false` if vanilla's outline should be canceled, `true` to keep it. Always `true` if nothing is outlined
      */
-    fun render(context: LevelRenderContext, outline: BlockOutlineRenderState): Boolean {
+    fun render(context: RenderContext, outline: BlockOutlineRenderState): Boolean {
         val player = GameUtil.player
         val level = GameUtil.level
         if (level == null || player == null) return true
