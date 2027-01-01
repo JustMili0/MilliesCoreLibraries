@@ -13,15 +13,9 @@ import net.minecraft./*? if >= 1.21.2 {*//*client.renderer.entity.state.Humanoid
 
 object HumanoidPoseEvents {
 
-    @JvmField
-    val POSE_ARM: Event<PoseArm> = EventFactory.createArrayBacked(PoseArm::class.java) { callbacks -> { model, state, armModel, arm ->
-        callbacks.forEach { it.onPoseArm(model, state, armModel, arm) } }
-    }
+    @JvmField val POSE_ARM: Event<PoseArm> = EventFactory.createArrayBacked(PoseArm::class.java) { callbacks -> { model, state, armModel, arm -> callbacks.forEach { it.onPoseArm(model, state, armModel, arm) } } }
 
-    @JvmField
-    val POSE_HELD_ITEM: Event<PoseItem> = EventFactory.createArrayBacked(PoseItem::class.java) { callbacks -> { pose, entity, stack, arm ->
-        callbacks.forEach { it.onPoseItem(pose, entity, stack, arm) } }
-    }
+    @JvmField val POSE_HELD_ITEM: Event<PoseItem> = EventFactory.createArrayBacked(PoseItem::class.java) { callbacks -> { pose, entity, stack, arm -> callbacks.forEach { it.onPoseItem(pose, entity, stack, arm) } } }
 
     //? if < 1.21.2 {
     @JvmStatic

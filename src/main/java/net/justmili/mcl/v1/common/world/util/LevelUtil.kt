@@ -86,6 +86,9 @@ object LevelUtil {
         return BlockPos(x, getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z)
     }
 
+    /**
+     * Finds the first Y coordinate that is unobstructed with enough space for a player.
+     */
     @JvmStatic
     fun ServerPlayer.getUnobstructedGround(x: Int, z: Int): BlockPos = level().getUnobstructedGround(x, z)
 
@@ -129,7 +132,7 @@ object LevelUtil {
         } else {
             drops.accept(Block.getDrops(state, this, pos, blockEntity, player, tool))
         }
-        state.spawnAfterBreak(this, pos, tool, experience)
+        state.spawnAfterBreak(this, pos, tool, experience/*? if >= 26.4 {*//*, player*//*?}*/)
         if (breakEffects) this.levelEvent(2001, pos, Block.getId(state))
 
         return true
