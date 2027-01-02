@@ -39,25 +39,33 @@ public class ExampleConfig {
         // Return and don't init anything if exampleMode is off
         if (!Config.enableExampleMode.get()) return;
 
-        // Init config files for each file type
-        for (var type : FileTypes.getEntries()) {
-            if (type == FileTypes.TOML) continue; // TOML isn't finished
-            buildWith(builderOfType(type));
+        // Init config files for each format
+        for (var format : ConfigFormat.getEntries()) {
+            if (format == ConfigFormat.TOML) continue; // FIXME: TOML isn't finished
+            buildWith(builderOfFormat(format));
         }
     }
 
     // Functions made only for purpose of this example
-    private static MConfigBuilder builderOfType(FileTypes ext) {
-        return new MConfigBuilder("examplemod", null, ConfigTypes.COMMON, ext, true);
+    private static MConfigBuilder builderOfFormat(ConfigFormat format) {
+        return new MConfigBuilder("examplemod", ConfigEnv.COMMON, format, null, true);
     }
 
     private static void buildWith(MConfigBuilder builder) {
         builder.create(root -> {
+
             root.addComment("1st root comment");
+
             root.addComment("2nd root comment");
+
             root.addComment("3rd root comment\nwith two lines");
+
             root.addComment("4th root comment\nwith three\nlines");
-            root.addComment("Stacked root comment").addComment("mmmmm").addComment("monkey");
+
+            root.addComment("Stacked root comment")
+                .addComment("mmmmmmmmmm")
+                .addComment("monkey");
+
             root.addComment("""
                 Text block root comment
                 Hello world

@@ -1,7 +1,7 @@
 //? if < 26.2 {
 package net.justmili.mcl.v1.common.reference
 
-import net.justmili.mcl.v1.common.resources.util.IdUtil.parse
+import net.justmili.mcl.v1.common.resources.util.IdUtil.asId
 import net.minecraft.core.registries.Registries
 import net.minecraft.resources.ResourceKey
 import net.minecraft.resources.ResourceLocation
@@ -16,9 +16,9 @@ data class BlockItemId(val block: ResourceKey<Block>, val item: ResourceKey<Item
 
     companion object {
         @JvmStatic fun create(blockId: ResourceLocation, itemId: ResourceLocation): BlockItemId = BlockItemId(ResourceKey.create(Registries.BLOCK, blockId), ResourceKey.create(Registries.ITEM, itemId))
-        @JvmStatic fun create(blockName: String, itemName: String): BlockItemId = create(parse(blockName), parse(itemName))
+        @JvmStatic fun create(blockName: String, itemName: String): BlockItemId = create(blockName.asId(), itemName.asId())
         @JvmStatic fun create(name: String): BlockItemId {
-            val id = parse(name)
+            val id = name.asId()
             return create(id, id)
         }
     }

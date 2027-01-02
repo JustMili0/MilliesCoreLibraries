@@ -1,6 +1,7 @@
 package net.justmili.mcl.v1.common.datagen.util
 
-import net.justmili.mcl.v1.common.resources.util.IdUtil
+import net.justmili.mcl.v1.common.resources.util.IdUtil.asId
+import net.justmili.mcl.v1.common.resources.util.IdUtil.ensureDefaultNamespace
 import net.minecraft.advancements.Advancement
 import net.minecraft.advancements.FrameType
 import net.minecraft.network.chat.Component
@@ -33,11 +34,11 @@ object AdvDatagen {
      * Gets a vanilla game advancement by id. Default `minecraft` namespace is ensured.
      */
     @JvmStatic
-    fun getVanilla(id: ResourceLocation): Advancement = Advancement.Builder.advancement().build(IdUtil.ensureDefaultNamespace(id))
+    fun getVanilla(id: ResourceLocation): Advancement = Advancement.Builder.advancement().build(id.ensureDefaultNamespace())
 
     /**
      * Gets a vanilla game advancement by namespaced string or path. Default `minecraft` namespace is ensured.
      */
     @JvmStatic
-    fun getVanilla(path: String): Advancement = getVanilla(IdUtil.parse(path))
+    fun getVanilla(path: String): Advancement = getVanilla(path.asId())
 }

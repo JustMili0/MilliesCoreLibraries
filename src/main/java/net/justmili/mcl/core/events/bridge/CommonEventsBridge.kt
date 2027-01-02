@@ -1,14 +1,19 @@
 package net.justmili.mcl.core.events.bridge
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents
 import net.fabricmc.fabric.api.event.player.*
+import net.justmili.mcl.v1.common.configlib.MConfigLoader
 import net.justmili.mcl.v1.common.events.*
 import net.minecraft.world.InteractionResultHolder
 
 object CommonEventsBridge {
 
     fun init() {
+
+        // Configs
+        ServerLifecycleEvents.END_DATA_PACK_RELOAD.register { server, _, _ -> MConfigLoader.reloadFiles(server) }
 
         // Server Ticks
         ServerTickEvents.START_WORLD_TICK.register { TickEvents.LEVEL_PRE.invoker().onStartTick(it) }

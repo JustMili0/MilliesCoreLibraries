@@ -4,8 +4,9 @@ import net.minecraft.core.Holder
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.world.level.LevelReader
-import net.minecraft.world.level.block./*? if < 26.4 {*/SoundType/*?} else {*//*sounds.BlockSoundSet as SoundType*//*?}*/
 import net.minecraft.world.level.block.state.BlockState
+
+import net.minecraft.world.level.block./*? if >= 26.4 {*//*sounds.BlockSoundSet as *//*?}*/SoundType
 
 /**
  * Shorthand helpers for sounds.

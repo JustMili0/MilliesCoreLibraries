@@ -5,7 +5,7 @@ import net.justmili.mcl.v1.common.configlib.*;
 import net.justmili.mcl.v1.common.configlib.options.ConfigOption;
 
 public class Config {
-    public static final MConfigBuilder COMMON = new MConfigBuilder(CoreLibs.ID, null, ConfigTypes.COMMON, FileTypes.JSON5, true);
+    public static final MConfigBuilder COMMON = new MConfigBuilder(CoreLibs.ID, ConfigEnv.COMMON, ConfigFormat.JSON5, null, true);
     public static ConfigOption<Boolean> enableDebug;
     public static ConfigOption<Boolean> enableExampleMode;
 

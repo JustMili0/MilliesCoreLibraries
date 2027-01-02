@@ -1,7 +1,7 @@
 package net.justmili.mcl.v1.common.configlib.sync
 
 import net.justmili.mcl.CoreLibs
-import net.justmili.mcl.v1.common.configlib.ConfigTypes
+import net.justmili.mcl.v1.common.configlib.ConfigEnv
 import net.justmili.mcl.v1.common.network.ModdedPayload
 import net.justmili.mcl.v1.common.network.util.NetUtil
 import net.minecraft.network.FriendlyByteBuf
@@ -15,7 +15,7 @@ import net.minecraft.network.protocol.game.ClientboundCustomPayloadPacket
 //?}
 
 /**
- * Sends the values of one [ConfigTypes.SERVER_PRIORITY_COMMON] config from the server to a client, as a JSON string.
+ * Sends the values of one [ConfigEnv.COMMON_PREFER_SERVER] config from the server to a client, as a JSON string.
  *
  * @param id      the sync id of the config
  * @param content the values of the config

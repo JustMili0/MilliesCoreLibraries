@@ -5,28 +5,52 @@ import net.justmili.mcl.v1.common.configlib.items.CategoryItem
 import net.justmili.mcl.v1.common.configlib.items.CommentItem
 import net.justmili.mcl.v1.common.configlib.options.*
 import net.justmili.mcl.v1.common.configlib.serializers.ConfigIO
+import net.justmili.mcl.v1.common.events.MConfigEvents
 import net.minecraft.core.Registry
 import net.minecraft.server.MinecraftServer
 import java.nio.file.Path
 import java.util.function.Consumer
 
 @Suppress("unused")
-class MConfigBuilder @JvmOverloads constructor(val modId: String, val customFileName: String? = null, val configType: ConfigTypes, val fileType: FileTypes, val createSubDirectory: Boolean = false) {
-    private val loader = MConfigLoader(modId, customFileName, configType, fileType, createSubDirectory)
+class MConfigBuilder @JvmOverloads constructor(val modId: String, val environment: ConfigEnv, val format: ConfigFormat, val customFileName: String? = null, val createSubDirectory: Boolean = false) {
+    private val loader = MConfigLoader(modId, environment, format, customFileName, createSubDirectory)
 
     fun get() = this
 
+    /**
+     * Creates the root builder of this config.
+     */
     fun create() = ConfigBuilder(loader, loader.root)
 
-    fun create(content: Consumer<ConfigBuilder>): ConfigBuilder {
+    /**
+     * Creates the root builder of this config and passes it to [consumer].
+     */
+    fun create(consumer: Consumer<ConfigBuilder>): ConfigBuilder {
         val root = create()
-        content.accept(root)
+        consumer.accept(root)
         return root
     }
 
-    fun reload(server: MinecraftServer?) = loader.reload(server)
+    /**
+     * Reloads the config values from file. Writes the file if it doesn't exist.
+     *
+     * Sends the config to all players if [environment] is [ConfigEnv.COMMON_PREFER_SERVER].
+     *
+     * Does nothing of sort if [server] is `null`.
+     *
+     * @return `true` if file was read or written successfully
+     */
+    fun reload(server: MinecraftServer?): Boolean {
+        val success = loader.reloadFile(server)
+        MConfigEvents.RELOAD_POST.invoker().onReload(server, success)
+        return success
+    }
 
-    @JvmOverloads fun tryConvertOldConfig(oldPath: String, deleteOldFile: Boolean = true): MConfigBuilder {
+    /**
+     * TODO: write doc
+     */
+    @JvmOverloads
+    fun tryConvertOldConfig(oldPath: String, deleteOldFile: Boolean = true): MConfigBuilder {
         loader.addForConversion(Path.of(oldPath), deleteOldFile)
         return this
     }

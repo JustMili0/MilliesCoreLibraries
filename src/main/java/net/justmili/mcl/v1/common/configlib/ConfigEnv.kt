@@ -3,11 +3,9 @@ package net.justmili.mcl.v1.common.configlib
 import net.minecraft.server.MinecraftServer
 
 /**
- * Config type defines the environment the config is used in and what it's capable of.
- *
- * It also tells what file name or suffix is used in the creation, writing and reading of the config file.
+ * Config environment defines the side the config is used on and what it's capable of.
  */
-enum class ConfigTypes(val type: String) {
+enum class ConfigEnv(private val environment: String) {
 
     /**
      * Client-only configuration.
@@ -23,7 +21,7 @@ enum class ConfigTypes(val type: String) {
     /**
      * Server-only configuration.
      *
-     * Only exists on the [MinecraftServer] (Dedicated, Singleplayer and LAN).
+     * Only exists on the [MinecraftServer] (Dedicated and LAN).
      *
      * Never synchronized with or modified by any client.
      *
@@ -53,7 +51,7 @@ enum class ConfigTypes(val type: String) {
      *
      * File name ends in `client-priority-common`.
      */
-    CLIENT_PRIORITY_COMMON("client-priority-common"),
+    COMMON_PREFER_CLIENT("common-prefer-client"),
 
     /**
      * Common configuration where the server's values take priority.
@@ -66,5 +64,10 @@ enum class ConfigTypes(val type: String) {
      *
      * File name ends in `server-priority-common`.
      */
-    SERVER_PRIORITY_COMMON("server-priority-common");
+    COMMON_PREFER_SERVER("common-prefer-server");
+
+    /**
+     * Gets the environment type string
+     */
+    fun get(): String = environment
 }

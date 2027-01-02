@@ -1,6 +1,6 @@
 package net.justmili.mcl.v1.common.configlib
 
-enum class FileTypes(val extension: String) {
+enum class ConfigFormat(private val extension: String) {
 
     /**
      * Regular JSON file. Uses `.json` file extension.
@@ -29,4 +29,9 @@ enum class FileTypes(val extension: String) {
      * Comments are written as `# Comment` lines. Categories are supported as tables.
      */
     TOML(".toml");
+
+    /**
+     * Gets the file format extension string
+     */
+    fun get(): String = extension
 }

@@ -46,7 +46,7 @@ class MConfigSync(val id: ResourceLocation, private val root: CategoryItem, priv
         val packet = packetOf(json) ?: return
 
         NetUtil.trySendToAll(server, packet)
-        MConfigEvents.SYNC_ALL_CLIENTBOUND.invoker().onSync(this, server)
+        MConfigEvents.SEND_SYNC_PACKET_TO_ALL.invoker().onSync(this, server)
     }
 
     private fun encode(): String? = synchronized(lock) {
@@ -71,7 +71,7 @@ class MConfigSync(val id: ResourceLocation, private val root: CategoryItem, priv
                 val player = handler.player
                 for (sync in SYNCS) {
                     val packet = sync.encode()?.let { sync.packetOf(it) } ?: continue
-                    if (NetUtil.trySend(player, packet)) MConfigEvents.SYNC_CLIENTBOUND.invoker().onSync(sync, player)
+                    if (NetUtil.trySend(player, packet)) MConfigEvents.SEND_SYNC_PACKET.invoker().onSync(sync, player)
                 }
             }
         }
@@ -85,7 +85,7 @@ class MConfigSync(val id: ResourceLocation, private val root: CategoryItem, priv
                 if (GameUtil.CLIENT.hasSingleplayerServer()) return@initClientboundPlayReceiver
                 val sync = SYNCS.firstOrNull { it.id == id } ?: return@initClientboundPlayReceiver
                 sync.apply(content)
-                MConfigEvents.SYNC_RECEIVED.invoker().onReceived(sync)
+                MConfigEvents.RECEIVE_SYNC_PACKET.invoker().onReceived(sync)
             }
             ClientPlayConnectionEvents.DISCONNECT.register { _, _ -> SYNCS.forEach { it.clear() } }
         }

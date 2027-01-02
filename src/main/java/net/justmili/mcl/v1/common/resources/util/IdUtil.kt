@@ -18,7 +18,7 @@ object IdUtil {
      * Gets parsed [idOrPath] if provided a string into an id, or returns provided id.
      */
     @JvmStatic
-    fun getId(idOrPath: Either<ResourceLocation, String>): ResourceLocation = idOrPath.map({ it }, { parse(it) })
+    fun getId(idOrPath: Either<ResourceLocation, String>): ResourceLocation = idOrPath.map({ it }, { it.asId() })
 
     /**
      * Creates a holder predicate that matches [idOrPath].
@@ -63,19 +63,26 @@ object IdUtil {
      * Converts any id to have the default `minecraft` namespace.
      */
     @JvmStatic
-    fun ensureDefaultNamespace(id: ResourceLocation): ResourceLocation = if (id.namespace != "minecraft") parse(id.path) else id
+    fun ResourceLocation.ensureDefaultNamespace(): ResourceLocation = if (this.namespace != "minecraft") this.path.asId() else this
 
     /**
      * Converts any namespaced string or path to have the default `minecraft` namespace.
      */
     @JvmStatic
-    fun ensureDefaultNamespace(path: String): ResourceLocation = ensureDefaultNamespace(parse(path))
+    fun String.ensureDefaultNamespace(): ResourceLocation = this.asId().ensureDefaultNamespace()
 
     /**
      * Creates an id from a namespace and a path.
      */
     @JvmStatic
     fun asIdOf(modId: String, path: String) = /*? if >= 1.21.1 {*//*ResourceLocation.fromNamespaceAndPath*//*?} else {*/ResourceLocation/*?}*/(modId, path)
+
+    /**
+     * Kotlin-only addition to [String]. Converts to an id from a namespaced string.
+     * Uses default `minecraft` namespace if string isn't namespaced. See [parse].
+     */
+    @JvmSynthetic
+    fun String.asId() = parse(this)
 
     /**
      * Creates an id from a namespaced string. Uses default `minecraft` namespace if string isn't namespaced.
